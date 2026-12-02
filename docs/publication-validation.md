@@ -28,3 +28,7 @@ The feature commits exclude the user's pre-existing video deletions/conversions 
 Published screenshots are selected original test-fixture captures with [provenance](images/SOURCES.md). Local Markdown file links resolve within the repository. Historical links to ignored review artifacts are labeled as local artifacts instead of being presented as working GitHub links. Source, documentation and harness paths were checked for common credential patterns and absolute home-directory paths. Existing third-party license text is preserved, including the cursor pack's original whitespace.
 
 Capture/benchmark harnesses import Playwright through the declared `@playwright/test` dependency. Audio streams remain external links; no third-party recording is copied into the repository. See the [music source review](computer-app-research.md#music-sources-and-implementation).
+
+## Shadow follow-up
+
+Source `8df2c67fa43da16114ac90dbd5df270a256ae92a` replaces opaque ink shadows with cached multiplying cell colors. Verification passed 72 unit tests, the production build and 328 browser checks / 14 intentional skips. The final portable color fixture additionally passed against the built app in all three engines. Ten current original captures were inspected; [shadow behavior, evidence and benchmark exclusions](window-shadows.md) record the change. This follow-up adds the implementation and evidence as two further commits on the same branch.

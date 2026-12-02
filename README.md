@@ -99,6 +99,8 @@ To change **Draw (B)** in Effects mode, use **Controls → Drawing → Brush cha
 
 Open **[/computer.html](http://127.0.0.1:5180/computer.html)** for the independent simulated computer: folders, a Dock, movable/resizable windows, Scale/Genie minimization, Files, Code, a browser-only Terminal, layered Draw, Effects and Settings, plus Calculator, Graph, Calendar, Notebook, Music, Clock and a searchable Launcher. Photo Booth converts a camera feed into ASCII with nine live effect previews and text captures. The independent [Playroom](http://127.0.0.1:5180/playroom.html) launches 27 creative pieces; all 24 original proposals are also individual Launcher apps. The compact Dock has no captions and enlarges icons on hover; windows can extend underneath it. The 15-second idle delay and 10-second screensaver countdown are configurable. JavaScript programs run in bounded QuickJS Workers and draw into the same HTML character stage. Files are shared between apps and saved in IndexedDB. [Computer guide and program API](docs/computer.md). [Photo Booth, 24 creative apps and Playroom](docs/creative-apps.md). [Research sources](docs/computer-app-research.md).
 
+Window and panel shadows preserve the characters underneath and darken both colors by 30%, with overlapping shadows multiplying. [Implementation and performance](docs/window-shadows.md).
+
 ## Simulation model and limits
 
 The world is sparse and unbounded by a finite board: all stored cells evolve, including offscreen cells. Rendering samples only visible cells. This is not HashLife. CPU and memory cost grows with the live pattern and its neighbors.

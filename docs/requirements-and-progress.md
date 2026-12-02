@@ -45,7 +45,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Adopt the live Playroom settings across pages | Shared blue/white, 16px Light, motion/genie/idle profile; LED 12%/5px, scanlines 8%/8px, vignette 30%, fisheye 8%, all on. Old automatic sessions migrate once while authored work survives. [`src/preferences.js`](../src/preferences.js) |
 | Fix menu hover/descendant switching everywhere | Live menu models own hit testing; stale generations cannot activate actions. Root opening cancels captured gestures. [Root causes and checks](menu-display-validation.md) |
 | Reduce cursor lag with fisheye | Transform-based pointer placement removes avoidable layout writes; lens maps are reused. Measurements distinguish layout savings from physical latency. [Pointer evidence](menu-display-validation.md#pointer-performance-evidence) |
-| Shadows and larger top-menu click targets | Destination-composed shadows respect window order; 4px vertical padding enlarges the actual menu hit region. [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
+| Shadows and larger top-menu click targets | Destination-composed multiplying shadows preserve underlying characters and respect window order; 4px vertical padding enlarges the actual menu hit region. [Shadow revision](window-shadows.md). [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
 | Hover-only x/-/+/= controls and centered window names | Momentary controls do not retain inverted focus colors; captions center against the full frame and use a second header line when needed. Settings' duplicate minimize ID is fixed. [Header guide](window-headers.md) |
 
 ## References and remaining boundaries
@@ -84,3 +84,10 @@ Representative fixture images are in [images/](images/SOURCES.md). Full capture 
 | 12 | [`e9d619b`](https://github.com/include-steve-kx/buffer.js/commit/e9d619b59fe58d5c6c07ea1f08ab14f8275be197) | Publish the simulated computer and Playroom |
 | 13 | [`305a838`](https://github.com/include-steve-kx/buffer.js/commit/305a8383f9041caba5670e5398d3d0ea88c2e7fa) | Center titles and fix window control focus |
 | 14 | This documentation step | Requirements map, guides, research, screenshots and publication checks |
+
+## Follow-up: multiplying shadows
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 15 | [`8df2c67`](https://github.com/include-steve-kx/buffer.js/commit/8df2c67fa43da16114ac90dbd5df270a256ae92a) | Semi-transparent shadows preserve characters, stack colors and avoid covered-cell work |
+| 16 | Shadow documentation revision | [Measured cost, reproduction and verification](window-shadows.md) |

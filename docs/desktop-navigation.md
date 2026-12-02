@@ -51,6 +51,8 @@ Each top menu item has **4 CSS pixels of clickable and hoverable padding above a
 
 Computer's old shadow was drawn outside a window-local buffer and clipped away. Stable shadows now paint into the shared destination in window Z order, before the window itself. Animated shadows follow the same strips as opening/maximize/genie composition. The existing solid ink offset matches the terminal world; no new palette color or raster asset was added. Lower windows receive the upper shadow; raising/closing a window repaints it correctly. Shadows do not intercept clicks. The Dock and menus continue to paint above windows.
 
+The subsequent [semi-transparent shadow revision](window-shadows.md) supersedes the solid-ink treatment above. Shadows now preserve underlying characters and multiply foreground/background colors.
+
 ## Verification
 
 The focused menu/display/navigation suite passed **62 checks with 4 browser-specific skips** in installed Chrome, Playwright WebKit and Firefox. It includes real pointer/wheel/keyboard input and synthetic touch, all three routes, 10/16/24px characters, lens on/off, row-edge hits, independent world-coordinate references, persistence and stacking. The existing HD/4K rendered-marker test caught a first-row inline-height mismatch during development; the renderer now honors the same row height as picking, and that test passes in all three engines. The complete suite result is recorded after the final run below.
