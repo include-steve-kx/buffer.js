@@ -14,7 +14,7 @@ All three pages now use the [promoted Playroom defaults](desktop-navigation.md).
 2. Open **Terminal** and enter `run /Examples/particles.js`. Its program window is drawn by actual JavaScript in a Worker. Minimize it with `[-]`, then restore it through the Terminal Dock icon. Right-click a Dock icon for its windows and Quit.
 3. Try `echo "hello" > /Projects/note.txt`, then `cat /Projects/note.txt`. The same file appears in Files and can be opened in Code.
 4. Open **Draw**. B draws with the first character in the brush field; E erases, S stamps a selected sprite, T lets you click and type, and Pan drags the document. Wheel pans; Ctrl/Command+wheel zooms. `[-]`/`[+]` at the window bottom also zoom. Layers supports up to eight independently visible layers. Ctrl/Command+Z and Shift+Ctrl/Command+Z undo and redo.
-5. Open **Effects** for any of the 17 existing presets, including the XYZ axes and globe. Pause freezes its own scene. Effects, Draw and Graph share wheel pan, Ctrl/Command+wheel or pinch zoom, Space/middle-drag pan, +/- zoom and Home centering. Effects cameras persist with their windows. Character size stays independent.
+5. Open **Effects** for any of the 19 presets, including the XYZ axes, globe, 10 PRINT maze and Virus attack. Pause freezes its own scene. **Screensaver** previews the chosen effect fullscreen; move or press a key to return. Effects, Draw and Graph share wheel pan, Ctrl/Command+wheel or pinch zoom, Space/middle-drag pan, +/- zoom and Home centering. Effects cameras persist with their windows. Character size stays independent.
 6. Open **Settings** for theme, actual character size, font weight, animation, minimize style and idle timing. Use the scrollbar, wheel, Page Up/Down or swipe to reach more settings.
 7. Open **Launcher** (the six-dot Dock icon) for 38 apps, including Photo Booth and all 24 creative experiments. Search by name or purpose. Try Calculator, Graph, Calendar, Notebook, Music and Clock. The top-right clock opens a calendar/clock popover.
 
@@ -41,6 +41,8 @@ Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is c
 ## Idle and screensaver
 
 Defaults are **15 seconds idle**, followed by a dimmed desktop and **10-second countdown**, then a randomly chosen dynamic effect. Settings validates the two delays independently. Idle Off keeps the desktop awake; Start screensaver starts it immediately.
+
+Random rotation includes 10 PRINT maze and Virus attack. The Effects app can preview its selected preset immediately without changing the idle settings. Virus windows are simulated scene characters: they expand from their centers, cast the same shadows as real windows, and do not open applications or browser popups. [Effect behavior](dynamic-effects.md#maze-and-popup-storm).
 
 Actual pointer, keyboard, touch and wheel activity resets idle time. Program output and animated scenes do not. Dragging and IME composition suspend the transition. Hidden tabs stop desktop animation; returning to an active desktop resets its idle deadline. An existing saver remains active when returning.
 

@@ -19,7 +19,7 @@ The playground opens in **Effects** mode, as requested. **Automata** is a separa
 
 ## What is included
 
-- 17 dynamic effects: eight CPU-rendered 3D scenes (XYZ axes, cube, torus, globe, wave mesh, city, orbital spheres and a projected 4D tesseract), plus the original nine text effects: interference, ripples, tunnel, digital rain, plasma, topography, starfield, text tapestry and ember waves. Rain and tapestry use your own text.
+- 19 dynamic effects: eight CPU-rendered 3D scenes (XYZ axes, cube, torus, globe, wave mesh, city, orbital spheres and a projected 4D tesseract), plus interference, ripples, tunnel, digital rain, plasma, topography, starfield, text tapestry, ember waves, a scrolling 10 PRINT maze and a simulated Virus attack. Rain and tapestry use your own text. Virus windows expand from their centers and cast the same multiplying shadows as desktop windows.
 - Theme-colored highlights in every effect: axis names and changing coordinate probes, visible globe cities, vertices, surface parameters, building heights, orbital distances, field values and text fragments. Callouts use existing panel/ink colors, stay inside the shared grid, and avoid the toolbar and windows. [Effect annotations](docs/dynamic-effects.md).
 - 47 compact predefined sprites (older detailed art is retained as `originalArt`): desktop objects, creatures, space, landscapes and small objects. Stamp, rotate and mirror them, with transparent spaces. Search names/categories, inspect dimensions, and import plain ASCII or CP437 artwork with source credits.
 - 5 themes: blue/white, Purple (`#C8BEFF` / `#2D216B`), black/green, amber and paper.

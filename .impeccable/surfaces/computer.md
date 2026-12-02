@@ -2,6 +2,8 @@
 
 Mode: Operate, with existing character effects as application content and screensavers.
 
+TERMINAL EFFECTS (2026-12-02): User requests 10 PRINT maze and endless random simulated virus windows as effects/screensavers. Draw both through the shared character stage and existing theme roles. Popup windows must expand from their fixed centers in both dimensions, with the same all-around multiplying shadows as actual app windows. Bound active composition without resetting the accumulating event count. Include selected-effect fullscreen preview and preserve pause, canvas navigation, authoring and wake safety. No new visual language, assets, geometry distortion or native popups.
+
 SHADOW REFINEMENT (2026-12-02): The user requests semi-transparent multiplying window shadows that preserve underlying characters. Use neutral 30% color attenuation per overlapping shadow in the shared buffer, including Computer, Playroom, playground panels and animated strips. Shade only exposed edges, cache colors, preserve picking/stacking and measure CPU/DOM cost. This supersedes the earlier solid-ink shadow treatment; no layout, typography, display-default or palette change is authorized.
 
 WINDOW HEADER REFINEMENT (2026-12-02): The user requests hover-only inversion for x/-/+/= controls and a caption centered in the window, independently of those controls. Preserve keyboard operation with a non-inverting focus cue. At narrow sizes, use the existing spare header row to keep captions centered and controls clear. Keep the existing scene, body layout, palettes, typography, Dock, shadows and display presentation.

@@ -22,7 +22,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Keep declarative character placement and optimize HTML rendering | Existing Buffer/Pixel/Shape calls remain; persistent lines, grouped styles, dirty output, safe text writes and delegated clicks. [`renderer/Buffer.js`](../renderer/Buffer.js), [API](../README.md#drawing-api) |
 | More sprites; content layered above backgrounds and clicks | 47 sprites, transparent layers, opaque authored spaces, visibility, ordering and grouped undo/redo. [`src/layers.js`](../src/layers.js), [`src/sprites.js`](../src/sprites.js) |
 | Early-terminal palettes | Five palettes: blue/white with greyer white, Purple (#C8BEFF / #2D216B, adjusted for contrast), green, amber and paper. [`src/themes.js`](../src/themes.js) |
-| Dynamic text as the opening experience, automata as another mode | 17 effects, including eight software 3D scenes, plus a separate cellular workspace. [`src/effects.js`](../src/effects.js) |
+| Dynamic text as the opening experience, automata as another mode | 19 effects, including eight software 3D scenes, 10 PRINT maze and Virus attack, plus a separate cellular workspace. [`src/effects.js`](../src/effects.js) |
 | More 3D; XYZ axes and highlighted data in every effect | Axes and changing coordinate probes; visible globe cities; theme-derived inverted labels and measurements in every scene. [Effect guide](dynamic-effects.md) |
 | Infinite-feeling automata canvas, rules, starting shapes and machines | Sparse world, 14 presets, 19 patterns, six small machine/circuit demos, custom B/S/C and rule-aware RLE import. [`src/automata.js`](../src/automata.js), [`src/machines.js`](../src/machines.js) |
 | Learn from the ASCII archive and existing CA software | Bounded plain-text/CP437 imports preserve indentation and credits; source catalogs distinguish small runnable demos from huge machines. [ASCII and CA research](ascii-assets-and-ca-research.md) |
@@ -130,3 +130,12 @@ The later [desktop refinement](desktop-refinement.md) supersedes the captionless
 | Step | Commit | Change |
 | --- | --- | --- |
 | 28 | Purple palette revision | Rename Purple / pink to Purple, improve text contrast and retain all nine semantic color roles. Preserve saved `orchid` theme IDs. |
+
+## Follow-up: maze and simulated virus screensavers
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 29 | [`952074b`](https://github.com/include-steve-kx/buffer.js/commit/952074b) | Add deterministic scrolling 10 PRINT and bounded popup storm, shared window shadows, fixed-center expansion and selected-effect screensaver previews. |
+| 30 | Terminal-effects documentation revision | Document selection, animation, rendering boundaries and production verification. |
+
+The effect implementation passes 99 unit checks, the production build and 39 focused production browser checks across Chrome, WebKit and Firefox. Eight original production captures cover the new scenes, opening phases and narrow layout; one is published with [provenance](images/SOURCES.md). [Behavior and reproduction](dynamic-effects.md#maze-and-popup-storm).
