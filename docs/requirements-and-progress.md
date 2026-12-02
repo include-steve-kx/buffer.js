@@ -115,3 +115,12 @@ The later [desktop refinement](desktop-refinement.md) supersedes the captionless
 | --- | --- | --- |
 | 22 | [`a182377`](https://github.com/include-steve-kx/buffer.js/commit/a18237709396afd175acb753274e883fe15d7cfd) | Top-menu app/interface Help, scrollable stage text, Draw button removal and shared button-only hover hints |
 | 23 | Contextual-Help documentation revision | [Behavior, root cause, screenshots and verification](contextual-help.md) |
+
+## Follow-up: window scrollbars
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 24 | [`5e7ba9d`](https://github.com/include-steve-kx/buffer.js/commit/5e7ba9d6fd076dd2997cb46a032b9adc65cdd42e) | Shared-stage scrollbars, proportional thumbs, input routing, editor viewports, anchored Terminal history and scrolling catalogs |
+| 25 | [`4cec7d8`](https://github.com/include-steve-kx/buffer.js/commit/4cec7d8879854c582f4a7ad30b3b2368aa0c1b95) | Preserve compact Draw/Effects controls and add production-compatible browser checks |
+| 26 | [`912eb17`](https://github.com/include-steve-kx/buffer.js/commit/912eb17ca02d5f2e2a4fc8a2e348e1bdce7c9be0) | Keep captured scrollbars active for idle and tooltip handling |
+| 27 | Scrollbar documentation revision | [Controls, research, screenshots and validation](scrollbars.md) |

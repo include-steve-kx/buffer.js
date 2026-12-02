@@ -16,7 +16,7 @@ Draw's top-right `?` is removed. Its instructions now live in **Help → Draw he
 
 Help uses plain text in the shared HTML character stage. The text wraps to the current grid width and remains fully reachable when it exceeds the available height.
 
-- Computer/Playroom: use the `^`/`v` page buttons, wheel, touch drag, arrows, Page Up/Down, Home or End. Page indicators appear only when scrolling is needed. Close or Escape returns to the app and restores an interrupted editor's selection. Help owns its keys while open, so navigation cannot draw into or zoom the canvas underneath.
+- Computer/Playroom: use the scrollbar, wheel, touch drag, arrows, Page Up/Down, Home or End. Page indicators appear only when scrolling is needed. Close or Escape returns to the app and restores an interrupted editor's selection. Help owns its keys while open, so navigation cannot draw into or zoom the canvas underneath. The [shared scrollbar](scrollbars.md) replaces the former footer page buttons.
 - Playground: Help is an ordinary stage window. Move or close it like another panel; scroll using its side controls, wheel or touch. Keyboard scrolling works while Help is the front window. Width changes rewrap the text.
 
 ![App Help at a narrow, coarse grid size](images/help-small.png)

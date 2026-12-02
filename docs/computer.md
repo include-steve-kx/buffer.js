@@ -15,7 +15,7 @@ All three pages now use the [promoted Playroom defaults](desktop-navigation.md).
 3. Try `echo "hello" > /Projects/note.txt`, then `cat /Projects/note.txt`. The same file appears in Files and can be opened in Code.
 4. Open **Draw**. B draws with the first character in the brush field; E erases, S stamps a selected sprite, T lets you click and type, and Pan drags the document. Wheel pans; Ctrl/Command+wheel zooms. `[-]`/`[+]` at the window bottom also zoom. Layers supports up to eight independently visible layers. Ctrl/Command+Z and Shift+Ctrl/Command+Z undo and redo.
 5. Open **Effects** for any of the 17 existing presets, including the XYZ axes and globe. Pause freezes its own scene. Effects, Draw and Graph share wheel pan, Ctrl/Command+wheel or pinch zoom, Space/middle-drag pan, +/- zoom and Home centering. Effects cameras persist with their windows. Character size stays independent.
-6. Open **Settings** for theme, actual character size, font weight, animation, minimize style and idle timing. Scroll, use the window's bottom `[^]`/`[v]` controls, Page Up/Down or swipe to reach more settings.
+6. Open **Settings** for theme, actual character size, font weight, animation, minimize style and idle timing. Use the scrollbar, wheel, Page Up/Down or swipe to reach more settings.
 7. Open **Launcher** (the six-dot Dock icon) for 38 apps, including Photo Booth and all 24 creative experiments. Search by name or purpose. Try Calculator, Graph, Calendar, Notebook, Music and Clock. The top-right clock opens a calendar/clock popover.
 
 Double-click or press Enter to open desktop folders. A selected folder also exposes an Open button. Folders can be repositioned. Dock apps open with one click; narrow grids page the Dock with `<` and `>`. Tab and Shift+Tab navigate visible controls; Enter activates; F10 opens the menu; Escape closes menus, dialogs or text entry. Dialogs keep keyboard navigation and shortcuts inside their own controls; Escape restores visible desktop focus. Alt/Option+Enter toggles browser fullscreen.
@@ -25,6 +25,8 @@ Dock names stay beneath their icons. Hover gradually enlarges an icon from half 
 ## Windows and motion
 
 Window titles are centered across the whole frame; narrow/long captions use its existing spare header row. The x/-/+/= controls invert only while hovered and return to normal colors after the pointer leaves. Keyboard focus uses braces without inverting their colors. See [window headers](window-headers.md).
+
+Overflowing content has proportional shared-stage scrollbars. Drag a thumb, click or hold its arrows/track, or scroll over the content. Shift+wheel moves sideways; Option-click jumps. Focused bars accept arrows, Page Up/Down and Home/End. Editors preserve manual views and insertion points; Terminal anchors scrollback while output arrives. Canvas camera gestures remain separate. See [controls and research](scrollbars.md).
 
 Windows cast distance-fading multiplying shadows around all edges onto the shared desktop and lower windows in stacking order; underlying characters remain visible. Opening/maximize/genie shadows follow the same animated strips as their windows. Raising or closing a window repaints the depth; the Dock stays above it. Shadow pixels do not intercept clicks.
 

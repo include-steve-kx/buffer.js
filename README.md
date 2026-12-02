@@ -101,6 +101,8 @@ Open **[/computer.html](http://127.0.0.1:5180/computer.html)** for the independe
 
 Window and panel shadows surround all edges, preserving characters with stronger darkening near the frame and a fading halo further away. [Implementation and performance](docs/window-shadows.md).
 
+Overflowing windows use proportional character-rendered scrollbars: wheel/Shift+wheel, arrow and page-track clicks with hold repeat, thumb dragging, Option-click jumps and keyboard navigation. Editors, Terminal, Help, app catalogs and narrow controls share the component. Canvas pan/zoom stays separate. [Controls, research and verification](docs/scrollbars.md).
+
 [Desktop search, dated menu bar and Draw overlays](docs/desktop-refinement.md). Search opens with Ctrl+Alt/Option+Shift+K; Draw keeps its tools on the left and document commands floating at the top.
 
 ## Simulation model and limits
