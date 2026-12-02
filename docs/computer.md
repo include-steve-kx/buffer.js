@@ -24,11 +24,11 @@ Double-click or press Enter to open desktop folders. A selected folder also expo
 
 Window titles are centered across the whole frame; narrow/long captions use its existing spare header row. The x/-/+/= controls invert only while hovered and return to normal colors after the pointer leaves. Keyboard focus uses braces without inverting their colors. See [window headers](window-headers.md).
 
-Windows cast theme-ink shadows onto the shared desktop and lower windows in stacking order. Opening/maximize/genie shadows follow the same animated strips as their windows. Raising or closing a window repaints the depth; the Dock stays above it. Shadow pixels do not intercept clicks.
+Windows cast distance-fading multiplying shadows around all edges onto the shared desktop and lower windows in stacking order; underlying characters remain visible. Opening/maximize/genie shadows follow the same animated strips as their windows. Raising or closing a window repaints the depth; the Dock stays above it. Shadow pixels do not intercept clicks.
 
 Drag a title to move a window; drag its bottom-right corner to resize. `[+]` fills the desktop work area and restores the prior rectangle on the next activation. Windows can extend beneath the Dock; its own drawing and hit regions stay above them. `[-]` minimizes while preserving the document. Minimize styles are Scale and a character-strip adaptation of Genie. Restore reverses the transition; reactivating midway through minimize reverses from the current visibility. Program windows belong to their launching Code/Terminal app, so their Dock indicators, window lists and restore target remain meaningful.
 
-The Dock is four cells tall at rest, with small icons and no captions. Hover enlarges the target using a separate drawing and hit region; stage tooltips name each app. Launcher and the original six apps are pinned. Other running apps appear temporarily and remain restorable. On narrow grids, `<`/`>` pages the Dock. All 47 built-in stamps now use compact drawings; `sprite.originalArt` retains each older detailed version. Existing drawings and imported art retain their authored dimensions.
+The Dock is five cells tall at rest, with compact icons and captions below them. Hover enlarges the target upward to seven cells total while its caption stays anchored; names participate in the same hover/click region. Launcher and the original six apps are pinned. Other running apps appear temporarily and remain restorable. On narrow grids, `<`/`>` pages the Dock. All 47 built-in stamps now use compact drawings; `sprite.originalArt` retains each older detailed version. Existing drawings and imported art retain their authored dimensions.
 
 Launching selects the icon immediately, emits a short pool of theme-colored sparks, bounces with decreasing displacement and reveals the window. System Reduce Motion and the Animation setting omit this movement. All animation is cell-array composition; the final HTML text remains on the same grid. Genie is an ASCII adaptation, not a pixel-identical reproduction of macOS.
 
@@ -93,3 +93,9 @@ This is a JavaScript environment for the character computer. Browser DOM/network
 Windows paint to offscreen cell buffers, which compose into the one visible Buffer. Unchanged output skips DOM line writes. One scheduler uses animation frames for moving content and sleeps until input, clock, tooltip or idle deadlines when static. Hidden pages stop desktop rendering. Disposal cancels scheduling, aborts listeners, terminates workers and closes storage.
 
 Run `npm run verify` for unit tests, production build and browser checks. `node tests/capture-computer.mjs` captures the desktop, apps, Dock magnification, nested menus, a slowed Genie inspection frame, warning/saver, all 47 compact sprites, the 574px preview, tablet, mobile and coarse mobile. Screenshots now include the positioned cursor image when visible. WebKit coverage is not a claim of native Safari validation. See [validation](validation.md) for measured results.
+
+## Draw overlays and desktop Search
+
+Draw keeps tools in a floating left dock and compact Save/Undo/Redo/Layers/Clear commands over the canvas at the top. Its top-right `[?]` opens navigation help; canvas hover no longer opens that help automatically. Small windows use More menus.
+
+The top clock includes weekday, month/day and local time. Search opens through the adjacent button or Ctrl+Alt/Option+Shift+K, matching apps and virtual file/folder names/paths. Arrow keys select, Enter opens and Escape cancels while restoring interrupted editing. [Current layout, shortcuts, evidence and screenshots](desktop-refinement.md).

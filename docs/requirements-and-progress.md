@@ -33,7 +33,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Smaller filled vintage cursor, then detach it from cells | Shared continuous 16px pointer, status-specific icons/hotspots, target-cell highlight and fullscreen support. [Sources and license](../public/cursors/SOURCES.md) |
 | Reliable pan/zoom across pages | Shared wheel normalization and pointer anchoring; Effects, Draw and Graph retain per-window views. Menus/text input consume their gestures; lens conversion is shared with picking. [Navigation guide](desktop-navigation.md) |
 | Choose what Draw (B) paints | Controls → Drawing → Brush character; T types text and S selects sprite/pattern stamping. Computer Draw has its own document controls. [Brush controls](../README.md#desktop-controls) |
-| Independent simulated computer, folders and compact Dock | Files/folders, searchable Launcher, compact Dock without captions with hover magnification; windows can extend beneath it. [`computer/main.js`](../computer/main.js), [computer guide](computer.md) |
+| Independent simulated computer, folders and compact Dock | Files/folders, searchable Launcher, captioned compact Dock with hover magnification; windows can extend beneath it. [`computer/main.js`](../computer/main.js), [computer guide](computer.md) |
 | Selection, sparks, bounce, opening, minimize and maximize | Character-composed window transitions, reversible Scale/Genie, focus, restore and Reduced Motion behavior. [`computer/window-manager.js`](../computer/window-manager.js), [design/research](computer-plan.md) |
 | Idle dimming, configurable warning and random screensaver | 15-second idle delay and 10-second countdown by default; wake input is consumed before app routing. [`computer/idle.js`](../computer/idle.js) |
 | Write/run JavaScript and use an inline terminal | Bounded QuickJS Workers, editable code, virtual files and browser-only shell. Terminal prompt/output/caret share the stage; no visible separate textbox. [Program and command API](computer.md) |
@@ -45,7 +45,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Adopt the live Playroom settings across pages | Shared blue/white, 16px Light, motion/genie/idle profile; LED 12%/5px, scanlines 8%/8px, vignette 30%, fisheye 8%, all on. Old automatic sessions migrate once while authored work survives. [`src/preferences.js`](../src/preferences.js) |
 | Fix menu hover/descendant switching everywhere | Live menu models own hit testing; stale generations cannot activate actions. Root opening cancels captured gestures. [Root causes and checks](menu-display-validation.md) |
 | Reduce cursor lag with fisheye | Transform-based pointer placement removes avoidable layout writes; lens maps are reused. Measurements distinguish layout savings from physical latency. [Pointer evidence](menu-display-validation.md#pointer-performance-evidence) |
-| Shadows and larger top-menu click targets | Destination-composed multiplying shadows preserve underlying characters and respect window order; 4px vertical padding enlarges the actual menu hit region. [Shadow revision](window-shadows.md). [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
+| Shadows and larger top-menu click targets | Destination-composed, distance-fading shadows surround every edge, preserve underlying characters and respect window order; 4px vertical padding enlarges the actual menu hit region. [Shadow revision](window-shadows.md). [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
 | Hover-only x/-/+/= controls and centered window names | Momentary controls do not retain inverted focus colors; captions center against the full frame and use a second header line when needed. Settings' duplicate minimize ID is fixed. [Header guide](window-headers.md) |
 
 ## References and remaining boundaries
@@ -91,3 +91,13 @@ Representative fixture images are in [images/](images/SOURCES.md). Full capture 
 | --- | --- | --- |
 | 15 | [`8df2c67`](https://github.com/include-steve-kx/buffer.js/commit/8df2c67fa43da16114ac90dbd5df270a256ae92a) | Semi-transparent shadows preserve characters, stack colors and avoid covered-cell work |
 | 16 | Shadow documentation revision | [Measured cost, reproduction and verification](window-shadows.md) |
+
+The later [desktop refinement](desktop-refinement.md) supersedes the captionless Dock, bottom/right-only shadow and Draw toolbar layout, and adds date/Search controls.
+
+## Follow-up: surrounding shadows and desktop controls
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 17 | [`0f19429`](https://github.com/include-steve-kx/buffer.js/commit/0f194291871b01a881d50e64d4e7f4e4b7a6608f) | All-around distance-fading shadows, aspect correction and bright callouts outside halos |
+| 18 | [`8bc7a09`](https://github.com/include-steve-kx/buffer.js/commit/8bc7a09e27ec8c2097435e51bc8f17e27ddc4a0f) | Captioned Dock, Draw overlays/help, dated clock and app/file Search |
+| 19 | Desktop-refinement documentation revision | Screenshots, current guides, scoped reviews and measured costs |

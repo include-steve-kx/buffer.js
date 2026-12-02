@@ -1,22 +1,23 @@
 # Multiplying character shadows
 
-December 2, 2026. Windows, menus and panels on the playground, Computer and Playroom now cast semi-transparent shadows in the shared character buffer. This supersedes the earlier opaque ink silhouettes. The offset remains one cell right/down; the output remains HTML text.
+December 2, 2026. Windows, menus and panels on all three routes cast semi-transparent multiplying shadows in the shared HTML character buffer. The current revision surrounds every edge and fades with distance, superseding the earlier uniform bottom/right silhouette.
 
-Each shadow preserves the underlying glyph and multiplies both its foreground and background RGB channels by **0.7**. One shadow is 30% darkening; two leave approximately 49% of the original channel values. Independent window shadows stack in Z order, while an opaque window covers earlier shadows beneath its own image. The bottom-right corner is shaded once per object. Shadows do not create hit regions, so clicks reach the underlying control/window. Dock and menus retain their existing composition order.
+Each shadow preserves the underlying glyph and attenuates foreground/background RGB according to its distance from the visible window. The strongest opacity is 30%, falling smoothly to zero over two cell heights, with X corrected using the measured character-cell aspect. Animated windows use their actual strip silhouette. Independent shadows multiply in Z order; corners and neighboring strips do not shade a cell repeatedly for the same object. Opaque window content covers earlier shadows, and shadow cells remain click-through.
 
-![Text preserved below a window shadow](images/shadows.png)
+![Text preserved under an all-around gradient shadow](images/refined-desktop.png)
 
-## Implementation and cost
+## Current implementation
 
-`src/shadows.js` supplies `shadowColor`, `shadowSpan` and `castWindowShadow`. `TextUI.box` uses them for shared panels, and Computer uses the same helpers for stable and transitioning windows. The existing `compositeWindow` shadow argument accepts a numeric opacity; a legacy truthy color argument enables the default neutral shadow.
+`src/shadows.js` supplies `shadowColor`, `shadowSpan`, `shadowFalloff`, `castWindowShadow` and `castShadowStrips`. `TextUI.box` shares them with Computer's stable/animated windows. A numeric `compositeWindow` shadow argument selects maximum opacity; a legacy truthy color argument enables the default neutral shadow.
 
-Cell values already reside in JavaScript memory. A shadowed cell needs one model lookup and two color-cache lookups, followed by its existing Buffer write. Hex colors are converted numerically on a cache miss; a bounded 4,096-entry cache reuses the resulting strings. Other authored CSS colors use [relative sRGB expressions](https://www.w3.org/TR/css-color-5/#relative-sRGB), preserving alpha and flattening repeated expressions. Chrome's relative-color alpha serialization can differ by one 8-bit step; the browser fixture permits that quantization. There are no computed-style queries, scene readbacks or DOM reads in the shadow implementation.
+Cell colors live in JavaScript memory. Hex transforms use a bounded 4,096-entry cache; other authored CSS colors use flattened [relative sRGB expressions](https://www.w3.org/TR/css-color-5/#relative-sRGB) that preserve alpha. There are no computed-style queries, scene readbacks or DOM reads in the shadow implementation. Exposed halo cells are sampled once per object. Color changes can split existing style runs; no per-cell shadow elements are added. Unchanged final lines retain zero DOM writes.
 
-The previous generic panel and animated-window paths filled a complete offset rectangle/strip image, most of which their own opaque body immediately covered. The new paths shade only the exposed silhouette. Stable rectangles touch roughly `width + height - 1` cells; bent animation strips subtract the current image's coverage before shading. A cell under several independent shadows is processed in each affected layer. This keeps correct occlusion without a separate whole-screen accumulation pass.
+Playground annotations avoid the enlarged tool/panel halos so their theme highlights remain readable. The broader halo adds work compared with the old offset. See the [current feature and performance report](desktop-refinement.md) for its measurements, Draw overlays, Dock captions, dated menu bar and Search.
 
-Color differences can split existing HTML style runs at shadow edges; no extra element is allocated per shadow or cell. Unchanged final lines still produce no DOM writes. The measured six-window wide fixture ended with 262 spans versus 261 before, and unchanged static renders wrote zero lines in both versions.
+## Earlier offset-shadow comparison
 
-## Measured comparison
+The following table and `shadow-benchmark.json` record the earlier uniform bottom/right revision, not the current all-around halo.
+
 
 Production builds in installed headless Chrome on the Apple M1 Max, with fresh browser contexts. Twelve warmups and 100 samples per fixture. Values include character composition, DOM update and forced layout; they exclude paint/presentation, physical input latency and asynchronous program execution. Display effects and idle/motion are disabled in these fixtures only. The narrower viewport runs on the same computer, not mobile hardware.
 
@@ -37,8 +38,6 @@ Reproduce with a production preview on port 5183, then run `node tests/benchmark
 
 ## Verification
 
-Unit checks compare animated shadows with a shifted-silhouette reference over three transition styles and five visibility values. They verify exact exposed-cell lookup counts, clipping, glyph preservation, overlapping attenuation, alpha, short hex colors and the single corner. Browser checks verify underlying notebook text, Z ordering, click-through and actual CSS-color rendering across all three routes.
+Current unit fixtures compare animated halos against an independent dense distance-to-silhouette oracle. They check all four edges, monotonic distance falloff, symmetry, clipping, glyph/alpha preservation, overlap and single reads per affected cell. Browser checks verify notebook content through shadows, click-through, Z order and actual authored CSS-color rendering across all routes.
 
-Completed checks: **72 unit tests**, the production build and **328 browser checks** passed, with **14 intentional browser-specific skips**. After removing the new color fixture's development-source import, that final fixture also passed against the production build in Chrome, WebKit and Firefox (three additional checks). All ten original captures were opened and inspected; no page errors or material visual defect were found. The single mechanical detector pass returned `[]`. Native Safari, physical touch/camera and display latency were not qualified.
-
-Ten original captures cover all five themes, default display effects, desktop/tablet/narrow sizes, Playroom at fractional DPR and the playground. Capture fixtures disable idle and motion; five palette-inspection fixtures additionally bypass display effects. No default is changed by these fixtures. Full local artifacts remain under ignored `.impeccable/review/shadows/`; the selected screenshot's [provenance](images/SOURCES.md) is checked in. Historical DESIGN/token snapshots remain unchanged; PRODUCT and the surface brief record the superseding shadow behavior.
+Current results, the independent visual/correctness reviews and capture reproduction are in the [desktop-refinement report](desktop-refinement.md#verification-and-reproduction). The historical offset revision's 72 unit / 328 browser checks remain recorded in the publication history. Native Safari, physical touch/camera and input-to-photon latency are not established by these engine tests.

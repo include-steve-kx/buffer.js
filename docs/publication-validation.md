@@ -32,3 +32,7 @@ Capture/benchmark harnesses import Playwright through the declared `@playwright/
 ## Shadow follow-up
 
 Source `8df2c67fa43da16114ac90dbd5df270a256ae92a` replaces opaque ink shadows with cached multiplying cell colors. Verification passed 72 unit tests, the production build and 328 browser checks / 14 intentional skips. The final portable color fixture additionally passed against the built app in all three engines. Ten current original captures were inspected; [shadow behavior, evidence and benchmark exclusions](window-shadows.md) record the change. This follow-up adds the implementation and evidence as two further commits on the same branch.
+
+## Surrounding-shadow and desktop refinement
+
+The next source commits, `0f19429` and `8bc7a09`, add the all-around halo, Dock captions, Draw overlays, dated clock and Search. The isolated shadow commit passes 72 unit tests and a production build; the integrated source commit passes 76 unit tests and the build. Final verification passed 346 browser checks / 14 intentional skips, plus 27 focused production checks across Chrome, WebKit and Firefox. Fourteen original production captures received an independent scoped visual review with no material findings. [Current report, costs and resolved findings](desktop-refinement.md).
