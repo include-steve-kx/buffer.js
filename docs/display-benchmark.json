@@ -1,0 +1,386 @@
+{
+  "date": "2026-12-01T07:46:21.063Z",
+  "hardware": "Apple M1 Max",
+  "method": "Installed headless Chrome on production preview. Maximized animated XYZ-axis fixture rendered explicitly once per requestAnimationFrame; underlying app effect is paused. Fifteen warmup and ninety measured callbacks per case. CPU includes scene composition, DOM updates and forced layout, excluding asynchronous raster/compositing/GPU completion. rAF intervals observe scheduling/presentation pressure but do not establish GPU duration, display FPS, or native-browser performance. No concurrent regression/capture process. Display map builds must remain zero during frames.",
+  "cases": [
+    {
+      "name": "bypass",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.100000023841858,
+        "p95Ms": 5.800000071525574,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000045,
+        "p95Ms": 16.700000000000045,
+        "samples": 90
+      },
+      "setupMs": 0.10000002384185791,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": false,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5,
+        "p95Ms": 5.5,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.799999999999727,
+        "samples": 90
+      },
+      "setupMs": 1.1999999284744263,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default + fisheye",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5,
+        "p95Ms": 5.700000047683716,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 49.899999999999636,
+        "samples": 90
+      },
+      "setupMs": 17.899999976158142,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": true,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "bypass",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 17.600000023841858,
+        "p95Ms": 20.09999990463257,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000045,
+        "p95Ms": 33.40000000000009,
+        "samples": 90
+      },
+      "setupMs": 0.10000002384185791,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": false,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 17.5,
+        "p95Ms": 18.5,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000273,
+        "p95Ms": 33.40000000000009,
+        "samples": 90
+      },
+      "setupMs": 0.20000004768371582,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default + fisheye",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 17.399999976158142,
+        "p95Ms": 18.399999976158142,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.800000000000182,
+        "p95Ms": 50.099999999999454,
+        "samples": 90
+      },
+      "setupMs": 21.799999952316284,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": true,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "bypass",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.100000023841858,
+        "p95Ms": 5.899999976158142,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000045,
+        "p95Ms": 16.700000000000045,
+        "samples": 90
+      },
+      "setupMs": 0.10000002384185791,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": false,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5,
+        "p95Ms": 5.600000023841858,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.799999999999727,
+        "samples": 90
+      },
+      "setupMs": 0.20000004768371582,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": false,
+        "fisheyeStrength": 0.18
+      }
+    },
+    {
+      "name": "default + fisheye",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 4.900000095367432,
+        "p95Ms": 5.5,
+        "samples": 90
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 33.30000000000018,
+        "samples": 90
+      },
+      "setupMs": 8.800000071525574,
+      "mapBuildsDuringFrames": 0,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.14,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.12,
+        "scanlinePitch": 4,
+        "vignette": true,
+        "vignetteStrength": 0.18,
+        "fisheye": true,
+        "fisheyeStrength": 0.18
+      }
+    }
+  ],
+  "errors": []
+}

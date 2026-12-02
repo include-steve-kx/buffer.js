@@ -1,0 +1,15 @@
+# Screenshot provenance
+
+These images show this repository's own HTML character applications. They were generated on December 2, 2026 using [`tests/capture-window-headers.mjs`](../../tests/capture-window-headers.mjs). The full local capture matrix remains ignored under `.impeccable/review/window-headers-2026-12-02/`.
+
+| Published image | Original fixture |
+| --- | --- |
+| `desktop.png` | `desktop.png` — overlapping desktop windows |
+| `headers-restored.png` | `restored.png` — window after maximize/restore |
+| `mobile.png` | `mobile.png` — narrow/coarse layout |
+| `playground.png` | `index.png` — playground controls and scene |
+| `playroom.png` | `playroom.png` — independent creative workspace |
+
+Capture fixtures disable motion and idle for repeatability. They do not change the application's enabled defaults. The files are original PNG captures, without retouching; virtual files and app content are test fixtures, with no live camera frame or third-party recording.
+
+The UI uses the bundled [IBM Plex Mono license](../../public/licenses/IBM-Plex-Mono.txt). Small vintage pointers use [Kenney's CC0 pixel assets and documented hotspots](../../public/cursors/SOURCES.md). No external reference artwork or private studio-kit asset is included in these screenshots.

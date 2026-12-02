@@ -1,0 +1,86 @@
+# Requirements and publication progress
+
+December 2, 2026. This page maps the accumulated buffer.js requests to the implementation and its guides. The commits below publish the existing local work in dependency order; they are new commits, not backdated development history.
+
+## Pages and rendering boundary
+
+| Page | Purpose |
+| --- | --- |
+| [`/`](../index.html) | Dynamic text, software 3D, layered drawing, sprites and a separate automata mode |
+| [`/computer.html`](../computer.html) | Simulated computer with shared files, windows, applications and browser-only programs |
+| [`/playroom.html`](../playroom.html) | Independent creative-app launcher, including three bonus pieces |
+| [`/classic.html`](../classic.html) | Preserved original software 3D example |
+
+Visible scenes, window contents, menus, tooltips, controls and selection marks are HTML character runs in the shared stage. Adjacent matching styles are grouped; unchanged lines are retained. The detached pointer uses small licensed pixel images. Hidden input/accessibility helpers support native typing and IME. Photo Booth samples camera input offscreen, and fisheye generates a static displacement lookup; neither draws visible text through canvas or WebGL.
+
+The earlier Three.js full-screen shader lab is a separate project. Its bottom-left coordinates, glyph atlases and CRT shader pipeline are not claims about this HTML repository. Here the original buffer.js top-left X/Y convention is preserved. [Stage architecture](shared-stage.md).
+
+## Request coverage
+
+| Requested behavior | Implemented behavior and source |
+| --- | --- |
+| Keep declarative character placement and optimize HTML rendering | Existing Buffer/Pixel/Shape calls remain; persistent lines, grouped styles, dirty output, safe text writes and delegated clicks. [`renderer/Buffer.js`](../renderer/Buffer.js), [API](../README.md#drawing-api) |
+| More sprites; content layered above backgrounds and clicks | 47 sprites, transparent layers, opaque authored spaces, visibility, ordering and grouped undo/redo. [`src/layers.js`](../src/layers.js), [`src/sprites.js`](../src/sprites.js) |
+| Early-terminal palettes | Five palettes: blue/white with greyer white, purple/pink, green, amber and paper. [`src/themes.js`](../src/themes.js) |
+| Dynamic text as the opening experience, automata as another mode | 17 effects, including eight software 3D scenes, plus a separate cellular workspace. [`src/effects.js`](../src/effects.js) |
+| More 3D; XYZ axes and highlighted data in every effect | Axes and changing coordinate probes; visible globe cities; theme-derived inverted labels and measurements in every scene. [Effect guide](dynamic-effects.md) |
+| Infinite-feeling automata canvas, rules, starting shapes and machines | Sparse world, 14 presets, 19 patterns, six small machine/circuit demos, custom B/S/C and rule-aware RLE import. [`src/automata.js`](../src/automata.js), [`src/machines.js`](../src/machines.js) |
+| Learn from the ASCII archive and existing CA software | Bounded plain-text/CP437 imports preserve indentation and credits; source catalogs distinguish small runnable demos from huge machines. [ASCII and CA research](ascii-assets-and-ca-research.md) |
+| Restore the layered menu/side-panel layout inside stage | Top menus, tool palette, inspector and movable windows are composed as characters with the scene. [Stage guide](shared-stage.md) |
+| Remove distracting banners and extra menu/status rows | One menu row with floating functional status; menus, controls and tools have stage-rendered tooltips. [`playground/app.js`](../playground/app.js), [`playground/tooltips.js`](../playground/tooltips.js) |
+| Clear every experiment independently; fullscreen button and shortcut | Drawing, sprites, machines, effects, click waves and clear-all actions; bottom-right fullscreen and Alt/Option+Enter. [Controls](../README.md#desktop-controls) |
+| Larger default characters, separate from zoom; thinner configurable weight | 16px characters / 21px pitch by default, size 10–24px, Light 300 default with 100–700 choices; changes recalculate centered layout, picking and hover. [`src/terminal.js`](../src/terminal.js) |
+| Smaller filled vintage cursor, then detach it from cells | Shared continuous 16px pointer, status-specific icons/hotspots, target-cell highlight and fullscreen support. [Sources and license](../public/cursors/SOURCES.md) |
+| Reliable pan/zoom across pages | Shared wheel normalization and pointer anchoring; Effects, Draw and Graph retain per-window views. Menus/text input consume their gestures; lens conversion is shared with picking. [Navigation guide](desktop-navigation.md) |
+| Choose what Draw (B) paints | Controls → Drawing → Brush character; T types text and S selects sprite/pattern stamping. Computer Draw has its own document controls. [Brush controls](../README.md#desktop-controls) |
+| Independent simulated computer, folders and compact Dock | Files/folders, searchable Launcher, compact Dock without captions with hover magnification; windows can extend beneath it. [`computer/main.js`](../computer/main.js), [computer guide](computer.md) |
+| Selection, sparks, bounce, opening, minimize and maximize | Character-composed window transitions, reversible Scale/Genie, focus, restore and Reduced Motion behavior. [`computer/window-manager.js`](../computer/window-manager.js), [design/research](computer-plan.md) |
+| Idle dimming, configurable warning and random screensaver | 15-second idle delay and 10-second countdown by default; wake input is consumed before app routing. [`computer/idle.js`](../computer/idle.js) |
+| Write/run JavaScript and use an inline terminal | Bounded QuickJS Workers, editable code, virtual files and browser-only shell. Terminal prompt/output/caret share the stage; no visible separate textbox. [Program and command API](computer.md) |
+| Utilities, top-right calendar/clock and Launcher | Calculator, Graph, Calendar, Notebook, Music and Clock, with a calendar popover; curated radio, station search, HTTPS media and local audio. [Apps and sources](computer-app-research.md) |
+| ASCII Photo Booth with an effect grid | Nine live character effects, adjustments, captures and explicit camera lifecycle; no RGB camera preview in the visible UI. [`computer/photo-booth.js`](../computer/photo-booth.js) |
+| Implement all 24 proposed creative apps | Each is an individual Launcher app with editable state, controls and project files. [Complete app/feature table](creative-apps.md#the-24-requested-apps) |
+| Aesthetic Computer inspiration and bonus experience outside Launcher | Independent Playroom opens all pieces plus Glyph Pads, Gesture Tape and Prompt Sketch; these adapt interaction ideas using native character models. [Creative guide](creative-apps.md) |
+| LED texture, scanlines, fisheye and vignette | Repeating RGB emitters, physical-pixel mask pitches, shared quantized lens/picking transform and a master bypass. [Display implementation](display-effects.md) |
+| Adopt the live Playroom settings across pages | Shared blue/white, 16px Light, motion/genie/idle profile; LED 12%/5px, scanlines 8%/8px, vignette 30%, fisheye 8%, all on. Old automatic sessions migrate once while authored work survives. [`src/preferences.js`](../src/preferences.js) |
+| Fix menu hover/descendant switching everywhere | Live menu models own hit testing; stale generations cannot activate actions. Root opening cancels captured gestures. [Root causes and checks](menu-display-validation.md) |
+| Reduce cursor lag with fisheye | Transform-based pointer placement removes avoidable layout writes; lens maps are reused. Measurements distinguish layout savings from physical latency. [Pointer evidence](menu-display-validation.md#pointer-performance-evidence) |
+| Shadows and larger top-menu click targets | Destination-composed shadows respect window order; 4px vertical padding enlarges the actual menu hit region. [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
+| Hover-only x/-/+/= controls and centered window names | Momentary controls do not retain inverted focus colors; captions center against the full frame and use a second header line when needed. Settings' duplicate minimize ID is fixed. [Header guide](window-headers.md) |
+
+## References and remaining boundaries
+
+The research guides retain primary links to Andreas Gysin's play.core, the TEXTFILES archive, Golly/LifeViewer and other CA tools, Rendell's Life machine, Aesthetic Computer, Orca, Decker, Hydra, Sandspiel, Bitsy, PuzzleScript and related experiments. These are architectural and interaction references; this project does not claim compatibility with their engines, languages or cartridges. See [rendering notes](../README.md#performance-and-validation), [CA research](ascii-assets-and-ca-research.md) and [creative reference map](computer-app-research.md#creative-computing-reference-map).
+
+Huge computers, Tetris/Pac-Man-style constructions and arbitrary downloaded CA rule tables are not bundled working machines. HashLife/Macrocell and a worker-based large-world backend remain proposed. Existing sparse simulations and creative apps have documented resource caps. Wide Unicode layout, externally uploaded fonts, an HTML video editor and arbitrary 3D-model import are not implemented features. The shipped 3D examples use predefined software geometry; custom models would require an explicit loading/rasterization API.
+
+## Reproduce the checks
+
+```sh
+npm ci
+npx playwright install firefox webkit
+npm run verify
+```
+
+Chrome tests use an installed Google Chrome. Unit tests cover independent rule/numerical fixtures, document validation, camera transforms, menus and lifecycle. Browser tests drive all three pages in Chrome, Playwright WebKit and Firefox. Engine tests do not establish native Safari, physical touch/camera or input-to-photon qualification. Historical benchmark JSON files retain their original settings and measurement dates; they are not new performance promises.
+
+Representative fixture images are in [images/](images/SOURCES.md). Full capture matrices and local finish reviews remain ignored artifacts under `.impeccable/review/`; the checked-in capture scripts reproduce them. [Publication checks](publication-validation.md), [Validation overview](validation.md), [creative checks](creative-validation.md), [display checks](display-validation.md), [latest window checks](window-headers.md).
+
+## Published commit sequence
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 1 | [`6bb7be6`](https://github.com/include-steve-kx/buffer.js/commit/6bb7be6) | Optimize batched HTML character rendering |
+| 2 | [`8ba95b7`](https://github.com/include-steve-kx/buffer.js/commit/8ba95b7c4c4e3d78f1f0b0412d1a0e9227c8088c) | Add layered graphics, sprites and themes |
+| 3 | [`14faf57`](https://github.com/include-steve-kx/buffer.js/commit/14faf57a66dd763b5559bcd3633665950dd7e5e5) | Add automata, machine patterns and ASCII imports |
+| 4 | [`e45f78c`](https://github.com/include-steve-kx/buffer.js/commit/e45f78cd2b272a754d674c2eac80a117f17626c5) | Add annotated text and software 3D effects |
+| 5 | [`37641fb`](https://github.com/include-steve-kx/buffer.js/commit/37641fb32a4d7e500da02e243452afb169b1c26d) | Expose terminal and display presentation APIs |
+| 6 | [`47f3363`](https://github.com/include-steve-kx/buffer.js/commit/47f3363fd8c86249c757b40fa293cde6dc3825f9) | Add shared character controls and live menus |
+| 7 | [`91be184`](https://github.com/include-steve-kx/buffer.js/commit/91be18498165396597920a4ed9b300a160845494) | Add browser computer storage and runtime |
+| 8 | [`c9dbd35`](https://github.com/include-steve-kx/buffer.js/commit/c9dbd35d7580a5bddfbabe234a89bce738c55b66) | Add utility apps, media and ASCII Photo Booth |
+| 9 | [`2f2fb1d`](https://github.com/include-steve-kx/buffer.js/commit/2f2fb1ddce4c91576bef4907f4fa04bad6bbcefe) | Add editable creative simulation models |
+| 10 | [`057cb52`](https://github.com/include-steve-kx/buffer.js/commit/057cb5220ca7ce1779c7de71569f6159c4eba24a) | Add interactive creative apps and Playroom |
+| 11 | [`e88c7ea`](https://github.com/include-steve-kx/buffer.js/commit/e88c7ea18bd0df309e7b7236518720c84c83a9bb) | Publish the shared-grid HTML playground |
+| 12 | [`e9d619b`](https://github.com/include-steve-kx/buffer.js/commit/e9d619b59fe58d5c6c07ea1f08ab14f8275be197) | Publish the simulated computer and Playroom |
+| 13 | [`305a838`](https://github.com/include-steve-kx/buffer.js/commit/305a8383f9041caba5670e5398d3d0ea88c2e7fa) | Center titles and fix window control focus |
+| 14 | This documentation step | Requirements map, guides, research, screenshots and publication checks |
