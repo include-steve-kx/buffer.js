@@ -21,7 +21,7 @@ test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 test("Computer starts at a shared-grid login and Enter/arrow reveal the preserved interface", async ({ page }) => {
   for (const submit of ["Enter", "arrow"]) {
     await arrive(page, "/computer.html", true);
-    expect(await page.evaluate(() => ({ user: bufferComputer.login.username, password: bufferComputer.login.password, controls: bufferComputer.ui.controls().map(r => r.id) }))).toEqual({ user: "admin", password: "", controls: ["login-username", "login-submit"] });
+    expect(await page.evaluate(() => ({ user: bufferComputer.login.username, password: bufferComputer.login.password, controls: bufferComputer.ui.controls().map(r => r.id) }))).toEqual({ user: "admin", password: "", controls: ["login-username", "login-back", "login-submit"] });
     expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain("Sign in");
     expect(await page.evaluate(() => ({ width: bufferComputer.login.surface.width, effect: bufferComputer.screensaverEffect, dock: bufferComputer.ui.regions.some(r => r.id.startsWith("dock-")) }))).toMatchObject({ width: 32, effect: expect.any(String), dock: false });
     if (submit === "Enter") await page.keyboard.press("Enter"); else await click(page, "login-submit");
@@ -38,7 +38,7 @@ test("Computer starts at a shared-grid login and Enter/arrow reveal the preserve
 test("login owns input and hides its password field until a password is set", async ({ page }) => {
   await arrive(page);
   const count = await page.evaluate(() => bufferComputer.manager.windows.length);
-  for (const key of ["F10", "Control+n", "Control+Enter", "Control+Alt+Shift+KeyK", "Escape"]) await page.keyboard.press(key);
+  for (const key of ["F10", "Control+n", "Control+Enter", "Control+Alt+Shift+KeyK"]) await page.keyboard.press(key);
   await page.mouse.click(15, 15, { button: "right" }); await page.mouse.wheel(0, 200);
   expect(await page.evaluate(() => ({ count: bufferComputer.manager.windows.length, menu: bufferComputer.menus.opened, dialog: bufferComputer.dialog }))).toEqual({ count, menu: false, dialog: null });
   expect(await page.evaluate(() => bufferComputer.ui.regions.some(r => r.id === "login-password"))).toBe(false);

@@ -1,6 +1,6 @@
 # Sign-in and account settings
 
-Computer and Playroom show Sign in on startup and after waking from a screensaver. The narrow popup expands from its center over the screensaver; the desktop remains behind the gate until sign-in finishes. Enter or **→** submits, then the popup collapses. The normal layout has one blank row from title to fields and from fields to Enter. Errors add their own space.
+Computer, including its Playroom app, shows Sign in on startup and after waking from a screensaver. The narrow popup expands from its center over the screensaver; the desktop remains behind the gate until sign-in finishes. **Enter →** submits, then the popup collapses. **← ESC**, or the Escape key, collapses it back to the same screensaver without signing in. The normal layout has one blank row from title to fields and from fields to the footer. Errors add their own space.
 
 The default account is **admin**, with **no password**. Its password row is hidden. The password row and its **Show/Hide** button appear after a password is configured. Show/Hide preserves the entered value, focus and selection. It resets to hidden when the computer locks again.
 
@@ -17,7 +17,7 @@ Open **Settings** and click **Account** at the top, or scroll to the Account sec
 - **Remove password** clears it after checking the current password. The next login shows only Username and Enter.
 - Each password field has its own **Show/Hide** button, operable by pointer, Tab and Enter. Hidden fields are masked in both the character buffer and the accessibility descriptions.
 
-Computer and Playroom share the account on the same browser origin. Account changes in another open page refresh an already-open login. Appearance and workspace sessions remain independent. A username/password change applies to the next sign-in and does not close applications or delete files.
+Computer and its Playroom app share one account and workspace. Account changes in another open tab refresh an already-open login. A username/password change applies to the next sign-in and does not close applications or delete files.
 
 ![Configured-password login on a coarse narrow grid](images/login-small.png)
 
@@ -34,6 +34,8 @@ This is a browser-local simulated lock, not server authentication, disk encrypti
 The highlighted wake label is centered near the bottom, with opaque existing panel/ink colors in every theme. Login keeps the same screensaver effect and phase after wake. Animated backgrounds keep the existing 30 fps composition cadence; Animation Off or Reduced Motion freezes the login background and skips popup expansion/collapse. Idle countdowns are suspended while signing in or saving account settings. Hidden tabs stop rendering.
 
 Wake events and held-key repeats cannot submit the login or reach applications underneath. Menus, canvas gestures, scrollbars, context menus, shortcuts and accessibility actions are gated. Pending password verification owns the controls. Old verification results cannot close a newly opened login. Open windows, documents and interrupted editor selections restore after successful sign-in.
+
+Returning with Escape or the left arrow clears the entered password and cancels the current sign-in attempt. A late verification result cannot open the desktop. The popup reverses smoothly even during expansion; Reduced Motion skips the transition. The screensaver retains its effect and phase, and the next wake opens login again. Cancel/reopen cycles preserve the suspended editor selection. During verification, the back arrow remains available while the other login controls wait.
 
 Font changes, character size, display filters and viewport resize use the existing shared grid/picking transform. If the viewport cannot fit the form, it asks for a larger window and disables invisible controls. Restoring enough space restores editing. The original graphics playground at `/` has no login gate.
 

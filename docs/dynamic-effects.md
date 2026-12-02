@@ -1,5 +1,7 @@
 # Dynamic effect callouts
 
+**Text shuffle** fills the grid with letters, numbers and symbols. Differently sized regions independently shuffle and settle, with no global reset. Choose it in the playground or the Computer Effects app; **Screensaver** previews it fullscreen. [Timing, behavior and verification](text-shuffle.md).
+
 Choose **3D XYZ axes** from Effects or Experiments → Dynamic effects. Every preset includes highlighted text drawn into the same HTML character grid as its geometry. Text uses the theme's existing `ink` on `panel`, including opaque padding; no palette colors are added.
 
 | Effect | Highlighted content |

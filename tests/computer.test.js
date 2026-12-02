@@ -59,7 +59,7 @@ test("passwords are masked in composed cells and login controls exist only at fu
   ui.begin(Object.values(themes)[0], null); login.open(0); login.password = "private-password";
   login.paint(ui, 130, () => {}); assert.equal(ui.controls().length, 0);
   ui.begin(Object.values(themes)[0], null); login.tick(260); login.paint(ui, 260, () => {});
-  assert.deepEqual(ui.controls().map(r => r.id), ["login-username", "login-password", "login-password-visibility", "login-submit"]);
+  assert.deepEqual(ui.controls().map(r => r.id), ["login-username", "login-password", "login-password-visibility", "login-back", "login-submit"]);
   assert.ok(buffer.text().includes("****************")); assert.ok(!buffer.text().includes("private-password"));
   ui.controls().find(r => r.id === "login-password-visibility").action();
   ui.begin(Object.values(themes)[0], null); login.paint(ui, 260, () => {});

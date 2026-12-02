@@ -800,7 +800,7 @@ function render(now = performance.now()) {
       for (let y = 0; y < screen.rows; y++) for (let x = 0; x < screen.cols; x++) {
         const c = buffer.get(x, y); buffer.set(x, y, c.c, shadowColor(c.color, .25), shadowColor(c.backgroundColor, .25));
       }
-      login.paint(ui, now, submitLogin);
+      login.paint(ui, now, submitLogin, returnToSaver);
     } else paintWakeHint(ui);
   } else {
     if (screen.cols >= 25 && screen.rows >= 21) {
@@ -834,7 +834,7 @@ function render(now = performance.now()) {
   cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? "resize-x" : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.resizeWindow ? "resize-x" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
-  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready")) return; if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
+  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false; pointerOnly = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
@@ -976,7 +976,7 @@ function scrollWindow(win, delta, page = false) {
 function showLogin(now = performance.now()) {
   passwordVisibilityEpoch++;
   if (fieldEdit && !fieldEdit.login) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
-  loginReturnFocus = ui.focus;
+  if (login.state !== "screensaver") loginReturnFocus = ui.focus;
   endGesture(); scrollbars?.cancel(); stopEditing(); composing = false;
   menus.close(); clockOpen = false; spaceHeld = spaceUsed = false;
   dockHover = null; dockMotion.reset(); launchEffects = [];
@@ -987,13 +987,24 @@ function showLogin(now = performance.now()) {
 async function submitLogin() {
   if (composing || login.state !== "ready") return;
   const pending = login.submit();
+  const serial = login.serial;
   if (login.state !== "ready") { stopEditing(); ui.focus = null; }
   live.textContent = "Signing in"; changed();
   const valid = await pending;
-  if (!disposed) { live.textContent = valid ? "Signing in" : login.error; changed(); }
+  if (!disposed && serial === login.serial) { live.textContent = valid ? "Signing in" : login.error; changed(); }
+}
+function returnToSaver() {
+  if (!login.cancel(performance.now())) return;
+  stopEditing(); endGesture(); menus.close(); tooltips.dismiss();
+  ui.focus = null; composing = false; spaceHeld = spaceUsed = false;
+  stage.focus({ preventScroll: true }); live.textContent = "Returning to screensaver"; changed();
 }
 function updateLogin(now) {
-  if (login.tick(now, manager.reducedMotion) && !login.active) {
+  if (!login.tick(now, manager.reducedMotion)) return;
+  if (login.state === "screensaver") {
+    stopEditing(); ui.focus = null; idle.start(); previousIdle = "saver"; requestedSaverEffect = null;
+    live.textContent = "Screensaver";
+  } else if (login.state === "signed-in") {
     stopEditing(); ui.focus = loginReturnFocus; loginReturnFocus = null;
     idle.activity(now); wakeGuardUntil = now + 180; live.textContent = "Signed in";
   }
@@ -1022,7 +1033,7 @@ listen(stage, "pointerdown", e => {
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); if (!pointer) { menus.close(); return; } if (e.button === 2) return;
   stage.focus({ preventScroll: true });
   const r = menus.hit(pointer.x,pointer.y,ui) ?? ui.hit(pointer.x, pointer.y);
-  if (login.active && (login.state !== "ready" || !r?.login)) return;
+  if (login.active && (!r?.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return;
   if (gesture) {
     // A second finger may join the same canvas. Other pointers never steal a
     // window drag, selection, stroke or another application's gesture.
@@ -1195,16 +1206,21 @@ listen(stage, "keydown", e => {
   const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, active = manager.active;
   if (login.active) {
     if (composing || e.isComposing || e.keyCode === 229) return;
-    if (login.state !== "ready" || !ui.controls().length) { e.preventDefault(); return; }
+    if (e.key === "Escape" && !mod && !e.altKey) {
+      e.preventDefault();
+      if (!e.repeat) { blockedKeys.add(e.code || e.key); returnToSaver(); }
+      return;
+    }
+    if (!["ready", "checking"].includes(login.state) || !ui.controls().length) { e.preventDefault(); return; }
+    const control = ui.controls().find(r => r.id === ui.focus);
     if (e.key === "Enter") {
       e.preventDefault();
       if (!e.repeat && !mod && !e.altKey) {
         blockedKeys.add(e.code || e.key);
-        const control = ui.controls().find(r => r.id === ui.focus);
-        if (control?.inputToggle) guard(control.action); else submitLogin();
+        if (control?.inputToggle || control?.loginBack) guard(control.action); else submitLogin();
       }
-    } else if (e.code === "Space" && !mod && !e.altKey && ui.controls().find(r => r.id === ui.focus)?.inputToggle) {
-      e.preventDefault(); if (!e.repeat) guard(ui.controls().find(r => r.id === ui.focus).action);
+    } else if (e.code === "Space" && !mod && !e.altKey && (control?.inputToggle || control?.loginBack)) {
+      e.preventDefault(); if (!e.repeat) guard(control.action);
     } else if (e.key === "Tab") {
       e.preventDefault(); const controls = ui.controls(), index = controls.findIndex(r => r.id === ui.focus);
       const next = controls[(index + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];

@@ -11,7 +11,7 @@
     "test": "node scripts/test.mjs unit",
     "test:browser": "node scripts/test.mjs browser",
     "test:production": "node scripts/test.mjs production",
-    "test:all": "node --test tests/account.test.js tests/core.test.js tests/computer.test.js tests/creative.test.js tests/display.test.js tests/menus.test.js tests/navigation.test.js tests/help.test.js tests/scrollbars.test.js tests/typography.test.js tests/test-runner.test.js tests/session.test.js tests/pointer-highlight.test.js",
+    "test:all": "node --test tests/account.test.js tests/core.test.js tests/computer.test.js tests/creative.test.js tests/display.test.js tests/menus.test.js tests/navigation.test.js tests/help.test.js tests/scrollbars.test.js tests/typography.test.js tests/test-runner.test.js tests/session.test.js tests/pointer-highlight.test.js tests/shuffle.test.js tests/login-return.test.js",
     "test:browser:all": "playwright test",
     "test:production:all": "npm run build && playwright test --config=playwright.production.config.js",
     "verify:all": "npm run test:all && npm run test:production:all",

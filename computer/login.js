@@ -18,8 +18,9 @@ export class LoginScreen {
     this.surface = new Buffer(1, 1);
     this.ui = new ComputerUI(this.surface);
   }
-  get active() { return this.state !== "signed-in"; }
-  get animating() { return this.state === "opening" || this.state === "closing"; }
+  get active() { return this.state !== "signed-in" && this.state !== "screensaver"; }
+  get animating() { return ["opening", "closing", "returning"].includes(this.state); }
+  get duration() { return this.state === "opening" ? 260 : this.state === "returning" ? this.returnDuration : 200; }
   open(now) {
     this.serial++; this.username = this.account.username;
     this.state = "opening"; this.startedAt = now;
@@ -27,17 +28,24 @@ export class LoginScreen {
   }
   tick(now, reducedMotion = false) {
     if (this.startedAt === null) this.startedAt = now;
-    if (this.animating && (reducedMotion || now - this.startedAt >= (this.state === "opening" ? 260 : 200))) {
-      this.state = this.state === "opening" ? "ready" : "signed-in";
+    if (this.animating && (reducedMotion || now - this.startedAt >= this.duration)) {
+      this.state = this.state === "opening" ? "ready" : this.state === "returning" ? "screensaver" : "signed-in";
       return true;
     }
     return false;
   }
   visibility(now) {
-    if (this.state === "ready") return 1;
-    if (this.state === "signed-in") return 0;
-    const t = Math.max(0, Math.min(1, (now - (this.startedAt ?? now)) / (this.state === "opening" ? 260 : 200)));
-    return this.state === "opening" ? t : 1 - t;
+    if (this.state === "ready" || this.state === "checking") return 1;
+    if (!this.active) return 0;
+    const t = Math.max(0, Math.min(1, (now - (this.startedAt ?? now)) / this.duration));
+    return this.state === "opening" ? t : (this.state === "returning" ? this.returnFrom : 1) * (1 - t);
+  }
+  cancel(now = this.now()) {
+    if (!this.active || this.state === "returning") return false;
+    this.returnFrom = this.visibility(now); this.returnDuration = Math.max(80, this.returnFrom * 200);
+    this.serial++; this.state = "returning"; this.startedAt = now;
+    this.password = ""; this.showPassword = false; this.error = ""; this.needsFocus = false;
+    return true;
   }
   async submit() {
     if (this.state !== "ready") return false;
@@ -57,7 +65,7 @@ export class LoginScreen {
       return false;
     }
   }
-  paint(output, now, submit) {
+  paint(output, now, submit, back = () => this.cancel()) {
     const width = Math.min(32, output.buffer.width - 2), errorLines = this.error ? wrapHelp(this.error, Math.max(1, width - 6)) : [];
     const rect = loginLayout(output.buffer.width, output.buffer.height, this.account.hasPassword, errorLines.length);
     if (!rect) {
@@ -68,7 +76,7 @@ export class LoginScreen {
     const { x, y, width: w, height: h } = rect;
     this.surface.resize(w, h); this.surface.cellAspect = output.buffer.cellAspect;
     const view = this.ui, ready = this.state === "ready";
-    view.begin(output.theme, ready && output.pointer ? { x: output.pointer.x - x, y: output.pointer.y - y } : null);
+    view.begin(output.theme, (ready || this.state === "checking") && output.pointer ? { x: output.pointer.x - x, y: output.pointer.y - y } : null);
     view.focus = output.focus; view.keyboardFocus = output.keyboardFocus; view.edit = output.edit;
     view.box(0, 0, w, h);
     view.text(Math.floor((w - 7) / 2), 1, "Sign in");
@@ -81,12 +89,14 @@ export class LoginScreen {
       input.login = toggle.login = true;
     }
     errorLines.forEach((line, i) => view.text(3, (this.account.hasPassword ? 9 : 6) + i, line, undefined, undefined, w - 6));
-    view.text(3, h - 3, this.state === "checking" ? "Signing in…" : "Enter");
-    const arrow = view.button("login-submit", "→", w - 8, h - 3, 5, submit, { hoverOnly: true });
+    const inset = w >= 24 ? 3 : 2;
+    const backArrow = view.button("login-back", "← ESC", inset, h - 3, 7, back, { hoverOnly: true });
+    backArrow.label = "Back to screensaver (Esc)"; backArrow.login = backArrow.loginBack = true;
+    const arrow = view.button("login-submit", this.state === "checking" ? "Wait… →" : "Enter →", w - inset - 9, h - 3, 9, submit, { hoverOnly: true });
     arrow.label = "Sign in"; arrow.login = true;
     const center = { x: x + w / 2, y: y + h / 2, width: 0, height: 0 };
     compositeWindow(output.buffer, this.surface, rect, center, this.visibility(now), "scale", null, true);
-    if (ready) output.regions.push(...view.regions.map(r => ({ ...r, x: r.x + x, y: r.y + y })));
+    if (ready || this.state === "checking") output.regions.push(...view.regions.filter(r => ready || r.loginBack).map(r => ({ ...r, x: r.x + x, y: r.y + y })));
   }
   dispose() { this.serial++; this.password = ""; this.surface.dispose(); }
 }

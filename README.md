@@ -15,7 +15,7 @@ explicitly available as `npm run verify:all`; it is not a routine feature check.
 
 The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI use HTML characters. There is no WebGL text renderer or runtime scene readback. Photo Booth samples camera input offscreen; optional fisheye uses a hidden SVG filter with a static displacement lookup. Fonts are served locally; the IBM Plex Mono license is in `public/licenses/`.
 
-Open `/computer.html` for the simulated computer, including Playroom and its creative pieces. The former `/playroom.html` URL redirects here and opens the Playroom app. Sign in as **admin** with no password by pressing **Enter** or **→**. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
+Open `/computer.html` for the simulated computer, including Playroom and its creative pieces. The former `/playroom.html` URL redirects here and opens the Playroom app. Sign in as **admin** with no password by pressing **Enter** or **→**. The **← ESC** button or Escape returns to the screensaver. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
 
 [Requirements and commit progress](docs/requirements-and-progress.md) · [Computer guide](docs/computer.md) · [Creative apps](docs/creative-apps.md)
 
@@ -23,7 +23,7 @@ Open `/computer.html` for the simulated computer, including Playroom and its cre
 
 ## What is included
 
-- 19 dynamic effects: eight CPU-rendered 3D scenes (XYZ axes, cube, torus, globe, wave mesh, city, orbital spheres and a projected 4D tesseract), plus interference, ripples, tunnel, digital rain, plasma, topography, starfield, text tapestry, ember waves, a scrolling 10 PRINT maze and a simulated Virus attack. Rain and tapestry use your own text. Virus windows expand from their centers and cast the same multiplying shadows as desktop windows.
+- 20 dynamic effects: eight CPU-rendered 3D scenes (XYZ axes, cube, torus, globe, wave mesh, city, orbital spheres and a projected 4D tesseract), plus interference, ripples, tunnel, digital rain, plasma, topography, starfield, text tapestry, ember waves, a scrolling 10 PRINT maze, a simulated Virus attack and independently timed Text shuffle regions. Rain and tapestry use your own text. Virus windows expand from their centers and cast the same multiplying shadows as desktop windows.
 - Theme-colored highlights in every effect: axis names and changing coordinate probes, visible globe cities, vertices, surface parameters, building heights, orbital distances, field values and text fragments. Callouts use existing panel/ink colors, stay inside the shared grid, and avoid the toolbar and windows. [Effect annotations](docs/dynamic-effects.md).
 - 47 compact predefined sprites (older detailed art is retained as `originalArt`): desktop objects, creatures, space, landscapes and small objects. Stamp, rotate and mirror them, with transparent spaces. Search names/categories, inspect dimensions, and import plain ASCII or CP437 artwork with source credits.
 - 5 themes: blue/white, Purple (`#C8BEFF` / `#2D216B`), black/green, amber and paper.
