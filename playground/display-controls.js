@@ -11,6 +11,12 @@ export function displayEffectItems(settings, apply) {
     { separator: true },
     effect('LED texture', 'led', 'ledStrength', 'ledPitch'),
     effect('Scan lines', 'scanlines', 'scanlineStrength', 'scanlinePitch'),
+    { label: 'Bloom', checked: settings.bloom, tooltip: 'A soft glow around bright characters and surfaces. Picking stays aligned.', children: [
+      { label: 'Enabled', checked: settings.bloom, action: () => apply({ bloom: !settings.bloom }) },
+      { label: 'Strength', children: choose('bloomStrength', [0, 0.15, 0.25, 0.35, 0.5, 0.75, 1, 1.5], '%') },
+      { label: 'Spread (framebuffer px)', children: choose('bloomRadius', [1, 2, 3, 4, 6, 8, 12, 16], ' px') },
+      { label: 'Brightness threshold', tooltip: 'Only pixels brighter than this level contribute to the glow.', children: choose('bloomThreshold', [0, 0.25, 0.5, 0.65, 0.75, 0.85, 0.95, 1], '%') },
+    ] },
     effect('Vignette', 'vignette', 'vignetteStrength'),
     { ...effect('Fisheye', 'fisheye', 'fisheyeStrength'), tooltip: 'Warps the character display. Pointer picking follows the same map; the outer edge stays reachable.' },
     { separator: true },

@@ -1,11 +1,13 @@
-import { displayDefaults, displaySettings, buildLensMap, displayToSource, sourceToDisplay } from './display-model.js';
+import { displayDefaults, displaySettings, bloomParameters, buildLensMap, displayToSource, sourceToDisplay } from './display-model.js';
 let serial = 0;
 const ns = 'http://www.w3.org/2000/svg';
 const svgNode = (name, attrs = {}) => { const node = document.createElementNS(ns, name); for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, String(v)); return node; };
+const attributes = (node, attrs) => { for (const [key, value] of Object.entries(attrs)) if (node.getAttribute(key) !== String(value)) node.setAttribute(key, String(value)); };
 export class DisplaySurface {
   constructor(stage, onChange = () => {}) {
     this.stage = stage; this.onChange = onChange; this.settings = { ...displayDefaults }; this.width = this.height = 0; this.dpr = 1;
     this.request = 0; this.map = null; this.ready = Promise.resolve(); this.status = ''; this.builds = 0; this.destroyed = false; this.activated = false;
+    this.filterBuilds = 0; this.filterKind = ''; this.nodes = {}; this.lensUrl = null;
     this.presentation = document.createElement('div'); this.presentation.className = 'terminal-presentation'; this.presentation.setAttribute('aria-hidden', 'true');
     this.ink = document.createElement('div'); this.ink.className = 'terminal-ink'; this.presentation.append(this.ink);
     this.texture = document.createElement('div'); this.texture.className = 'terminal-display-texture'; this.texture.setAttribute('aria-hidden', 'true');
@@ -26,19 +28,69 @@ export class DisplaySurface {
     this.width = width; this.height = height; this.gapX = gapX; this.gapY = gapY; this.dpr = dpr > 0 ? dpr : 1;
     this.ink.style.left = gapX + 'px'; this.ink.style.top = gapY + 'px'; this.updateTexture();
     if (resized) { this.cancelMap(); if (this.activated && this.settings.enabled && this.settings.fisheye && this.settings.fisheyeStrength > 0) this.prepareLens(); }
+    else this.syncFilter();
   }
   configure(value) {
+    if (this.destroyed) return Promise.resolve(false);
     const next = displaySettings(value, this.settings), previous = this.settings; this.activated = true; this.settings = next; this.updateTexture();
     const active = next.enabled && next.fisheye && next.fisheyeStrength > 0;
     if (!active) { this.cancelMap(); this.status = ''; this.ready = Promise.resolve(false); this.onChange(); }
-    else if (!this.map || next.fisheyeStrength !== previous.fisheyeStrength) { this.cancelMap(); this.prepareLens(); }
-    else this.onChange();
+    else if (next.fisheyeStrength !== previous.fisheyeStrength || !this.map && !this.pending) { this.cancelMap(); this.prepareLens(); }
+    else { this.syncFilter(); this.onChange(); }
     return this.ready;
   }
   cancelMap() {
     this.request++; this.pending?.cancel(); this.pending = null;
-    this.map = null; this.presentation.style.filter = ''; this.ink.style.transform = ''; this.svg?.remove(); this.svg = null;
-    delete this.stage.dataset.fisheye;
+    this.map = null; this.lensUrl = null; this.syncFilter();
+  }
+  clearFilter() {
+    this.presentation.style.filter = ''; this.ink.style.transform = '';
+    this.svg?.remove(); this.svg = this.filter = null; this.filterKind = ''; this.nodes = {};
+    delete this.stage.dataset.fisheye; delete this.stage.dataset.bloom;
+  }
+  syncFilter() {
+    const bloom = bloomParameters(this.settings, this.dpr), lens = !!(this.settings.enabled && this.map);
+    if (this.destroyed || !this.activated || !(this.width > 0 && this.height > 0) || !lens && !bloom.active) { this.clearFilter(); return; }
+    if (!this.svg) {
+      const id = 'terminal-display-' + ++serial;
+      this.svg = svgNode('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' }); this.svg.classList.add('terminal-filter-definitions');
+      const defs = svgNode('defs');
+      this.filter = svgNode('filter', { id, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: 0, y: 0, 'color-interpolation-filters': 'sRGB' });
+      defs.append(this.filter); this.svg.append(defs); this.stage.append(this.svg);
+      this.presentation.style.filter = `url("#${id}")`;
+    }
+    attributes(this.filter, { width: this.width, height: this.height });
+    const kind = `${lens}:${bloom.active}`, input = lens ? 'warped' : 'SourceGraphic';
+    if (kind !== this.filterKind) {
+      this.filter.replaceChildren(); this.nodes = {}; this.filterKind = kind; this.filterBuilds++;
+      if (lens) {
+        this.nodes.image = svgNode('feImage', { preserveAspectRatio: 'none', result: 'lens', 'color-interpolation-filters': 'sRGB' });
+        this.nodes.displace = svgNode('feDisplacementMap', { in: 'SourceGraphic', in2: 'lens', xChannelSelector: 'R', yChannelSelector: 'G', result: 'warped', 'color-interpolation-filters': 'sRGB' });
+        this.filter.append(this.nodes.image, this.nodes.displace);
+      }
+      if (bloom.active) {
+        const linear = { 'color-interpolation-filters': 'linearRGB' };
+        this.nodes.cutoff = svgNode('feColorMatrix', { in: input, type: 'matrix', result: 'bright-mask', ...linear });
+        // Mask the source alpha as well: antialiased glyph fringes keep their
+        // original coverage instead of becoming opaque in the bright pass.
+        this.nodes.bright = svgNode('feComposite', { in: input, in2: 'bright-mask', operator: 'in', result: 'bright', ...linear });
+        this.nodes.blur = svgNode('feGaussianBlur', { in: 'bright', result: 'glow', ...linear });
+        this.nodes.add = svgNode('feComposite', { in: input, in2: 'glow', operator: 'arithmetic', k1: 0, k2: 1, k4: 0, ...linear });
+        this.filter.append(this.nodes.cutoff, this.nodes.bright, this.nodes.blur, this.nodes.add);
+      }
+    }
+    if (lens) {
+      for (const node of [this.nodes.image, this.nodes.displace]) attributes(node, { width: this.width, height: this.height });
+      attributes(this.nodes.image, { href: this.lensUrl }); attributes(this.nodes.displace, { scale: this.map.scale });
+      this.ink.style.transform = `translate(${this.map.bias}px, ${this.map.bias}px)`;
+      this.stage.dataset.fisheye = 'on';
+    } else { this.ink.style.transform = ''; delete this.stage.dataset.fisheye; }
+    if (bloom.active) {
+      const k = bloom.slope;
+      attributes(this.nodes.cutoff, { values: `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${.2126 * k} ${.7152 * k} ${.0722 * k} 0 ${-bloom.threshold * k}` });
+      attributes(this.nodes.blur, { stdDeviation: bloom.deviation });
+      attributes(this.nodes.add, { k3: bloom.strength }); this.stage.dataset.bloom = 'on';
+    } else delete this.stage.dataset.bloom;
   }
   prepareLens() {
     if (!(this.width > 0 && this.height > 0) || this.destroyed) { this.ready = Promise.resolve(false); return; }
@@ -56,14 +108,9 @@ export class DisplaySurface {
         const url = canvas.toDataURL('image/png'); image = new Image();
         image.onload = () => {
           if (this.destroyed || token !== this.request) return finish(false);
-          const id = 'terminal-fisheye-' + ++serial, svg = svgNode('svg', { width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' }); svg.classList.add('terminal-filter-definitions');
-          const defs = svgNode('defs'), filter = svgNode('filter', { id, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', x: 0, y: 0, width: map.width, height: map.height, 'color-interpolation-filters': 'sRGB' });
-          filter.append(svgNode('feImage', { href: url, x: 0, y: 0, width: map.width, height: map.height, preserveAspectRatio: 'none', result: 'lens' }), svgNode('feDisplacementMap', { in: 'SourceGraphic', in2: 'lens', scale: map.scale, xChannelSelector: 'R', yChannelSelector: 'G' }));
-          defs.append(filter); svg.append(defs); this.stage.append(svg); this.svg = svg;
           // Byte128 is the neutral map value. Translate SourceGraphic by the exact
           // SVG128/255 bias, so zero displacement leaves the grid centered.
-          this.ink.style.transform = `translate(${map.bias}px, ${map.bias}px)`;
-          this.presentation.style.filter = `url("#${id}")`; this.map = map; this.builds++; this.status = ''; this.stage.dataset.fisheye = 'on';
+          this.map = map; this.lensUrl = url; this.syncFilter(); this.builds++; this.status = '';
           finish(true); this.onChange();
         };
         image.onerror = () => { if (token === this.request && !this.destroyed) { this.status = 'Fisheye unavailable. Other display effects still work.'; this.onChange(); } finish(false); };

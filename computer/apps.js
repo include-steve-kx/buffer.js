@@ -203,7 +203,7 @@ function settingsBody(ctx, win, ui, r) {
   button("size", `Character size: ${ctx.settings.characterSize}px`, () => ctx.menu([10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: ctx.settings.characterSize === n, action: () => ctx.setSetting("characterSize", n) }))), "Actual character size changes cell count and reflows windows.");
   button("weight", `Weight: ${fontWeights[ctx.settings.fontWeight]}`, () => ctx.menu(fontById(ctx.settings.font).weights.map(n => ({ label: `${fontWeights[n]} (${n})`, checked: ctx.settings.fontWeight === n, action: () => ctx.setSetting("fontWeight", n) }))), fontById(ctx.settings.font).note);
   label(ctx.screen.typographyStatus);
-  button("display-effects", "Display effects", () => ctx.menu(ctx.displayMenu()), "LED dots, scan lines, fisheye and vignette. All controls remain characters.");
+  button("display-effects", "Display effects", () => ctx.menu(ctx.displayMenu()), "Bloom, RGB bulbs, scan lines, fisheye and vignette. All controls remain characters.");
   button("motion", `Animation: ${ctx.settings.motion ? "On" : "Off"}`, () => ctx.setSetting("motion", !ctx.settings.motion), "System Reduce Motion is also respected.");
   button("minimize-style", `Minimize: ${ctx.settings.minimize}`, () => ctx.menu(["genie", "scale"].map(style => ({ label: style, checked: ctx.settings.minimize === style, action: () => ctx.setSetting("minimize", style) }))));
   label("Screensaver"); y++;

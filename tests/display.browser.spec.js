@@ -37,12 +37,12 @@ test('lens races, malformed imports and disposal leave a single matching map and
  await page.evaluate(async()=>{const c=bufferDesktop;const promise=c.setDisplayEffects({fisheyeStrength:.25});c.dispose();await promise;});expect(await page.locator('.terminal-presentation,.terminal-display-texture,svg,img.desktop-cursor').count()).toBe(0);
 });
 test('real rendered landmarks match the inverse lens at HD and 4K',async({page})=>{
- for(const size of[{width:1280,height:720},{width:3840,height:2160}]){await page.setViewportSize(size);await ready(page);await set(page,{led:false,scanlines:false,vignette:false,fisheye:true,fisheyeStrength:.35});await freezeDiagnostic(page);
+ for(const size of[{width:1280,height:720},{width:3840,height:2160}]){await page.setViewportSize(size);await ready(page);await set(page,{led:false,scanlines:false,vignette:false,bloom:false,fisheye:true,fisheyeStrength:.35});await freezeDiagnostic(page);
  for(const cell of[[30,10],[75,22]]){const expected=await page.evaluate(([x,y])=>{const c=bufferComputer;for(let j=0;j<c.screen.rows;j++)for(let i=0;i<c.screen.cols;i++)c.buffer.set(i,j,' ','#10167d','#10167d');c.buffer.set(x,y,' ','#fff18d','#fff18d');c.buffer.draw();return c.screen.client(x+.5,y+.5);},cell);const actual=await pngValues(page,await page.screenshot(),'marker');expect(actual.n).toBeGreaterThan(30);expect(Math.hypot(actual.x-expected.x,actual.y-expected.y)).toBeLessThan(4);expect(await page.evaluate(p=>bufferComputer.screen.point(p.x,p.y),actual)).toMatchObject({x:cell[0],y:cell[1]});}
  }
 });
 test('scan lines and LED repeats use framebuffer pixels at DPR 1, 2 and 2.4; vignette darkens the edges',async({browser})=>{
- for(const dpr of[1,2,2.4]){const context=await browser.newContext({viewport:{width:800,height:600},deviceScaleFactor:dpr}),page=await context.newPage();try{await ready(page);await set(page,{led:false,vignette:false,scanlines:true,scanlineStrength:.65,scanlinePitch:4,fisheye:false});await freezeDiagnostic(page);
+ for(const dpr of[1,2,2.4]){const context=await browser.newContext({viewport:{width:800,height:600},deviceScaleFactor:dpr}),page=await context.newPage();try{await ready(page);await set(page,{led:false,bloom:false,vignette:false,scanlines:true,scanlineStrength:.65,scanlinePitch:4,fisheye:false});await freezeDiagnostic(page);
  // Isolate the mask from fractional-height HTML run edges. Chromium rounds
  // fractional CSS tile sizes, so edge coverage can drift a few output steps;
  // each physical four-pixel period must also retain its integrated intensity.

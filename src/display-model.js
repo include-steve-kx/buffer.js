@@ -5,11 +5,12 @@ export const displayDefaults = Object.freeze({
   scanlines: true, scanlineStrength: 0.08, scanlinePitch: 8,
   vignette: true, vignetteStrength: 0.30,
   fisheye: true, fisheyeStrength: 0.08,
+  bloom: true, bloomStrength: 0.25, bloomRadius: 2, bloomThreshold: 0.5,
 });
-const ranges = Object.freeze({ ledStrength: [0, 0.65], ledPitch: [2, 16], scanlineStrength: [0, 0.65], scanlinePitch: [2, 16], vignetteStrength: [0, 0.65], fisheyeStrength: [0, 0.35] });
+const ranges = Object.freeze({ ledStrength: [0, 0.65], ledPitch: [2, 16], scanlineStrength: [0, 0.65], scanlinePitch: [2, 16], vignetteStrength: [0, 0.65], fisheyeStrength: [0, 0.35], bloomStrength: [0, 1.5], bloomRadius: [0, 16], bloomThreshold: [0, 1] });
 export function displaySettings(value = {}, base = displayDefaults) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Display effects must be an object.');
-  const result = { ...base };
+  const result = { ...displayDefaults, ...base };
   for (const [key, v] of Object.entries(value)) {
     if (!Object.hasOwn(displayDefaults, key)) throw Error('Unknown display effect: ' + key);
     if (typeof displayDefaults[key] === 'boolean') { if (typeof v !== 'boolean') throw Error(key + ' must be On or Off.'); }
@@ -17,6 +18,12 @@ export function displaySettings(value = {}, base = displayDefaults) {
     result[key] = v;
   }
   return result;
+}
+export function bloomParameters(settings, dpr = 1) {
+  const { bloomStrength: strength, bloomRadius: radius, bloomThreshold: threshold } = settings;
+  return { active: !!(settings.enabled && settings.bloom && strength > 0 && radius > 0 && threshold < 1),
+    strength, deviation: radius / (Number.isFinite(dpr) && dpr > 0 ? dpr : 1),
+    slope: 1 / Math.max(0.00001, 1 - threshold), threshold };
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // The radial lens fades to zero along the outer rectangle, keeping edge controls reachable.
