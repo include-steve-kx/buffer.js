@@ -720,7 +720,7 @@ function paintSparks(now) {
 function render(now = performance.now()) {
   if (disposed || !manager) return;
   manager.tick(now);
-  idle.tick(now, !!gesture || composing);
+  idle.tick(now, !!gesture || !!scrollbars?.active || composing);
   dockMotion.tick(idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || idle.state !== "active");
   if (idle.state !== previousIdle) {
     if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
@@ -1199,7 +1199,7 @@ function animate(now) {
   screen.refreshDpr();
   const elapsed = document.hidden ? 0 : Math.min(0.1, (now - lastNow) / 1000); lastNow = now; time += elapsed;
   if (!document.hidden) {
-    const old = idle.state; idle.tick(now, !!gesture || composing);
+    const old = idle.state; idle.tick(now, !!gesture || !!scrollbars?.active || composing);
     if (old === "active" && idle.state !== "active") suspendCreativeMedia();
     for (const w of manager.windows) {
       if (isCreative(w.app)) {
@@ -1213,7 +1213,7 @@ function animate(now) {
       }
     }
     if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
-    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!fieldEdit || idle.state !== "active" || !!dialog)) dirty = true;
+    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || idle.state !== "active" || !!dialog)) dirty = true;
     const dynamic = idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
     if (dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
     if (dirty) render(now);

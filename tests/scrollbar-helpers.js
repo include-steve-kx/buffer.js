@@ -1,4 +1,11 @@
 export async function scrollbarPoint(page, owner, part = "thumb", axis = "y", explicitId = null) {
+  // Font/layout observers and the lens commit on animation frames. Derive
+  // native-input coordinates only after that layout has reached the screen.
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await (window.bufferComputer ?? window.bufferDesktop).screen.display.ready;
+    await new Promise(requestAnimationFrame);
+  });
   return page.evaluate(({ owner, part, axis, explicitId }) => {
     const c = window.bufferComputer ?? window.bufferDesktop; c.render();
     const bars = c.ui.regions.filter(r => r.scrollbar?.model.axis === axis && (!owner || r.win?.id === owner || r.window?.id === owner));
@@ -13,7 +20,7 @@ export async function scrollbarPoint(page, owner, part = "thumb", axis = "y", ex
 }
 export async function clickScrollbar(page, owner, part, axis = "y", id = null) {
   const p = await scrollbarPoint(page, owner, part, axis, id); await page.mouse.click(p.x, p.y);
-  await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).render()); return p;
+  await page.evaluate(async () => { await new Promise(requestAnimationFrame); (window.bufferComputer ?? window.bufferDesktop).render(); }); return p;
 }
 export async function focusScrollbar(page, owner, axis = "y", id = null) {
   return clickScrollbar(page, owner, "thumb", axis, id);

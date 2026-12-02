@@ -12,8 +12,8 @@ async function ready(page, route = "/computer.html") {
 const open = (page, app = "settings", data = {}, bounds = { x: 8, y: 3, width: 54, height: 20 }) => page.evaluate(({ app, data, bounds }) => {
   const c = bufferComputer, w = c.openApp(app, data, { animate: false, bounds }); c.render(); return w.id;
 }, { app, data, bounds });
-const read = (page, id) => page.evaluate(id => { const r = (window.bufferComputer ?? window.bufferDesktop).ui.regions.find(r => r.id === id); return { value: r.current, max: r.max, viewport: r.scrollbar.model.viewport }; }, id);
-const render = page => page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).render());
+const read = (page, id) => page.evaluate(async id => { await new Promise(requestAnimationFrame); const c = window.bufferComputer ?? window.bufferDesktop; c.render(); const r = c.ui.regions.find(r => r.id === id); return { value: r.scrollbar.model.get(), max: r.max, viewport: r.scrollbar.model.viewport }; }, id);
+const render = page => page.evaluate(async () => { await new Promise(requestAnimationFrame); (window.bufferComputer ?? window.bufferDesktop).render(); });
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
@@ -53,6 +53,8 @@ test("hold repeats, pauses off the arrow, and stops on release and blur", async 
   await ready(page); const id = await open(page, "settings", {}, { x: 8, y: 3, width: 44, height: 12 });
   const p = await scrollbarPoint(page, id, "increase"); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(540); await render(page);
   expect((await read(page, p.id)).value).toBeGreaterThan(2);
+  await page.evaluate(() => { const c = bufferComputer; c.idle.enabled = true; c.idle.lastActivity = performance.now() - 60000; c.render(); });
+  expect(await page.evaluate(() => [bufferComputer.idleState, !!bufferComputer.scrollbars.active])).toEqual(["active", true]);
   await page.mouse.move(p.x - 100, p.y); const paused = (await read(page, p.id)).value; await page.waitForTimeout(200); expect((await read(page, p.id)).value).toBe(paused);
   await page.mouse.move(p.x, p.y); await page.waitForTimeout(500); expect((await read(page, p.id)).value).toBeGreaterThan(paused);
   await page.mouse.up(); const released = (await read(page, p.id)).value; await page.waitForTimeout(200); expect((await read(page, p.id)).value).toBe(released);

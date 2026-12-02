@@ -2730,7 +2730,7 @@ function animate(now) {
   const temporal =
     !state.paused &&
     ((state.mode === "effects" && state.effectEnabled) || pulses.some((p) => time - p.time < 3));
-  if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!fieldEdit))
+  if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit))
     dirty = true;
   if (dirty || (temporal && now - lastScene > 1000 / 30)) {
     render();
