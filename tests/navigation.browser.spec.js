@@ -153,12 +153,12 @@ test("window shadows fall on lower windows, follow stacking order and leave shad
       const theme = c.ui.theme, p = { x: front.bounds.x + front.bounds.width, y: front.bounds.y + 5 };
       const right = c.buffer.get(p.x, p.y), bottom = c.buffer.get(front.bounds.x + 5, front.bounds.y + front.bounds.height), hit = c.ui.hit(p.x, p.y)?.win?.id;
       c.manager.focus(rear); c.render();
-      return { right, bottom, beforeRight, beforeBottom, hit, rear: rear.id, raised: c.buffer.get(p.x, p.y).backgroundColor, panel: theme.panel };
+      return { aspect: c.buffer.cellAspect, right, bottom, beforeRight, beforeBottom, hit, rear: rear.id, raised: c.buffer.get(p.x, p.y).backgroundColor, panel: theme.panel };
     });
-    const dim = color => "#" + color.slice(1).match(/../g).map(channel => Math.round(parseInt(channel, 16) * .7).toString(16).padStart(2, "0")).join("");
-    for (const [cell, before] of [[result.right, result.beforeRight], [result.bottom, result.beforeBottom]]) {
+    const dim = (color, distance) => "#" + color.slice(1).match(/../g).map(channel => Math.round(parseInt(channel, 16) * (1 - .3 * (1 - distance / 2) ** 2 * (1 + distance))).toString(16).padStart(2, "0")).join("");
+    for (const [cell, before, distance] of [[result.right, result.beforeRight, result.aspect / 2], [result.bottom, result.beforeBottom, .5]]) {
       expect(cell.c).toBe("R"); expect(cell.c).toBe(before.c);
-      expect(cell.color).toBe(dim(before.color)); expect(cell.backgroundColor).toBe(dim(before.backgroundColor));
+      expect(cell.color).toBe(dim(before.color, distance)); expect(cell.backgroundColor).toBe(dim(before.backgroundColor, distance));
     }
     expect(result.hit).toBe(result.rear); expect(result.raised).toBe(result.panel);
   }
@@ -183,15 +183,16 @@ test("shared panel shadows retain characters and multiply authored CSS colors wi
       const cell = c.buffer.get(18, 9), fg = normalized(actual.color), bg = normalized(actual.backgroundColor);
       c.ui.box(10, 7, 8, 4);
       const double = c.buffer.get(18, 9).color;
-      return { cell, fg, bg, valid: CSS.supports("color", cell.color) && CSS.supports("color", double), double };
+      return { aspect: c.buffer.cellAspect, cell, fg, bg, valid: CSS.supports("color", cell.color) && CSS.supports("color", double), double };
     });
     expect(result.cell.c).toBe("Q"); expect(result.valid).toBe(true);
-    for (const [i, value] of [140 / 255, 70 / 255, 35 / 255].entries()) expect(result.fg[i]).toBeCloseTo(value, 4);
+    const t = 1 - result.aspect / 4, gain = 1 - .3 * t * t * (3 - 2 * t);
+    for (const [i, value] of [200, 100, 50].map(n => n / 255 * gain).entries()) expect(result.fg[i]).toBeCloseTo(value, 4);
     // Chrome quantizes the origin alpha to 8 bits during relative-color conversion.
     expect(Math.abs(result.fg[3] - .5)).toBeLessThanOrEqual(1 / 255);
-    for (const [i, value] of [0, .7, 0].entries()) expect(result.bg[i]).toBeCloseTo(value, 4);
+    for (const [i, value] of [0, gain, 0].entries()) expect(result.bg[i]).toBeCloseTo(value, 4);
     expect(result.double).not.toContain("from rgb(from");
-    expect(result.double).toContain("r * 0.49");
+    expect(Number(/calc\(r \* ([\d.]+)/.exec(result.double)[1])).toBeCloseTo(gain * gain, 7);
   }
 });
 

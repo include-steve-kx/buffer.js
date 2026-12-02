@@ -85,6 +85,7 @@ export class TerminalScreen {
     probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
     el.append(probe);
     this.cellWidth = probe.getBoundingClientRect().width / 100;
+    this.buffer.cellAspect = this.cellWidth / this.cellHeight;
     probe.remove();
     const r = el.getBoundingClientRect();
     this.cols = Math.max(1, Math.floor(r.width / this.cellWidth));

@@ -26,6 +26,7 @@ import { displayDefaults, displaySettings } from "../src/display-model.js";
 import { displayEffectItems } from "./display-controls.js";
 import { preferenceDefaults, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
+import { windowShadowRadius } from "../src/shadows.js";
 const stage = document.getElementById("stage");
 const cursor = new DesktopCursor();
 const events = new AbortController();
@@ -2108,16 +2109,17 @@ function render() {
   dirty = false;
 }
 function effectLabelExclusions() {
+  const padX = Math.ceil(windowShadowRadius * screen.cellHeight / screen.cellWidth), padY = Math.ceil(windowShadowRadius);
   const rectangles = [
     ...(state.inspector ? [inspector] : []), ...windows.values(),
   ].map(windowGeometry).filter(Boolean).map((r) => ({
-    x: r.x, y: r.y, width: r.width + 1, height: r.height + 1,
+    x: r.x, y: r.y, width: r.width, height: r.height,
   }));
   if (screen.cols >= 38 || !state.inspector)
     rectangles.push({ x: screen.cols < 80 ? 1 : 3, y: screen.cols < 80 ? 5 : 6, width: 7, height: 15 });
   return rectangles.map((r) => {
-    const a = camera.screenToWorld(r.x, r.y);
-    const b = camera.screenToWorld(r.x + r.width, r.y + r.height);
+    const a = camera.screenToWorld(r.x - padX, r.y - padY);
+    const b = camera.screenToWorld(r.x + r.width + padX, r.y + r.height + padY);
     return {
       x: a.x + screen.cols / 2, y: a.y + camera.bounds.height / 2,
       width: b.x - a.x, height: b.y - a.y,

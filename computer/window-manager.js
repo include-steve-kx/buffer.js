@@ -1,4 +1,4 @@
-import { shadowSpan, windowShadowOpacity } from "../src/shadows.js";
+import { castShadowStrips, windowShadowOpacity, windowShadowRadius } from "../src/shadows.js";
 
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -83,7 +83,8 @@ export function compositeWindow(output, source, rect, target, visibility = 1, st
   const slide = style === "genie" ? ease((m - 0.18) / 0.82) : ease(m);
   const bend = style === "genie" ? ease(m / 0.62) : ease(m);
   const y0 = mix(rect.y, target.y, slide), h = Math.max(0.1, mix(rect.height, target.height, slide));
-  const top = Math.max(0, Math.ceil(y0), clip?.y ?? 0), bottom = Math.min(output.height, Math.ceil(y0 + h), clip ? clip.y + clip.height : Infinity);
+  const pad = windowShadowRadius;
+  const top = Math.max(-pad, Math.ceil(y0), (clip?.y ?? 0) - pad), bottom = Math.min(output.height + pad, Math.ceil(y0 + h), clip ? clip.y + clip.height + pad : Infinity);
   const strips = [];
   for (let y = top; y < bottom; y++) {
     const v = clamp((y + 0.5 - y0) / h, 0, 0.999999);
@@ -93,20 +94,10 @@ export function compositeWindow(output, source, rect, target, visibility = 1, st
     const left = center - width / 2;
     strips.push({ y, v, left, width });
   }
-  // Only shade the offset silhouette outside this opaque window. Most of the
-  // old shadow footprint was immediately overwritten by the image below.
   const opacity = typeof shadow === "number" ? shadow : shadow ? windowShadowOpacity : 0;
-  if (opacity > 0) for (let i = 0; i < strips.length; i++) {
-    const { y, left, width } = strips[i], next = strips[i + 1];
-    const start = Math.ceil(left) + 1, end = Math.ceil(left + width) + 1;
-    if (!next) shadowSpan(output, start, end, y + 1, clip, opacity);
-    else {
-      const coveredStart = Math.ceil(next.left), coveredEnd = Math.ceil(next.left + next.width);
-      shadowSpan(output, start, Math.min(end, coveredStart), y + 1, clip, opacity);
-      shadowSpan(output, Math.max(start, coveredEnd), end, y + 1, clip, opacity);
-    }
-  }
+  castShadowStrips(output, strips, clip, opacity);
   for (const { y, v, left, width } of strips) {
+    if (y < Math.max(0, clip?.y ?? 0) || y >= Math.min(output.height, clip ? clip.y + clip.height : Infinity)) continue;
     const start = Math.max(0, Math.ceil(left), clip?.x ?? 0), end = Math.min(output.width, Math.ceil(left + width), clip ? clip.x + clip.width : Infinity);
     for (let x = start; x < end; x++) {
       const u = clamp((x + 0.5 - left) / width, 0, 0.999999);

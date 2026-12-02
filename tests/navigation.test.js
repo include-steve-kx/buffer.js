@@ -5,7 +5,7 @@ import { preferencesRevision, defaultPreferences, upgradePreferences } from "../
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport, restoreCamera } from "../computer/viewports.js";
 import { compositeWindow } from "../computer/window-manager.js";
-import { castWindowShadow, shadowColor } from "../src/shadows.js";
+import { castWindowShadow, shadowColor, shadowFalloff } from "../src/shadows.js";
 
 test("preference promotion replaces old settings once without replacing projects or windows", () => {
   const windows = [{ app: "notebook", data: { text: "unsaved" } }], pieces = { sand: { cells: { "2,3": "A" } } };
@@ -45,52 +45,48 @@ for (const app of ["draw", "effects", "graph"]) test(`${app} zoom anchors, bound
 test("restored effect cameras reject nonfinite values and clamp extreme zoom", () => {
   assert.deepEqual(restoreCamera({ x: Infinity, y: NaN, zoom: 900 }), { x: 0, y: 0, zoom: 8 });
 });
-test("animated window shadows follow their strips and stay within the desktop clip", () => {
-  const source = new Buffer(6, 4), output = new Buffer(20, 14), clip = { x: 0, y: 2, width: 20, height: 10 };
-  output.setClearArgs("r", "#c86432", "#6496c8"); output.clearAll();
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) source.set(x, y, "X", "#bfc3cc", "#10167d");
-  compositeWindow(output, source, { x: 3, y: 3, width: 6, height: 4 }, { x: 13, y: 12, width: 4, height: 2 }, 1, "genie", clip, "#141c47");
-  assert.deepEqual(output.get(9, 7), { c: "r", color: "#8c4623", backgroundColor: "#46698c" });
-  assert.equal(output.get(3, 3).c, "X");
-  for (const visibility of [0, .2, .5, .8]) {
-    output.clearAll(); compositeWindow(output, source, { x: 3, y: 3, width: 6, height: 4 }, { x: 13, y: 12, width: 4, height: 2 }, visibility, "genie", clip, "#141c47");
-    for (let x = 0; x < 20; x++) for (const y of [0, 1, 12, 13]) assert.deepEqual(output.get(x, y), { c: "r", color: "#c86432", backgroundColor: "#6496c8" });
-  }
-});
-
-test("neutral shadows preserve glyphs and alpha, stack, and shade their corner only once", () => {
-  assert.equal(shadowColor("#C86432"), "#8c4623");
-  assert.equal(shadowColor("#C8643280"), "#8c462380");
-  assert.equal(shadowColor("#abc"), "#77838f");
-  assert.equal(shadowColor("#abc8"), "#77838f88");
-  assert.equal(shadowColor("#c86432", 0), "#c86432");
-  assert.equal(shadowColor("#c8643280", 1), "#00000080");
+test("shadow colors preserve alpha, support short hex and flatten repeated CSS transforms", () => {
+  assert.equal(shadowColor("#C86432"), "#8c4623"); assert.equal(shadowColor("#C8643280"), "#8c462380");
+  assert.equal(shadowColor("#abc"), "#77838f"); assert.equal(shadowColor("#abc8"), "#77838f88");
+  assert.equal(shadowColor("#c86432", 0), "#c86432"); assert.equal(shadowColor("#c8643280", 1), "#00000080");
   assert.equal(shadowColor(shadowColor("rebeccapurple")), "rgb(from rebeccapurple calc(r * 0.49) calc(g * 0.49) calc(b * 0.49) / alpha)");
-  const output = new Buffer(14, 10); output.setClearArgs("R", "#c86432", "#6496c8"); output.clearAll();
-  const rect = { x: 3, y: 2, width: 6, height: 4 };
-  castWindowShadow(output, rect);
-  for (const [x, y] of [[9, 3], [4, 6], [9, 6]]) assert.deepEqual(output.get(x, y), { c: "R", color: "#8c4623", backgroundColor: "#46698c" });
-  assert.deepEqual(output.get(4, 3), { c: "R", color: "#c86432", backgroundColor: "#6496c8" });
-  castWindowShadow(output, rect);
-  for (const [x, y] of [[9, 3], [4, 6], [9, 6]]) assert.deepEqual(output.get(x, y), { c: "R", color: "#623119", backgroundColor: "#314a62" });
 });
 
-test("animated exposed-shadow blending agrees with a shifted silhouette oracle without reading covered cells", () => {
+test("all window edges have symmetric, fading shadows that retain glyphs and shade once per object", () => {
+  const output = new Buffer(30, 20); output.setClearArgs("R", "#c86432", "#6496c8"); output.clearAll();
+  castWindowShadow(output, { x: 8, y: 6, width: 10, height: 5 });
+  for (const [a, b] of [[[7, 8], [18, 8]], [[12, 5], [12, 11]], [[6, 4], [19, 12]]]) assert.deepEqual(output.get(...a), output.get(...b));
+  const red = (x, y) => parseInt(output.get(x, y).color.slice(1, 3), 16);
+  assert.ok(red(7, 8) < red(4, 8)); assert.ok(red(12, 5) < red(12, 4));
+  assert.deepEqual(output.get(12, 8), { c: "R", color: "#c86432", backgroundColor: "#6496c8" });
+  assert.deepEqual(output.get(1, 1), output.get(12, 8));
+  assert.equal(shadowFalloff(0), .3); assert.equal(shadowFalloff(2), 0); assert.equal(shadowFalloff(.5), .253125);
+  const before = output.get(7, 8); castWindowShadow(output, { x: 8, y: 6, width: 10, height: 5 });
+  assert.equal(output.get(7, 8).c, "R"); assert.ok(red(7, 8) < parseInt(before.color.slice(1, 3), 16));
+});
+
+test("animated gradient halos match an independent dense-distance oracle and respect clipping", () => {
   const source = new Buffer(8, 5); source.setClearArgs("X", "#abcdef", "#123456"); source.clearAll();
   const rect = { x: 3.2, y: 3.4, width: 8.7, height: 5.6 }, target = { x: 14.1, y: 12.2, width: 4.2, height: 1.8 };
+  const dim = (hex, gain) => "#" + hex.slice(1).match(/../g).map(n => Math.round(parseInt(n, 16) * gain).toString(16).padStart(2, "0")).join("");
   for (const style of ["scale", "genie", "opening"]) for (const visibility of [0, .2, .5, .8, 1]) {
-    const output = new Buffer(24, 18), mask = new Buffer(24, 18), clip = { x: 2, y: 2, width: 19, height: 14 };
-    output.setClearArgs("r", "#c86432", "#6496c8"); output.clearAll();
-    compositeWindow(mask, source, rect, target, visibility, style, clip);
-    const covered = new Set(), shaded = new Set();
-    for (let y = 0; y < mask.height; y++) for (let x = 0; x < mask.width; x++) if (mask.get(x, y).c === "X") covered.add(x + "," + y);
-    for (const point of covered) { const [x, y] = point.split(",").map(Number); if (!covered.has((x + 1) + "," + (y + 1)) && x + 1 < clip.x + clip.width && y + 1 < clip.y + clip.height) shaded.add((x + 1) + "," + (y + 1)); }
-    let reads = 0; const get = output.get.bind(output); output.get = (...args) => { reads++; return get(...args); };
+    const output = new Buffer(24, 18), mask = new Buffer(24, 18), clip = { x: 6, y: 5, width: 15, height: 11 };
+    output.cellAspect = .5; output.setClearArgs("r", "#c86432", "#6496c8"); output.clearAll();
+    compositeWindow(mask, source, rect, target, visibility, style);
+    const cells = [], covered = new Set();
+    for (let y = 0; y < mask.height; y++) for (let x = 0; x < mask.width; x++) if (mask.get(x, y).c === "X") { cells.push([x, y]); covered.add(x + "," + y); }
+    let reads = 0, expectedReads = 0; const get = output.get.bind(output); output.get = (...args) => { reads++; return get(...args); };
     compositeWindow(output, source, rect, target, visibility, style, clip, .3);
-    assert.equal(reads, shaded.size, style + ": " + visibility);
     for (let y = 0; y < output.height; y++) for (let x = 0; x < output.width; x++) {
-      const key = x + "," + y, expected = covered.has(key) ? { c: "X", color: "#abcdef", backgroundColor: "#123456" } : shaded.has(key) ? { c: "r", color: "#8c4623", backgroundColor: "#46698c" } : { c: "r", color: "#c86432", backgroundColor: "#6496c8" };
-      assert.deepEqual(get(x, y), expected, `${style}, ${visibility}, ${key}`);
+      const inside = x >= clip.x && y >= clip.y && x < clip.x + clip.width && y < clip.y + clip.height;
+      let expected = { c: "r", color: "#c86432", backgroundColor: "#6496c8" };
+      if (inside && covered.has(x + "," + y)) expected = { c: "X", color: "#abcdef", backgroundColor: "#123456" };
+      else if (inside) {
+        const distance = Math.min(...cells.map(([sx, sy]) => Math.hypot(Math.max(sx - x - .5, 0, x + .5 - sx - 1) * .5, Math.max(sy - y - .5, 0, y + .5 - sy - 1))));
+        if (distance < 2) { const t = 1 - distance / 2, gain = 1 - .3 * t * t * (3 - 2 * t); expected = { c: "r", color: dim("#c86432", gain), backgroundColor: dim("#6496c8", gain) }; expectedReads++; }
+      }
+      assert.deepEqual(get(x, y), expected, `${style}, ${visibility}, ${x},${y}`);
     }
+    assert.equal(reads, expectedReads, "each halo cell is read once");
   }
 });
