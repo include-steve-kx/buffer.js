@@ -54,7 +54,7 @@ test('circuits propagate real signals and logic shows evaluated inputs; rewind e
   const scrub=await open(page,'scrubber');await click(page,scrub+'-step');await click(page,scrub+'-step');await click(page,scrub+'-back');await click(page,scrub+'-field',.1,.1);expect((await model(page,scrub)).branch).toBe(1);expect((await model(page,scrub)).frames).toHaveLength(2);
 });
 test('puzzle and adventure controls change their worlds and preserve undo, keys and room data',async({page})=>{
-  await ready(page);const data=await page.evaluate(async()=>{const {parsePuzzle}=await import('/computer/creative/models.js');return parsePuzzle('######\n#@$. #\n######');});const puzzle=await open(page,'puzzle',data);await page.locator('#stage').focus();await page.keyboard.press('ArrowRight');expect((await model(page,puzzle)).status).toContain('Solved');await click(page,puzzle+'-undo');expect((await model(page,puzzle)).player.x).toBe(1);
+  await ready(page);const data={width:6,height:3,walls:{'0,1':'#','5,1':'#'},boxes:{'2,1':'$'},goals:{'3,1':'.'},player:{x:1,y:1}};const puzzle=await open(page,'puzzle',data);await page.locator('#stage').focus();await page.keyboard.press('ArrowRight');expect((await model(page,puzzle)).status).toContain('Solved');await click(page,puzzle+'-undo');expect((await model(page,puzzle)).player.x).toBe(1);
   const adventure=await open(page,'adventure',{player:{x:5,y:4}});await click(page,adventure+'-right');expect((await model(page,adventure)).keys).toBe(1);
   const terrain=await open(page,'terrarium');await click(page,terrain+'-brush');await label(page,'Creature');await click(page,terrain+'-field',.5,.5);expect((await model(page,terrain)).creatures.length).toBeGreaterThanOrEqual(3);
 });

@@ -12,7 +12,7 @@ try {
     { name: "nested-music", app: "music", width: 1024, height: 768 },
     { name: "narrow-clock", app: "clock", width: 390, height: 844, size: 24, dpr: 2, end: true, bounds: { x: 0, y: 2, width: 27, height: 17 } },
     { name: "playroom-list", app: "playroom", route: "/playroom.html", width: 1280, height: 800, end: true },
-    { name: "help-reader", app: "draw", width: 1024, height: 768, help: true },
+    { name: "help-reader", app: "draw", width: 1024, height: 600, help: true },
     { name: "drawing-api", panel: "code", route: "/", width: 1024, height: 768 },
     { name: "sprites", panel: "sprites", route: "/", width: 1280, height: 800, end: true },
   ]) {

@@ -808,7 +808,7 @@ test("unchanged buffer draws skip DOM writes and HTML-like characters remain tex
 }) => {
   await ready(page);
   const r = await page.evaluate(async () => {
-    const { Buffer } = await import("/src/index.js");
+    const Buffer = window.bufferDesktop.buffer.constructor;
     const el = document.createElement("div");
     el.hidden = true;
     document.querySelector("#stage").append(el);

@@ -55,7 +55,7 @@ export function renderApplication(ctx, win, ui, r) {
       }
       return height + 7;
     }
-    return ({ code: 14, notebook: 12, draw: 10, effects: 8, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
+    return ({ code: 14, notebook: 12, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
   };
   if (r.height < minimum(r.width)) return scrollPane(ui, win.id + "-chrome-scroll", win.title + " controls", r, { primary: true, horizontal: false,
     measure: width => ({ width, height: minimum(width) }), get: () => win.uiScroll ?? 0, set: (axis, value) => win.uiScroll = value,
