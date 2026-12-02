@@ -1,3 +1,9 @@
+// Only explicit buttons (including icon buttons and menu items) summon hover
+// help. Canvases, editors, surfaces and drag handles never obstruct themselves.
+export function tooltipFor(region) {
+  if (!region || region.tooltipAnchor !== "button" || region.input || region.viewport || region.drawing || region.graph || region.creative || region.program || region.dragWindow || region.resizeWindow) return null;
+  return region.tooltip || null;
+}
 // Hover help is another character-grid composition, never a DOM overlay.
 export class GridTooltips {
   constructor(delay = 550) {
@@ -21,7 +27,7 @@ export class GridTooltips {
   update(ui, pointer, now, blocked = false) {
     const before = this.visible;
     const region = !blocked && pointer ? ui.hit(pointer.x, pointer.y) : null;
-    const text = region?.tooltip;
+    const text = tooltipFor(region);
     const key = text ? region.id + ":" + text : null;
     if (key !== this.current?.key) {
       this.current = key ? { key, region, text, readyAt: now + this.delay } : null;

@@ -18,6 +18,8 @@ import { createDrawing, drawingSnapshot, drawingLayers, restoreDrawing } from ".
 import { appIcons, pinnedApps, dockGeometry } from "./icons.js";
 import { DockMotion } from "./dock-motion.js";
 import { paintIcon, iconColor } from "./icon-raster.js";
+import { helpLayout } from "../src/help.js";
+import { appHelp, interfaceHelp } from "./help.js";
 import { MusicPlayer } from "./media.js";
 import { paintCalendar, evaluateCalculator } from "./utility-apps.js";
 import { isCreative, allCreativeApps } from "./creative/catalog.js";
@@ -76,7 +78,7 @@ const fileInput = document.createElement("input"); fileInput.type = "file"; file
 const audioInput = document.createElement("input"); audioInput.type = "file"; audioInput.accept = "audio/*"; audioInput.className = "terminal-input"; audioInput.setAttribute("aria-label", "Open local audio"); stage.append(audioInput);
 const music = new MusicPlayer(changed);
 const photoCameras = new Map();
-const creative = new CreativeHost({ get fs() { return fs; }, get manager() { return manager; }, changed, persist, prompt, confirm, showHelp, message, openPath, activateApp, download, runProgram });
+const creative = new CreativeHost({ get fs() { return fs; }, get manager() { return manager; }, changed, persist, prompt, confirm, showHelp, showAppHelp, message, openPath, activateApp, download, runProgram });
 let importTarget = "/Home", importMode = "files";
 function changed() { dirty = true; if (manager && !disposed && !raf) { clearTimeout(wakeTimer); raf = requestAnimationFrame(animate); } }
 function message(text) { notice = String(text); noticeUntil = performance.now() + 5000; live.textContent = notice; changed(); }
@@ -259,7 +261,24 @@ function openSearch() {
 }
 function prompt(title, label, value, apply) { showDialog({ title, label, value: String(value), apply }); }
 function confirm(title, text, apply) { showDialog({ title, text, apply }); }
-function showHelp(title, text) { showDialog({ title, text, details: true, apply: () => {} }); }
+function showHelp(title, text) {
+  const saved = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd } : lastInput;
+  const returnInput = saved && ui.regions.some(r => r.id === saved.id && r.input && r.win === manager.active) ? saved : null;
+  endGesture(); tooltips.dismiss();
+  const layout = helpLayout(text, screen.cols, screen.rows);
+  showDialog({ kind: "help", title: title + " help", text, scroll: 0, helpPage: layout?.bodyHeight ?? 1, returnInput, apply: () => {} });
+  live.textContent = title + " help. " + text;
+}
+function showAppHelp(win = manager.active) {
+  const topic = win ? appHelp(win, applications) : interfaceHelp(playroomRoute);
+  showHelp(topic.title, topic.text);
+}
+function scrollHelp(delta) {
+  if (dialog?.kind !== "help") return;
+  const layout = helpLayout(dialog.text, screen.cols, screen.rows, dialog.scroll);
+  if (layout) dialog.scroll = clamp(layout.scroll + delta, 0, layout.maxScroll);
+  changed();
+}
 async function submitDialog() {
   const current = dialog; if (!current || current.busy) return;
   stopEditing(); current.busy = true; changed();
@@ -414,7 +433,7 @@ const ctx = {
   get manager() { return manager; }, screen, creative, photoCamera, startCamera, capturePhoto,
   displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value))),
   applications, music, activateApp, openNote, findInNote, focusInput, traceGraph, openExternal, openAudio: () => { audioInput.value = ""; audioInput.click(); },
-  changed, persist, menu, prompt, confirm, showHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
+  changed, persist, menu, prompt, confirm, showHelp, showAppHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
 };
 function photoCamera(win) { if (!photoCameras.has(win.id)) photoCameras.set(win.id, new PhotoCamera(changed)); return photoCameras.get(win.id); }
 async function startCamera(win) {
@@ -445,14 +464,14 @@ function paintFolders(now) {
     if (selected) ui.fill(x, y, 10, 3, " ", fg, bg);
     folder.forEach((line, j) => ui.text(x + 3, y + j + jump, line, fg, bg));
     ui.text(x, y + 2, name.padEnd(10), fg, bg);
-    ui.region(`folder-${name}`, name, x, y, 10, 3, () => { selectedFolder = name; changed(); }, { open: () => { const source = { x: x + 3, y, width: 4, height: 2 }; const w = openApp("files", { path: "/" + name }, { source }); const effect = launchEffects.at(-1); if (effect) effect.folder = name; return w; }, folder: name, tooltip: "Double-click or press Enter to open " + name + "." });
+    ui.region(`folder-${name}`, name, x, y, 10, 3, () => { selectedFolder = name; changed(); }, { open: () => { const source = { x: x + 3, y, width: 4, height: 2 }; const w = openApp("files", { path: "/" + name }, { source }); const effect = launchEffects.at(-1); if (effect) effect.folder = name; return w; }, folder: name, tooltipAnchor: "button", tooltip: "Double-click or press Enter to open " + name + "." });
     if (selected) ui.button("folder-open", "Open", x, y + 3, 10, () => openPath("/" + name), { tooltip: "Open the selected folder." });
   });
   const x = 3, y = Math.min(20, Math.max(3, screen.rows - 9));
   const hot = ui.focus === "desktop-playroom";
   appIcons.playroom[0].split("\n").forEach((line, i) => ui.text(x + 3, y + i, line, hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background));
   ui.text(x, y + 2, "Playroom", hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background);
-  ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltip: "Open the separate creative computer: 27 playable, editable pieces." });
+  ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltipAnchor: "button", tooltip: "Open the separate creative computer: 27 playable, editable pieces." });
 }
 function renderWindow(win, now) {
   if (win.minimized && !win.transition) return;
@@ -534,7 +553,7 @@ function paintDock(now) {
     ui.text(x, captionY, caption.padStart(Math.floor((width + caption.length) / 2)).padEnd(width), fg, bg, width);
     const wins = manager.windows.filter(w => dockApp(w) === app.id), minimized = wins.filter(w => w.minimized || w.transition?.to === 0).length;
     if (wins.length) ui.text(x + Math.floor(width / 2), screen.rows - 1, minimized ? "_" : "*", theme.ink, theme.panel);
-    ui.region(`dock-${app.id}`, app.name, x, y + jump, width, height - jump, () => activateApp(app.id), { appId: app.id, tooltip: `${app.name}: ${app.description} Right-click for windows.`, expanded, progress, scale });
+    ui.region(`dock-${app.id}`, app.name, x, y + jump, width, height - jump, () => activateApp(app.id), { appId: app.id, tooltipAnchor: "button", tooltip: `${app.name}: ${app.description} Right-click for windows.`, expanded, progress, scale });
   });
 }
 function menuGroups() {
@@ -588,6 +607,10 @@ function menuGroups() {
       { label: active?.maximized ? "Restore size" : "Maximize", disabled: !active, action: () => { manager.maximize(active); changed(); persist(); } },
       { separator: true }, ...manager.ordered().map(w => ({ label: (w.minimized ? "_ " : "") + w.title, checked: w === active, action: () => { manager.restore(w, iconRect(dockApp(w)), settings.minimize); changed(); } })),
     ] },
+    { name: "Help", items: [
+      { label: (active ? appHelp(active, applications).title : interfaceHelp(playroomRoute).title) + " help", action: () => showAppHelp(active) },
+      ...(active ? [{ label: (playroomRoute ? "Playroom" : "Computer") + " interface", action: () => { const topic = interfaceHelp(playroomRoute); showHelp(topic.title, topic.text); } }] : []),
+    ] },
   ];
 }
 function paintMenuBar() {
@@ -615,6 +638,7 @@ function paintClockPopup() {
 }
 function paintDialog() {
   if (dialog.kind === "search") { paintSearch(); return; }
+  if (dialog.kind === "help") { paintHelp(); return; }
   const d = dialog, width = Math.min(62, screen.cols - 2), height = d.details ? Math.min(screen.rows - 2, Math.max(11, Math.ceil((d.text ?? "").length / Math.max(1, width - 4)) + 7)) : d.label ? 12 : 11, x = Math.max(0, Math.floor((screen.cols - width) / 2)), y = Math.max(1, Math.floor((screen.rows - height) / 2));
   ui.regions = [];
   ui.region("modal-backdrop", "Dialog", 0, 0, screen.cols, screen.rows, null, { block: true });
@@ -637,6 +661,29 @@ function paintDialog() {
     ui.button("dialog-ok", d.busy ? "Saving" : "OK", x + 2, yy, Math.max(7, Math.floor((width - 5) / 2)), () => guard(submitDialog), { disabled: d.busy });
     ui.button("dialog-cancel", "Cancel", x + Math.floor(width / 2) + 1, yy, Math.max(7, Math.floor((width - 5) / 2)), () => dismissDialog(d), { disabled: d.busy });
   }
+}
+function paintHelp() {
+  const d = dialog, layout = helpLayout(d.text, screen.cols, screen.rows, d.scroll);
+  ui.regions = [];
+  ui.region("modal-backdrop", "Help", 0, 0, screen.cols, screen.rows, null, { block: true });
+  if (!layout) {
+    ui.overlayText(0, 1, "Enlarge to read help", screen.cols);
+    ui.button("dialog-ok", "Close", 0, Math.max(0, screen.rows - 1), Math.min(9, screen.cols), () => dismissDialog(d)); return;
+  }
+  const { x, y, width, height, bodyHeight, lines, maxScroll, scroll } = layout;
+  Object.assign(d, { scroll, helpMaxScroll: maxScroll, helpPage: bodyHeight });
+  ui.region("dialog-help-surface", d.title, x, y, width, height, null, { block: true });
+  ui.box(x, y, width, height, d.title);
+  lines.slice(scroll, scroll + bodyHeight).forEach((line, i) => ui.text(x + 2, y + 2 + i, line, undefined, undefined, width - 4));
+  ui.region("dialog-help-text", "Help text", x + 1, y + 1, width - 2, height - 3, null, { helpScroll: true });
+  const footer = y + height - 2;
+  if (width >= 23 && maxScroll > 0) {
+    ui.button("dialog-help-up", "^", x + 1, footer, 3, () => scrollHelp(-bodyHeight), { disabled: scroll === 0, tooltip: "Previous help page. Page Up also works." });
+    ui.button("dialog-help-down", "v", x + 5, footer, 3, () => scrollHelp(bodyHeight), { disabled: scroll === maxScroll, tooltip: "Next help page. Page Down also works." });
+    const pages = Math.ceil(lines.length / bodyHeight), page = scroll === maxScroll ? pages : Math.floor(scroll / bodyHeight) + 1;
+    ui.text(x + 9, footer, `${page}/${pages}`, undefined, undefined, width - 18);
+  }
+  ui.button("dialog-ok", "Close", width >= 23 ? x + width - 8 : x + 2, footer, width >= 23 ? 7 : width - 4, () => dismissDialog(d));
 }
 function paintSearch() {
   const d = dialog, width = Math.min(72, screen.cols - 2), height = Math.max(8, Math.min(19, screen.rows - 3));
@@ -851,6 +898,10 @@ listen(stage, "pointerdown", e => {
   if (menus.opened && !menus.contains(pointer.x, pointer.y) && !r?.id.startsWith("bar-")) { menus.close(); changed(); return; }
   if (dialog?.kind === "search" && r?.id === "modal-backdrop") { dismissDialog(); return; }
   if (dialog && !r?.id.startsWith("dialog-")) return;
+  if (dialog?.kind === "help" && r?.helpScroll && e.pointerType === "touch") {
+    gesture = { kind: "help-scroll", id: e.pointerId, dialogId: dialog.id, y: pointer.fy, scroll: dialog.scroll };
+    try { stage.setPointerCapture(e.pointerId); } catch {} return;
+  }
   if (r?.win) manager.focus(r.win);
   const double = !!lastClick && lastClick.id === r?.id && performance.now() - lastClick.at < 360;
   lastClick = { id: r?.id, at: performance.now() };
@@ -896,6 +947,10 @@ listen(stage, "pointermove", e => {
   }
   if (gesture && gesture.id === e.pointerId) {
     const p = pointer ?? screen.relative(e.clientX, e.clientY);
+    if (gesture.kind === "help-scroll") {
+      if (dialog?.id === gesture.dialogId) { dialog.scroll = clamp(Math.round(gesture.scroll + gesture.y - p.fy), 0, dialog.helpMaxScroll); changed(); }
+      return;
+    }
     const dx = p.fx - gesture.x, dy = p.fy - gesture.y;
     if (gesture.kind === "window") gesture.win.bounds = manager.fit({ ...gesture.bounds, x: gesture.bounds.x + dx, y: gesture.bounds.y + dy });
     else if (gesture.kind === "resize") { gesture.win.maximized = false; gesture.win.bounds = manager.fit({ ...gesture.bounds, width: gesture.bounds.width + dx, height: gesture.bounds.height + dy }); }
@@ -971,6 +1026,10 @@ listen(stage, "contextmenu", e => {
 listen(stage, "wheel", e => {
   e.preventDefault(); if (wake(e)) return; tooltips.dismiss();
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer();
+  if (dialog?.kind === "help") {
+    if (pointer && ui.hit(pointer.x, pointer.y)?.id.startsWith("dialog-")) scrollHelp(Math.sign(e.deltaY) * 3);
+    return;
+  }
   if (dialog?.kind === "search") {
     if (pointer && ui.hit(pointer.x, pointer.y)?.id.startsWith("dialog-")) { dialog.selected = clamp(dialog.selected + Math.sign(e.deltaY), 0, Math.max(0, dialog.results.length - 1)); changed(); }
     return;
@@ -996,6 +1055,10 @@ listen(stage, "keydown", e => {
   if (dialog) {
     if (dialog.kind === "search" && (composing || e.isComposing)) return;
     if (dialog.busy) { e.preventDefault(); return; }
+    if (dialog.kind === "help" && !mod && !e.altKey && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      scrollHelp(e.key === "Home" ? -Infinity : e.key === "End" ? Infinity : (e.key.endsWith("Up") ? -1 : 1) * (e.key.startsWith("Page") ? dialog.helpPage : 1)); return;
+    }
     if (dialog.kind === "search" && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) {
       e.preventDefault(); const step = e.key.startsWith("Page") ? 6 : 1, direction = e.key.endsWith("Up") ? -1 : 1;
       dialog.selected = clamp(dialog.selected + direction * step, 0, Math.max(0, dialog.results.length - 1));

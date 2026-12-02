@@ -29,7 +29,7 @@ export function appView(ctx, win, ui, r) {
         rect.x += Math.floor((rect.width - w) / 2); rect.y += Math.floor((rect.height - h) / 2); rect.width = w; rect.height = h;
       }
       win.data.canvas = { ...rect, worldWidth: width, worldHeight: height };
-      if (interactive) ui.region(win.id + "-field", "Interactive " + win.title, rect.x, rect.y, rect.width, rect.height, () => {}, { creative: win, cursor: ["recursive", "elastic", "gravity", "magnets"].includes(win.app) ? "grab" : "crosshair", tooltip: ctx.creative.help(win.app) });
+      if (interactive) ui.region(win.id + "-field", "Interactive " + win.title, rect.x, rect.y, rect.width, rect.height, () => {}, { creative: win, cursor: ["recursive", "elastic", "gravity", "magnets"].includes(win.app) ? "grab" : "crosshair" });
       v.rect = rect; return rect;
     },
     text(x, y, text, slot = "foreground", highlight = false, width = Infinity) { ui.text(x, y, text, ctx.theme[highlight ? "ink" : slot], ctx.theme[highlight ? "panel" : "background"], width); },

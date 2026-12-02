@@ -237,7 +237,7 @@ export class TextUI {
       w,
       options.height ?? 1,
       action,
-      options,
+      { tooltipAnchor: "button", ...options },
     );
   }
   input(id, label, value, x, y, w, onInput, options = {}) {

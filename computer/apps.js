@@ -166,7 +166,7 @@ function effect(ctx, win, ui, r) {
   const y = tools.bottom, height = r.y + r.height - y;
   d.canvas = { x: r.x, y, width: r.width, height };
   ctx.paintEffect(ui.buffer, d.canvas, choice.id, d.paused ? d.frozen ?? 0 : ctx.time - d.epoch, d.camera);
-  ui.region(`${win.id}-canvas`, "Effect viewport", r.x, y, r.width, height, () => {}, { viewport: win, cursor: "grab", tooltip: "Wheel pans; Ctrl/Command+wheel or pinch zooms. Space+drag or middle-drag pans. +/- zoom; Home centers." });
+  ui.region(`${win.id}-canvas`, "Effect viewport", r.x, y, r.width, height, () => {}, { viewport: win, cursor: "grab" });
 }
 function program(ctx, win, ui, r) {
   ui.fill(r.x, r.y, r.width, r.height, " ", ctx.theme.foreground, ctx.theme.background);
@@ -176,5 +176,5 @@ function program(ctx, win, ui, r) {
     const old = ui.buffer.get(r.x + x, r.y + y);
     ui.buffer.set(r.x + x, r.y + y, cell.c ?? old.c, cell.color ?? old.color, cell.backgroundColor ?? old.backgroundColor);
   }
-  ui.region(`${win.id}-program`, "Program surface", r.x, r.y, r.width, r.height, null, { program: win, tooltip: "This window is drawn by a JavaScript program." });
+  ui.region(`${win.id}-program`, "Program surface", r.x, r.y, r.width, r.height, null, { program: win });
 }

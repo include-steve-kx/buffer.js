@@ -10,17 +10,16 @@ const tools = [
 const commands = [["save", "Save"], ["undo", "Undo"], ["redo", "Redo"], ["layers", "Layers"], ["clear", "Clear"]];
 
 export function drawingLayout(r) {
-  const help = { x: r.x + r.width - 3, y: r.y, width: 3, height: 1 };
   const visible = []; let x = r.x;
   for (let i = 0; i < commands.length; i++) {
     const [id, label] = commands[i], width = label.length + 2;
-    if (x + width + (i < commands.length - 1 ? 4 : 0) > help.x - 1) break;
+    if (x + width + (i < commands.length - 1 ? 4 : 0) > r.x + r.width) break;
     visible.push({ id, label, x, y: r.y, width }); x += width + 1;
   }
   const pitch = r.height >= 18 ? 2 : 1;
   const dock = { x: r.x, y: r.y + 2, width: 7, height: Math.max(3, Math.min(r.height - 2, pitch * 5 + 4)), pitch };
   const toolCount = dock.height >= pitch * 5 + 4 ? 5 : Math.min(5, Math.max(1, dock.height - 3));
-  return { canvas: { ...r }, help, commands: visible, more: visible.length < commands.length ? { x, y: r.y, width: 3 } : null, dock, toolCount, completeTools: toolCount === 5 && dock.height >= pitch * 5 + 4 };
+  return { canvas: { ...r }, commands: visible, more: visible.length < commands.length ? { x, y: r.y, width: 3 } : null, dock, toolCount, completeTools: toolCount === 5 && dock.height >= pitch * 5 + 4 };
 }
 
 export function renderDrawing(ctx, win, ui, r) {
@@ -42,7 +41,6 @@ export function renderDrawing(ctx, win, ui, r) {
   const disabled = id => id === "undo" ? !d.undo.length : id === "redo" ? !d.redo.length : false;
   for (const button of layout.commands) ui.button(`${win.id}-${button.id}`, button.label, button.x, button.y, button.width, actions[button.id], { overlay: true, disabled: disabled(button.id), tooltip: button.id === "layers" ? "Add, select, hide, clear or delete layers." : button.label + " this drawing." });
   if (layout.more) ui.button(`${win.id}-commands-more`, "...", layout.more.x, layout.more.y, 3, () => ctx.menu(commands.slice(layout.commands.length).map(([id, label]) => ({ label, disabled: disabled(id), action: actions[id] }))), { bare: true, overlay: true, tooltip: "More document commands." });
-  ui.button(`${win.id}-help`, "?", layout.help.x, layout.help.y, 3, () => ctx.showHelp("Draw", "B: brush. E: erase. S: sprite stamp. T: click and type. V: pan. Change the glyph in the left dock's brush field; choose a sprite with Spr.\n\nWheel pans. Ctrl/Command/Alt+wheel or pinch zooms. Middle-drag or Space+drag pans. +/- zoom; Home centers.\n\nSave writes the virtual document. Undo/Redo restores strokes. Layers manages independent drawing layers. Clear empties the active layer."), { overlay: true, description: "Drawing help", tooltip: "Open drawing and navigation help." });
 
   const dock = layout.dock; ui.box(dock.x, dock.y, dock.width, dock.height);
   ui.region(`${win.id}-tool-dock`, "Drawing tools", dock.x, dock.y, dock.width, dock.height, null, { block: true });

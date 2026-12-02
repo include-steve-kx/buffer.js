@@ -8,11 +8,21 @@ async function point(page, id) {
   return page.evaluate(id => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + (r.drawing ? r.width * .6 : Math.min(1.5, r.width / 2)), r.y + (r.drawing ? r.height * .6 : .5)); }, id);
 }
 const click = async (page, id) => { const p = await point(page, id); await page.mouse.click(p.x, p.y); await page.evaluate(() => bufferComputer.render()); };
+async function drawHelp(page) {
+  if (await page.evaluate(() => bufferComputer.ui.regions.some(r => r.id === "bar-Help"))) await click(page, "bar-Help");
+  else {
+    await click(page, "bar-more");
+    const id = await page.evaluate(() => bufferComputer.ui.regions.find(r => r.id.startsWith("menu-") && r.label.trim() === "Help")?.id);
+    await click(page, id);
+  }
+  const id = await page.evaluate(() => bufferComputer.ui.regions.find(r => r.id.startsWith("menu-") && r.label.trim() === "Draw help")?.id);
+  await click(page, id);
+}
 const shortcut = page => page.keyboard.press("Control+Alt+Shift+K");
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("Draw uses compact canvas overlays and left tools; help appears only from its button", async ({ page }) => {
+test("Draw uses compact canvas overlays and left tools; help opens from the contextual menu", async ({ page }) => {
   await ready(page);
   const id = await page.evaluate(() => { const c = bufferComputer, w = c.openApp("draw", { path: "/Projects/refined.ascii.json" }, { animate: false, bounds: { x: 10, y: 4, width: 90, height: 31 } }); c.render(); return w.id; });
   const geometry = await page.evaluate(id => {
@@ -20,12 +30,12 @@ test("Draw uses compact canvas overlays and left tools; help appears only from i
     return { canvas, save, help, brush, pan, bg: c.buffer.get(save.x, save.y).backgroundColor, theme: c.ui.theme, chars: c.manager.active.data.cells.size };
   }, id);
   expect(geometry.canvas.tooltip).toBeUndefined(); expect(geometry.save.y).toBe(geometry.canvas.y);
-  expect(geometry.help.x + geometry.help.width).toBe(geometry.canvas.x + geometry.canvas.width);
+  expect(geometry.help).toBeUndefined();
   expect(geometry.brush.x).toBeLessThan(geometry.canvas.x + 7); expect(geometry.pan.y).toBeGreaterThan(geometry.brush.y);
   expect(geometry.bg).not.toBe(geometry.theme.panel); expect(geometry.chars).toBe(0);
   const p = await point(page, id + "-canvas"); await page.mouse.move(p.x, p.y); await page.waitForTimeout(850);
   expect(await page.evaluate(() => bufferComputer.tooltips.visible)).toBeFalsy();
-  await click(page, id + "-help"); await expect.poll(() => page.evaluate(() => bufferComputer.dialog?.title)).toBe("Draw");
+  await drawHelp(page); await expect.poll(() => page.evaluate(() => bufferComputer.dialog?.title)).toBe("Draw help");
   expect(await page.evaluate(() => bufferComputer.dialog.text)).toContain("Wheel pans"); await page.keyboard.press("Escape");
   await click(page, id + "-brush"); await page.locator("textarea").fill("@"); await page.keyboard.press("Enter"); await click(page, id + "-canvas");
   await expect.poll(() => page.evaluate(() => bufferComputer.manager.active.data.cells.size)).toBe(1);
@@ -84,7 +94,7 @@ test("date, search and overflow menus remain separate on coarse narrow grids; Dr
     expect(layout.clock.x + layout.clock.width).toBeLessThanOrEqual(layout.search.x); expect(layout.search.x + layout.search.width).toBeLessThanOrEqual(layout.cols);
     await click(page, "bar-search"); await page.locator("textarea").fill("draw"); await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => bufferComputer.manager.active.app)).toBe("draw");
-    const id = await page.evaluate(() => bufferComputer.manager.active.id); await click(page, id + "-help"); expect(await page.evaluate(() => bufferComputer.dialog.title)).toBe("Draw"); await page.keyboard.press("Escape");
+    const id = await page.evaluate(() => bufferComputer.manager.active.id); await drawHelp(page); expect(await page.evaluate(() => bufferComputer.dialog.title)).toBe("Draw help"); await page.keyboard.press("Escape");
     await page.evaluate(() => { const c = bufferComputer; c.manager.active.bounds.height = 10; c.render(); });
     await click(page, id + "-tool-more");
     const pan = await page.evaluate(() => [...bufferComputer.ui.regions].reverse().find(r => r.id.startsWith("menu-") && r.label.trim() === "Pan")?.id);

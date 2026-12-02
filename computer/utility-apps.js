@@ -64,7 +64,7 @@ function graph(ctx, win, ui, r) {
       previous = at;
     } else previous = undefined;
   }
-  ui.region(win.id + "-graph", "Graph viewport", r.x, y, w, h, () => ctx.traceGraph(win), { graph: win, viewport: win, cursor: "crosshair", tooltip: "Click to inspect. Wheel pans; Ctrl/Command+wheel or pinch zooms. Space+drag or middle-drag pans. +/- zoom; Home centers." });
+  ui.region(win.id + "-graph", "Graph viewport", r.x, y, w, h, () => ctx.traceGraph(win), { graph: win, viewport: win, cursor: "crosshair" });
   if (d.probe) { const x = sx(d.probe.x), py = sy(d.probe.y); if (x >= 0 && x < w && py >= 0 && py < h) ui.text(r.x + x, y + py, "+", ctx.theme.ink, ctx.theme.panel); }
   ui.text(r.x, y + h, d.error || (d.probe ? `x=${d.probe.x.toFixed(3)} y=${d.probe.y.toFixed(3)}` : `x[${xmin.toPrecision(3)},${xmax.toPrecision(3)}] y[${ymin.toPrecision(3)},${ymax.toPrecision(3)}]`), undefined, undefined, w);
   ui.text(r.x, y + h + 1, "Wheel: pan  Ctrl+wheel: zoom", undefined, undefined, w);
@@ -111,7 +111,7 @@ function launcher(ctx, win, ui, r) {
     ui.fill(x, y, 13, 4, " ", fg, bg);
     iconText(appIcons[app.id]).split("\n").forEach((line, j) => ui.text(x + Math.floor((13 - line.length) / 2), y + j, line, fg, bg));
     ui.text(x, y + 3, app.name.slice(0, 13).padEnd(13), fg, bg);
-    ui.region(id, app.name, x, y, 13, 4, () => ctx.activateApp(app.id), { tooltip: app.description });
+    ui.region(id, app.name, x, y, 13, 4, () => ctx.activateApp(app.id), { tooltipAnchor: "button", tooltip: app.description });
   });
   const y = r.y + r.height - 1;
   ui.button(win.id + "-prev", "<", r.x, y, 3, () => { d.page = (d.page + pages - 1) % pages; ctx.changed(); }, { disabled: pages === 1 });

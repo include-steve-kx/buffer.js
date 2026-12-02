@@ -94,7 +94,7 @@ export class CreativeHost {
       { separator: true },
       { label: "Clear", action: () => this.clear(win) },
       { label: "Reset", action: () => this.reset(win) },
-      { label: "Help", action: () => this.s.showHelp(creativeById[win.app].name, this.help(win.app)) },
+      { label: "Help", action: () => this.s.showAppHelp(win) },
       { label: "Playroom", action: () => this.s.activateApp("playroom") },
     ]), { tooltip: "Save/open projects, export ASCII, clear, reset and help." });
   }

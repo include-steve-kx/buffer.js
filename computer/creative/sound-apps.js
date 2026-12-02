@@ -38,7 +38,7 @@ export function soundApp(v) {
       const x = r.x + i % 4 * w, y = r.y + Math.floor(i / 4) * h, hot = i === d.lastPad && d.flash > d.clock;
       ui.fill(x, y, w - 1, h, " ", ctx.theme.ink, hot ? ctx.theme.accent : ctx.theme.panel);
       ui.text(x, y, names[i] + " " + keys[i], ctx.theme.ink, hot ? ctx.theme.accent : ctx.theme.panel, w - 1);
-      ui.region(win.id + "-pad-" + i, names[i] + " (" + keys[i] + ")", x, y, w - 1, h, v.change(async () => { await ctx.creative.audio.unlock(win.id); padTap(d, i, midi => ctx.creative.audio.note(win.id, midi)); }), { tooltip: "Play " + names[i] + ". Keyboard: " + keys[i], cursor: "hand" });
+      ui.region(win.id + "-pad-" + i, names[i] + " (" + keys[i] + ")", x, y, w - 1, h, v.change(async () => { await ctx.creative.audio.unlock(win.id); padTap(d, i, midi => ctx.creative.audio.note(win.id, midi)); }), { tooltipAnchor: "button", tooltip: "Play " + names[i] + ". Keyboard: " + keys[i], cursor: "hand" });
     }
     v.status(`${d.recording ? "Recording" : d.loop ? "Looping" : "Tap a pad"}  ${d.phrase.length}/256 notes  ${d.duration.toFixed(1)}s`);
   }

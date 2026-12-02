@@ -22,6 +22,8 @@ import { TextUI, arrowBitmap } from "./text-ui.js";
 import { DesktopCursor, cursorForInteraction } from "./cursor.js";
 import { GridMenus } from "./menus.js";
 import { GridTooltips } from "./tooltips.js";
+import { wrapHelp } from "../src/help.js";
+import { workspaceHelp, helpPanels } from "./help-topics.js";
 import { displayDefaults, displaySettings } from "../src/display-model.js";
 import { displayEffectItems } from "./display-controls.js";
 import { preferenceDefaults, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
@@ -916,11 +918,18 @@ const menuGroups = [
   {
     label: "Help",
     items: () => [
-      { label: "Controls", action: () => openWindow("help") },
+      { label: workspaceHelp(state).title + " help", action: () => openWorkspaceHelp() },
+      { label: "Tools & panels", children: helpPanels.map(topic => ({ label: topic.title + " help", action: () => openWorkspaceHelp(topic.id) })) },
       { label: "Drawing API", action: () => openWindow("code") },
     ],
   },
 ];
+function openWorkspaceHelp(panel = null) {
+  stopEditing(); tooltips.dismiss(); endGesture(); openWindow("help");
+  const win = windows.get("help");
+  win.helpTopic = panel; win.title = workspaceHelp(state, panel).title + " help"; win.scroll = 0;
+  accessible.textContent = win.title + ". " + workspaceHelp(state, panel).text;
+}
 function popup(id, items, r) {
   menus.open(items, r.x, r.y + 1);
   dirty = true;
@@ -939,7 +948,7 @@ function openWindow(id) {
       debug: "Diagnostics",
       rule: "Rule / RLE",
       text: "Insert text",
-      help: "Controls",
+      help: "Help",
       code: "Drawing API",
       display: "Display settings",
       "art-import": "Import ASCII artwork",
@@ -1007,6 +1016,10 @@ function windowGeometry(win) {
       screen.rows - 6,
     );
   if (w < 8 || h < 5) return;
+  if (win.id === "help") {
+    const topic = workspaceHelp(state, win.helpTopic);
+    win.title = topic.title + " help"; win.helpLines = wrapHelp(topic.text, w - 4); win.contentHeight = win.helpLines.length;
+  }
   const x = Math.max(
       0,
       Math.min(Math.round(win.x ?? screen.cols - w - 3), screen.cols - w),
@@ -1480,14 +1493,15 @@ function paintExtra(win, x, y, w, h) {
   }
 }
 function paintOther(win, x, y, w, h) {
+  if (win.id === "help") {
+    win.helpLines.forEach((line, i) => ui.text(x, y + i, line, undefined, undefined, w)); return;
+  }
   win.contentHeight =
     win.id === "layers"
       ? layers.layers.length * 2
       : win.id === "rule"
         ? 14
-        : win.id === "help"
-          ? 19
-          : 17;
+        : 17;
   if (["display", "art-import", "machines"].includes(win.id))
     return paintExtra(win, x, y, w, h);
   if (win.id === "sprites") {
@@ -1725,10 +1739,7 @@ function paintOther(win, x, y, w, h) {
       persist();
     });
   } else {
-    const text =
-      win.id === "help"
-        ? "Wheel / two fingers: pan\nCtrl / Command + wheel: zoom\nPinch: zoom\nSpace + drag / middle drag: pan\n+ / -: zoom; Home: center\nAlt / Option + Enter: fullscreen\nSpace: run / pause\nB draw, E erase, S stamp\nT type, V pan, I interact\nR rotate, F mirror\nCtrl / Cmd Z: undo; Shift Z: redo\nCtrl / Cmd S: save\nRight click: context menu\nTab: next control; Enter: activate\nEsc: close menu / stop typing"
-        : "buffer.set(2, 3, '@', 'cyan');\nbuffer.draw();\n\nconst layer = layers.add('Notes',\n  { zIndex: 35 });\nlayer.writeText(4, 5, 'HELLO');\nlayer.sprite(10, 8, sprites[0]);\n\nlayer.clearCell(10, 8);\n\n// window.bufferDesktop";
+    const text = "buffer.set(2, 3, '@', 'cyan');\nbuffer.draw();\n\nconst layer = layers.add('Notes',\n  { zIndex: 35 });\nlayer.writeText(4, 5, 'HELLO');\nlayer.sprite(10, 8, sprites[0]);\n\nlayer.clearCell(10, 8);\n\n// window.bufferDesktop";
     ui.wrap(x, y, text, w, h);
   }
 }
@@ -1739,7 +1750,7 @@ const controlHints = {
   "bar-Experiments": "Choose a dynamic text / 3D effect, cellular rule, machine or circuit.",
   "bar-Sprites": "Browse, import and place ASCII sprites.",
   "bar-Theme": "Change the terminal palette.",
-  "bar-Help": "Keyboard controls and examples for the drawing API.",
+  "bar-Help": "Help for this workspace, its tools and the drawing API.",
   "bar-more": "More application menus.",
   "panel-toggle": "Show or hide the Controls panel.",
   "tool-interact": "Interact (I). Click the scene to create a wave without editing cells.",
@@ -2630,6 +2641,12 @@ listen(stage, "keydown", (e) => {
       stopEditing();
     }
     return;
+  }
+  const helpRect = windowRects.at(-1);
+  if (!menus.opened && !(e.ctrlKey || e.metaKey || e.altKey) && helpRect?.win.id === "help" && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(e.key)) {
+    e.preventDefault(); const win = helpRect.win, max = Math.max(0, win.contentHeight - helpRect.contentHeight);
+    win.scroll = e.key === "Home" ? 0 : e.key === "End" ? max : Math.max(0, Math.min(max, win.scroll + (e.key.endsWith("Up") ? -1 : 1) * (e.key.startsWith("Page") ? helpRect.contentHeight : 1)));
+    dirty = true; return;
   }
   const focused = ui.regions.find((r) => r.id === ui.focus);
   if (focused?.adjust && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {

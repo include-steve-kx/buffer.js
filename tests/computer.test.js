@@ -50,10 +50,10 @@ test("menu date includes weekday, month/day/time and reserves separate search/ov
 test("Draw overlays retain a full canvas, bounded left tools and compact top commands at small sizes", () => {
   for (const width of [23, 27, 50, 100]) for (const height of [7, 10, 15, 22, 40]) {
     const r = { x: 1, y: 2, width, height }, layout = drawingLayout(r);
-    assert.deepEqual(layout.canvas, r); assert.equal(layout.help.x + layout.help.width, r.x + width);
+    assert.deepEqual(layout.canvas, r); assert.equal(layout.help, undefined);
     assert.ok(layout.dock.x + layout.dock.width < r.x + width); assert.ok(layout.dock.y + layout.dock.height <= r.y + height);
-    for (const command of layout.commands) { assert.equal(command.y, r.y); assert.ok(command.x + command.width < layout.help.x); }
-    if (layout.more) assert.ok(layout.more.x + layout.more.width < layout.help.x);
+    for (const command of layout.commands) { assert.equal(command.y, r.y); assert.ok(command.x + command.width <= r.x + width); }
+    if (layout.more) assert.ok(layout.more.x + layout.more.width <= r.x + width);
     if (layout.completeTools) assert.equal(layout.toolCount, 5);
   }
 });
