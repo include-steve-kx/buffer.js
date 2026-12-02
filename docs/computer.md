@@ -8,6 +8,8 @@ The computer renders its folders, Dock, windows, menus, controls, editor, Termin
 
 ## Try it
 
+On Computer and Playroom, the narrow **Sign in** popup expands over a screensaver first. The default username is **admin**, without a password; press **Enter** or click **→**. No password field appears until one is set. In Settings, click **Account** to reach username/password controls. Every password field has **Show/Hide**. [Sign-in and account settings](login.md).
+
 All three pages now use the [promoted Playroom defaults](desktop-navigation.md). Older saved appearance/system settings are replaced once, as requested; documents, virtual files and open workspaces are retained. Later choices persist normally. Each top menu item includes 4px of clickable/hoverable padding above and below its text.
 
 1. Open **Code** from the Dock. Edit `/Projects/hello.js`, then click **Save** and **Run**. Ctrl/Command+S saves; Ctrl/Command+Enter saves and runs.
@@ -46,7 +48,7 @@ Random rotation includes 10 PRINT maze and Virus attack. The Effects app can pre
 
 Actual pointer, keyboard, touch and wheel activity resets idle time. Program output and animated scenes do not. Dragging and IME composition suspend the transition. Hidden tabs stop desktop animation; returning to an active desktop resets its idle deadline. An existing saver remains active when returning.
 
-Waking restores the existing models and editing selection. The wake event and the immediately accompanying pointer click are consumed, preventing accidental activation underneath. Dimming maps cells to the existing theme's background/muted colors; the warning remains readable in panel/ink colors. User programs may continue updating their bounded models during the saver; the desktop does not repaint them until it wakes.
+The wake hint has an opaque panel/ink highlight at bottom center. Waking opens Sign in over the same screensaver; successful sign-in collapses the popup and restores the existing models and editing selection. Wake input, held-key repeats and the immediately accompanying pointer click are consumed, preventing accidental activation underneath. Dimming maps cells to the existing theme's background/muted colors; the warning remains readable in panel/ink colors. User programs may continue updating their bounded models during the saver; the desktop does not repaint them until sign-in completes. Account settings are shared between Computer and Playroom on the same browser origin.
 
 ## Virtual disk and Terminal
 

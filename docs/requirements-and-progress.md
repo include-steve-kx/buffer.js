@@ -35,6 +35,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Choose what Draw (B) paints | Controls → Drawing → Brush character; T types text and S selects sprite/pattern stamping. Computer Draw has its own document controls. [Brush controls](../README.md#desktop-controls) |
 | Independent simulated computer, folders and compact Dock | Files/folders, searchable Launcher, captioned compact Dock with hover magnification; windows can extend beneath it. [`computer/main.js`](../computer/main.js), [computer guide](computer.md) |
 | Selection, sparks, bounce, opening, minimize and maximize | Character-composed window transitions, reversible Scale/Genie, focus, restore and Reduced Motion behavior. [`computer/window-manager.js`](../computer/window-manager.js), [design/research](computer-plan.md) |
+| Login and shared account settings | Narrow expanding/collapsing login over screensavers on startup and wake; admin defaults to no password and hides that field. Settings changes username/password, each password field has Show/Hide, and the wake hint is highlighted at bottom center. [Account guide](login.md) |
 | Idle dimming, configurable warning and random screensaver | 15-second idle delay and 10-second countdown by default; wake input is consumed before app routing. [`computer/idle.js`](../computer/idle.js) |
 | Write/run JavaScript and use an inline terminal | Bounded QuickJS Workers, editable code, virtual files and browser-only shell. Terminal prompt/output/caret share the stage; no visible separate textbox. [Program and command API](computer.md) |
 | Utilities, top-right calendar/clock and Launcher | Calculator, Graph, Calendar, Notebook, Music and Clock, with a calendar popover; curated radio, station search, HTTPS media and local audio. [Apps and sources](computer-app-research.md) |
@@ -150,3 +151,13 @@ The effect implementation passes 99 unit checks, the production build and 39 foc
 | 33 | Typography documentation revision | Interface/API guide, original captures, benchmark baselines/results and regression evidence. |
 
 The typography implementation passes 107 unit checks, the production build and a clean final 36-case font matrix across Chrome, WebKit and Firefox. Broader-run failures and their successful scoped rechecks are retained in the [verification report](typography.md#verification), alongside before/after measurements and 12 reviewed original captures. The system default Computer fixture remains at a 2.9ms CPU/DOM/layout median; font switches and ordinary rendering reuse cached metrics.
+
+## Follow-up: screensaver login and account settings
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 34 | [`b9e29ee`](https://github.com/include-steve-kx/buffer.js/commit/b9e29ee) | Shared local account record, asynchronous salted verifiers and independent persistence/failure tests. |
+| 35 | [`c71c1d9`](https://github.com/include-steve-kx/buffer.js/commit/c71c1d9) | Narrow character-grid login over startup/wake screensavers, equal form spacing, highlighted wake hint, conditional password row, Show/Hide and shared Account settings. UI tests and tooling sign in through the actual interface. |
+| 36 | Login documentation revision | Account controls, lifecycle/storage limits, original captures and complete verification evidence. |
+
+114 unit tests and the production build pass. The final focused 42-case production check passes across Chrome, WebKit and Firefox. The broader 513-case run and its three older WebKit fixture failures, plus the successful scoped rerun after timing adjustments, are recorded in the [login verification report](login.md#reproduce-verification).

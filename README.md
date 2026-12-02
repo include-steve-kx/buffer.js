@@ -13,6 +13,8 @@ npm run benchmark     # with the dev server running; writes docs/benchmark.json
 
 The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI use HTML characters. There is no WebGL text renderer or runtime scene readback. Photo Booth samples camera input offscreen; optional fisheye uses a hidden SVG filter with a static displacement lookup. Fonts are served locally; the IBM Plex Mono license is in `public/licenses/`.
 
+Open `/computer.html` or `/playroom.html` for the simulated computer. Sign in as **admin** with no password by pressing **Enter** or **→**. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
+
 [Requirements and commit progress](docs/requirements-and-progress.md) · [Computer guide](docs/computer.md) · [Creative apps](docs/creative-apps.md)
 
 ![Character desktop with overlapping windows](docs/images/refined-desktop.png)
