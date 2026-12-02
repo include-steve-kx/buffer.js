@@ -65,15 +65,15 @@ Hidden accessibility helpers expose named scrollbars and their live ranges. Keyb
 ## Reproduce
 
 ```sh
-npm test
-npm run test:production
+npm test -- tests/scrollbars.test.js
+npm run test:production -- tests/scrollbars.browser.spec.js
 # With a production preview running:
 SCROLLBAR_URL=http://127.0.0.1:5184 node tests/capture-scrollbars.mjs
 ```
 
 The capture script uses fresh contexts, synthetic documents/station names and the current display defaults. It does not read personal files, activate a camera or start audio. Full local captures are ignored under `.impeccable/review/scrollbars/`.
 
-`test:production` builds the three entry pages and runs the browser matrix against an independent port-5183 preview. `test:browser` remains available for development-server checks. The production tests use packaged constructors and explicit fixtures; they do not fetch development-only source modules.
+`test:production` builds the three entry pages and runs the selected browser cases against an independent port-5183 preview. Both browser commands require an exact spec and default to Chrome; use `--project all` only when the change needs all engines. `test:browser` remains available for development-server checks. The production tests use packaged constructors and explicit fixtures; they do not fetch development-only source modules.
 
 ## Verification
 

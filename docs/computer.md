@@ -100,7 +100,7 @@ This is a JavaScript environment for the character computer. Browser DOM/network
 
 Windows paint to offscreen cell buffers, which compose into the one visible Buffer. Unchanged output skips DOM line writes. One scheduler uses animation frames for moving content and sleeps until input, clock, tooltip or idle deadlines when static. Hidden pages stop desktop rendering. Disposal cancels scheduling, aborts listeners, terminates workers and closes storage.
 
-Run `npm run verify` for unit tests, production build and browser checks. `node tests/capture-computer.mjs` captures the desktop, apps, Dock magnification, nested menus, a slowed Genie inspection frame, warning/saver, all 47 compact sprites, the 574px preview, tablet, mobile and coarse mobile. Screenshots now include the positioned cursor image when visible. WebKit coverage is not a claim of native Safari validation. See [validation](validation.md) for measured results.
+Use the [focused testing commands](testing.md) for feature changes. `npm run verify:all` is the opt-in full unit/build/browser regression. `node tests/capture-computer.mjs` captures the desktop, apps, Dock magnification, nested menus, a slowed Genie inspection frame, warning/saver, all 47 compact sprites, the 574px preview, tablet, mobile and coarse mobile. Run that full capture matrix only when needed. Screenshots include the positioned cursor image when visible. WebKit coverage is not a claim of native Safari validation. See [validation](validation.md) for measured results.
 
 ## Draw overlays and desktop Search
 

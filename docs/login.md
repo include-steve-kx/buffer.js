@@ -40,9 +40,8 @@ Font changes, character size, display filters and viewport resize use the existi
 ## Reproduce verification
 
 ```sh
-npm test
-npm run build
-npx playwright test tests/login.browser.spec.js tests/account.browser.spec.js --config=playwright.production.config.js
+npm test -- tests/account.test.js
+npm run test:production -- tests/login.browser.spec.js tests/account.browser.spec.js
 ```
 
 These checks drive the production bundle through the character UI, including account changes, masking/reveal, password removal, cross-page updates, storage failures, small grids, fonts/fisheye and editing restoration. Existing desktop tests and capture/benchmark scripts sign in through the same UI rather than a production bypass flag. Playwright WebKit is an engine check, not native Safari certification.

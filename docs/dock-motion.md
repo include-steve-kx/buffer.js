@@ -31,9 +31,8 @@ The Dock grows upward as needed. Its frame and hit rectangles occupy whole cells
 ## Reproduce
 
 ```sh
-npm test
-npm run build
-npm run test:browser
+npm test -- tests/computer.test.js --grep Dock
+npm run test:production -- tests/dock.browser.spec.js
 # In another terminal:
 npm exec vite preview -- --host 127.0.0.1 --port 5183 --strictPort
 node tests/capture-dock-motion.mjs

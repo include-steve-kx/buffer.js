@@ -32,9 +32,8 @@ The cause was unrestricted tooltip eligibility: any hit region with a `tooltip` 
 ## Reproduce
 
 ```sh
-npm test
-npm run build
-npm run test:browser
+npm test -- tests/help.test.js
+npm run test:production -- tests/help.browser.spec.js
 # With a production preview on port 5183:
 node tests/capture-help.mjs
 ```

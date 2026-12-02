@@ -57,12 +57,16 @@ The research guides retain primary links to Andreas Gysin's play.core, the TEXTF
 
 Huge computers, Tetris/Pac-Man-style constructions and arbitrary downloaded CA rule tables are not bundled working machines. HashLife/Macrocell and a worker-based large-world backend remain proposed. Existing sparse simulations and creative apps have documented resource caps. Wide Unicode layout, externally uploaded fonts, an HTML video editor and arbitrary 3D-model import are not implemented features. The shipped 3D examples use predefined software geometry; custom models would require an explicit loading/rasterization API.
 
-## Reproduce the checks
+## Focused checks and full validation
+
+For feature changes, follow the [focused testing policy](testing.md) and select
+only the affected files/cases. The commands below are the opt-in full regression,
+not the default feature workflow.
 
 ```sh
 npm ci
 npx playwright install firefox webkit
-npm run verify
+npm run verify:all
 ```
 
 Chrome tests use an installed Google Chrome. Unit tests cover independent rule/numerical fixtures, document validation, camera transforms, menus and lifecycle. Browser tests drive all three pages in Chrome, Playwright WebKit and Firefox. Engine tests do not establish native Safari, physical touch/camera or input-to-photon qualification. Historical benchmark JSON files retain their original settings and measurement dates; they are not new performance promises.

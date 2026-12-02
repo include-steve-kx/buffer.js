@@ -5,11 +5,13 @@ Declarative character graphics rendered as HTML text, with a layered desktop pla
 ```sh
 npm ci
 npm run dev           # http://127.0.0.1:5180
-npm test
-npx playwright install firefox webkit
-npm run verify        # unit tests, production build, Chrome/WebKit/Firefox
-npm run benchmark     # with the dev server running; writes docs/benchmark.json
 ```
+
+For feature work, select exact tests: `npm test -- tests/display.test.js --grep bloom`
+or `npm run test:browser -- tests/bloom.browser.spec.js`. Browser checks default
+to Chrome. Commands without a test file stop rather than launch a full suite.
+[Focused testing policy and commands](docs/testing.md). Full regression is
+explicitly available as `npm run verify:all`; it is not a routine feature check.
 
 The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI use HTML characters. There is no WebGL text renderer or runtime scene readback. Photo Booth samples camera input offscreen; optional fisheye uses a hidden SVG filter with a static displacement lookup. Fonts are served locally; the IBM Plex Mono license is in `public/licenses/`.
 
