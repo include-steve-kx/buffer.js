@@ -8,6 +8,19 @@ const fixture=(width=100,height=40)=>{const ui=new TextUI(new Buffer(width,heigh
 const paint=(ui,menus,pointer=null)=>{ui.begin(themes.blue,pointer);menus.render(ui);};
 const at=(m,index)=>({x:m.x+2,y:m.y+1+(index-m.offset)*m.pitch+.5});
 
+test('overlapping cascades require explicit opening and Back returns to a usable parent without reopening',()=>{
+ const {ui,menus}=fixture(27,30),chosen=[];
+ menus.open([{label:'First',children:[{label:'First leaf',action:()=>chosen.push('first')}]},{label:'Second',children:[{label:'Second leaf',action:()=>chosen.push('second')}]}],0,1);
+ paint(ui,menus);const point=at(menus.stack[0],0);
+ menus.hover(point,ui);assert.equal(menus.stack.length,1);
+ menus.hit(point.x,point.y,ui).action();paint(ui,menus,point);
+ assert.equal(menus.stack.length,2);const child=menus.stack[1];assert.equal(child.back,true);
+ const back=menus.hit(child.x+2,child.y+.5,ui);assert.equal(back.label,'Back');back.action();paint(ui,menus,point);
+ assert.equal(menus.stack.length,1);assert.equal(menus.input,'keyboard');
+ menus.key('ArrowDown',ui);menus.key('ArrowRight',ui);menus.key('Enter',ui);
+ assert.deepEqual(chosen,['second']);assert.equal(menus.opened,false);
+});
+
 test('valid root openings cancel the host gesture once; invalid input and child openings do not',()=>{
  let cancelled=0;const menus=new GridMenus(()=>{}, {beforeOpen:()=>cancelled++});
  assert.throws(()=>menus.open(null,0,1));assert.equal(cancelled,0);
@@ -35,8 +48,8 @@ test('leaf, disabled, separator and border hover remove descendants and never in
  for(const i of [1,2,3]){menus.hover(at(menus.stack[0],0),ui);assert.equal(menus.stack.length,2);menus.hover(at(menus.stack[0],i),ui);assert.equal(menus.stack.length,1);}
  menus.hover(at(menus.stack[0],0),ui);menus.hover({x:menus.stack[0].x,y:menus.stack[0].y},ui);assert.equal(menus.stack.length,1);assert.equal(calls,0);
 });
-test('a selected child stays stable while crossing into it, and left-opening menus pick the visible topmost item',()=>{
- const {ui,menus}=fixture(45,30);menus.open([{label:'Parent',children:[{label:'Child',children:[{label:'Grandchild'}]}]}],32,2);paint(ui,menus);
+test('a selected child stays stable while crossing into adjacent left-opening menus',()=>{
+ const {ui,menus}=fixture(70,30);menus.open([{label:'Parent',children:[{label:'Child',children:[{label:'Grandchild'}]}]}],68,2);paint(ui,menus);
  menus.hover(at(menus.stack[0],0),ui);assert.equal(menus.stack.length,2);assert.ok(menus.stack[1].x<menus.stack[0].x);
  menus.hover(at(menus.stack[1],0),ui);assert.equal(menus.stack.length,3);
  const top=menus.stack[2],p=at(top,0);assert.equal(menus.hit(p.x,p.y,ui).menuOwner,top);
