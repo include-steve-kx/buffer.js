@@ -1,7 +1,8 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 const routes = ["/computer.html", "/playroom.html"];
 async function ready(page, route = routes[0]) {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   await page.evaluate(async () => { const c = bufferComputer; await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); await c.screen.display.ready; for (const w of [...c.manager.windows]) c.closeWindow(w, true); c.render(); });
 }
 async function point(page, id) {

@@ -1,8 +1,9 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
 const routes = ["/", "/computer.html", "/playroom.html"];
 async function ready(page, route = "/computer.html") {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => {
     const c = window.bufferComputer ?? window.bufferDesktop;
     if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); }
@@ -40,13 +41,13 @@ test("live Playroom preferences replace old per-page settings once while retaini
     for (const key of ["buffer-computer-session-v1", "buffer-playroom-session-v1"]) localStorage.setItem(key, JSON.stringify({ version: 1, settings: { theme: "paper", characterSize: 24, fontWeight: 700, motion: false, minimize: "scale", idleEnabled: false, idleSeconds: 600, countdownSeconds: 60, display: { enabled: false } }, windows: [{ app: "notebook", title: "Kept note", bounds: { x: 15, y: 5, width: 65, height: 24 }, data: { text: "unsaved work", dirty: true } }] }));
   });
   for (const route of routes) {
-    await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+    await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
     const current = await page.evaluate(() => { const c = window.bufferComputer ?? window.bufferDesktop; return { settings: c.settings ?? c.state, kept: window.bufferComputer ? c.manager.windows.some(w => w.data.text === "unsaved work") : c.layers.get("Drawing").get(123, -77)?.c === "Z" }; });
     expect(current.kept).toBe(true);
     expect(current.settings).toMatchObject({ theme: "blue", characterSize: 16, fontWeight: 300, display: { enabled: true, led: true, ledStrength: .12, ledPitch: 5, scanlines: true, scanlineStrength: .08, scanlinePitch: 8, vignette: true, vignetteStrength: .3, fisheye: true, fisheyeStrength: .08 } });
     if (route !== "/") expect(current.settings).toMatchObject({ motion: true, minimize: "genie", idleEnabled: true, idleSeconds: 15, countdownSeconds: 10 });
     await page.evaluate(async () => { if (window.bufferComputer) { await bufferComputer.setSetting("theme", "amber"); bufferComputer.saveSession(); } else { bufferDesktop.setTheme("amber"); localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(bufferDesktop.project())); } });
-    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
     expect(await page.evaluate(() => (window.bufferComputer?.settings ?? window.bufferDesktop.state).theme)).toBe("amber");
   }
 });
@@ -83,7 +84,7 @@ test("Effects, Draw and Graph share anchored wheel zoom, plain-wheel pan, keyboa
       await page.keyboard.press("+"); expect((await sample(page, id, p)).zoom).toBeCloseTo(after.zoom * 1.2, 7);
       await page.keyboard.press("ArrowRight"); expect((await sample(page, id, p)).view.x).toBeGreaterThan(0);
       const saved = await sample(page, id, p); await page.evaluate(() => bufferComputer.saveSession());
-      await page.reload(); await page.waitForFunction(() => window.bufferComputer); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); });
+      await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); });
       const restored = await page.evaluate(app => bufferComputer.manager.windows.find(w => w.app === app).id, app);
       const current = await sample(page, restored, await canvasPoint(page, restored)); expect(current.view).toEqual(saved.view); expect(current.zoom).toBeCloseTo(saved.zoom, 7);
     }

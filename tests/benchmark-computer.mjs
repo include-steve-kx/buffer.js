@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
@@ -9,7 +10,7 @@ try {
     const page = await browser.newPage({ viewport });
     const errors = []; page.on("pageerror", e => errors.push(String(e)));
     await page.goto((process.env.COMPUTER_URL ?? "http://127.0.0.1:5181") + "/computer.html");
-    await page.waitForFunction(() => window.bufferComputer);
+    await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     await page.evaluate(async size => { const c = bufferComputer; await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); await c.setSetting("characterSize", size); }, size);
     const measured = await page.evaluate(() => {
       const c = bufferComputer, stage = document.getElementById("stage"), results = [];

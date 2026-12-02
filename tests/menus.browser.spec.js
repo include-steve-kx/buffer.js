@@ -1,8 +1,9 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from '@playwright/test';
 
 const app = () => window.bufferComputer ?? window.bufferDesktop;
 const ready = async (page, route='/computer.html', fisheye=false) => {
-  await page.goto(route); await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop); await signIn(page);
   await page.evaluate(async fisheye=>{const c=window.bufferComputer??window.bufferDesktop;if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);await c.setSetting('display',{fisheye});}else{c.state.paused=true;await c.setDisplayEffects({fisheye});}c.render();},fisheye);
 };
 const regionPoint=(page,id)=>page.evaluate(async id=>{const c=window.bufferComputer??window.bufferDesktop;await new Promise(requestAnimationFrame);await c.screen.display.ready;await new Promise(requestAnimationFrame);c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(2,r.width/2),r.y+.5);},id);

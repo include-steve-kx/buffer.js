@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -6,7 +7,7 @@ const browser = await chromium.launch({ channel: "chrome" }), cases = [];
 try {
   for (const display of [false, true]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
-    await page.goto((process.env.DOCK_URL ?? "http://127.0.0.1:5183") + "/computer.html"); await page.waitForFunction(() => window.bufferComputer);
+    await page.goto((process.env.DOCK_URL ?? "http://127.0.0.1:5183") + "/computer.html"); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     await page.evaluate(async display => {
       const c = bufferComputer;
       await c.setSetting("motion", true); await c.setSetting("idleEnabled", false);

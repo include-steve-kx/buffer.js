@@ -1,10 +1,11 @@
+import { signIn } from "./computer-session.js";
 import {chromium} from '@playwright/test';
 import {writeFile} from 'node:fs/promises';
 const browser=await chromium.launch({channel:'chrome'}), cases=[];
 const settings={enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08};
 try {
  for(const route of ['/computer.html','/']) {
-  const page=await browser.newPage({viewport:{width:1676,height:963},deviceScaleFactor:2});await page.goto((process.env.LAB_URL??'http://127.0.0.1:5180')+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
+  const page=await browser.newPage({viewport:{width:1676,height:963},deviceScaleFactor:2});await page.goto((process.env.LAB_URL??'http://127.0.0.1:5180')+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop); await signIn(page);
   await page.evaluate(async settings=>{const c=window.bufferComputer??window.bufferDesktop;if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);for(const w of [...c.manager.windows])c.closeWindow(w,true);await c.setSetting('display',settings);}else{c.state.paused=true;await c.setDisplayEffects(settings);}c.render();},settings);
   const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
   for(const fisheye of [false,true])for(const motion of ['within one cell','across cells']) {

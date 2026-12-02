@@ -186,16 +186,18 @@ function terminal(ctx, win, ui, r) {
   });
 }
 function settings(ctx, win, ui, r) {
+  const height = 49 + (ctx.account.hasPassword ? 2 : 0);
   return scrollPane(ui, win.id + "-settings-scroll", "Settings", r, { primary: true, horizontal: false,
-    measure: width => ({ width, height: 33 }), get: () => win.data.scroll ?? 0, set: (axis, value) => win.data.scroll = value,
-  }, (view, offset) => settingsBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: Math.max(view.height, 33) }));
+    measure: width => ({ width, height }), get: () => win.data.scroll ?? 0, set: (axis, value) => win.data.scroll = value,
+  }, (view, offset) => settingsBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: Math.max(view.height, height) }));
 }
 function settingsBody(ctx, win, ui, r) {
   const d = win.data;
   let y = r.y;
   const label = s => ui.text(r.x, y++, s, undefined, undefined, r.width);
   const button = (id, text, action, tooltip) => { ui.button(`${win.id}-${id}`, text, r.x, y++, r.width, action, { tooltip }); y++; };
-  label("Appearance"); y++;
+  label("Appearance");
+  ui.button(`${win.id}-account-jump`, "Account", r.x + r.width - 11, r.y, 11, () => { d.scroll = 32; ctx.changed(); }, { tooltip: "Jump to username and password settings." }); y++;
   button("theme", ctx.theme.name, () => ctx.menu(Object.entries(themes).map(([id, t]) => ({ label: t.name, checked: ctx.settings.theme === id, action: () => ctx.setSetting("theme", id) }))), "Choose an existing terminal palette.");
   button("font", `Font: ${fontById(ctx.settings.font).name}`, () => ctx.menu(fonts.map(font => ({ label: font.name, checked: ctx.settings.font === font.id, tooltip: font.note, action: () => ctx.setSetting("font", font.id) }))), "Change the stage font. Cell count and window layout update together.");
   button("size", `Character size: ${ctx.settings.characterSize}px`, () => ctx.menu([10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: ctx.settings.characterSize === n, action: () => ctx.setSetting("characterSize", n) }))), "Actual character size changes cell count and reflows windows.");
@@ -211,6 +213,28 @@ function settingsBody(ctx, win, ui, r) {
   button("apply-idle", "Apply timing", () => ctx.applyIdle(win), "Dim after the idle delay, then start after the countdown.");
   button("start-saver", "Start screensaver", () => ctx.startSaver());
   button("fullscreen", document.fullscreenElement ? "Exit fullscreen" : "Fullscreen", () => ctx.fullscreen(), "Alt/Option+Enter toggles fullscreen.");
+  const draft = ctx.accountDraft(win), busy = draft.busy || ctx.account.pending;
+  label("Account"); y++;
+  const accountField = (id, name, key, password = false) => {
+    label(name);
+    const onInput = value => { draft[key] = value; draft.error = ""; ctx.changed(); };
+    const options = { maxLength: password ? 128 : 32, disabled: busy, submit: () => ctx.saveAccount(win) };
+    let region;
+    if (password) {
+      const parts = ui.passwordInput(`${win.id}-account-${id}`, name, draft[key], r.x, y++, r.width, onInput, { ...options, revealed: !!draft.revealed[key], onToggle: () => { draft.revealed[key] = !draft.revealed[key]; ctx.changed(); } });
+      region = parts.input; if (region) region.submit = options.submit; if (parts.toggle) parts.toggle.account = true;
+    } else region = field(ui, `${win.id}-account-${id}`, name, draft[key], r.x, y++, r.width, onInput, options);
+    if (region) region.account = true;
+  };
+  accountField("username", "Username", "username");
+  label(ctx.account.hasPassword ? "Password: set" : "Password: none");
+  if (ctx.account.hasPassword) accountField("current", "Current password", "currentPassword", true);
+  accountField("password", "New password", "password", true);
+  accountField("confirmation", "Confirm new password", "confirmation", true);
+  y++;
+  ui.button(`${win.id}-account-save`, busy ? "Saving…" : "Save account", r.x, y, r.width, () => ctx.saveAccount(win), { disabled: busy, tooltip: "Save the username and optional password for Computer and Playroom." }); y += 2;
+  ui.button(`${win.id}-account-remove`, "Remove password", r.x, y, r.width, () => ctx.saveAccount(win, true), { disabled: busy || !ctx.account.hasPassword, tooltip: "Enter the current password above, then remove it." }); y += 2;
+  ui.wrap(r.x, y, draft.error, r.width, 3);
 }
 function effect(ctx, win, ui, r) {
   const d = win.data, tools = flow(ui, win, r);

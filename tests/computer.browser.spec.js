@@ -1,8 +1,9 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
 const ready = async (page, { motion = false, idle = false } = {}) => {
   await page.goto("/computer.html");
-  await page.waitForFunction(() => !!window.bufferComputer);
+  await page.waitForFunction(() => !!window.bufferComputer); await signIn(page);
   await page.evaluate(async ({ motion, idle }) => { const c = bufferComputer; await c.setSetting("motion", motion); await c.setSetting("idleEnabled", idle); }, { motion, idle });
 };
 const region = (page, id) => page.evaluate(id => {
@@ -44,7 +45,7 @@ test("edit Save Run and Terminal cat share persistent files and actual JavaScrip
   await click(page, "dock-terminal"); const terminal = await page.evaluate(() => bufferComputer.manager.active.id);
   await terminalCommand(page, terminal, "cat /Projects/check.txt");
   await expect.poll(() => page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.shell.output.join("\n"), terminal)).toContain("shared disk");
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => bufferComputer.fs.read("/Projects/check.txt"))).toBe("shared disk");
 });
 test("Files creates folders through a grid dialog, opens entries, imports and exports", async ({ page }) => {
@@ -72,7 +73,7 @@ test("move resize maximize minimize restore and reload retain the same document"
   await click(page, id + "-minimize"); expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).minimized, id)).toBe(true);
   await click(page, "dock-code"); expect(await page.evaluate(id => bufferComputer.manager.active.id, id)).toBe(id);
   expect(await page.evaluate(id => bufferComputer.manager.active.data.text, id)).toBe("retained");
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => bufferComputer.manager.windows.find(w => w.app === "code").data.text)).toBe("retained");
 });
 test("launch bounce and Genie transition reverse without duplicate windows", async ({ page }) => {
@@ -144,7 +145,7 @@ test("settings reflow windows, preserve picking and persist actual font choices"
   await page.waitForTimeout(100);
   const result = await page.evaluate(() => { const c = bufferComputer; c.render(); return { fits: c.manager.windows.every(w => w.bounds.x >= 0 && w.bounds.x + w.bounds.width <= c.screen.cols && w.bounds.y + w.bounds.height <= c.manager.area.y + c.manager.area.height), center: c.screen.point(c.screen.client(5.5, 5.5).x, c.screen.client(5.5, 5.5).y), size: c.settings.characterSize }; });
   expect(result.fits).toBe(true); expect(result.center.x).toBe(5); expect(result.center.y).toBe(5); expect(result.size).toBe(24);
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => [bufferComputer.settings.fontWeight, bufferComputer.settings.characterSize])).toEqual([200, 24]);
 });
 test("unsaved Close has Save Discard Cancel and failed saves retain edited text", async ({ page }) => {
@@ -196,7 +197,7 @@ test("drawing layers compose transparently and survive undo redo and reload", as
   await click(page, id + "-brush"); await page.locator("textarea").fill("@"); await page.keyboard.press("Enter"); await click(page, id + "-canvas");
   await page.keyboard.press("Control+z"); expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.cells.size, id)).toBe(0);
   await page.keyboard.press("Control+Shift+z"); expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.cells.size, id)).toBeGreaterThan(0);
-  await click(page, id + "-save"); await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await click(page, id + "-save"); await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => { const d = bufferComputer.manager.windows.find(w => w.app === "draw").data; return [d.layers.length, d.activeLayer, d.layers.map(l => l.cells.size)]; })).toEqual([2, "Top", [1, 1]]);
 });
 test("scroll controls expose idle settings on a coarse mobile grid and save both delays", async ({ page }) => {
@@ -218,7 +219,7 @@ test("program windows restore through their launching Dock app and rerun after r
   expect(await page.evaluate(() => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === "dock-code"); return c.buffer.get(r.x, r.y).backgroundColor === c.ui.theme.selected; })).toBe(true);
   await click(page, program + "-minimize"); await click(page, "dock-code"); expect(await page.evaluate(() => bufferComputer.manager.active.id)).toBe(program);
   await click(page, program + "-run-program"); expect(await page.evaluate(() => bufferComputer.jobs.jobs[0].status)).toBe("stopped");
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => bufferComputer); await signIn(page);
   const restored = await page.evaluate(() => bufferComputer.manager.windows.find(w => w.app === "program").id);
   await click(page, restored + "-run-program");
   await expect.poll(() => page.evaluate(() => bufferComputer.manager.windows.some(w => w.app === "program" && w.data.jobId))).toBe(true);

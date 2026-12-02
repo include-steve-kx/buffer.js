@@ -1,8 +1,9 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 const output = '.impeccable/review';await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({viewport:{width:1440,height:960}}),errors=[],records=[];page.on('pageerror',e=>errors.push(e.message));
-const ready=async(route='/computer.html',size=16)=>{await page.goto('http://127.0.0.1:5180'+route);await page.waitForFunction(()=>window.bufferComputer);await page.evaluate(async size=>{const c=bufferComputer;await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);await c.setSetting('characterSize',size);for(const w of [...c.manager.windows])c.closeWindow(w,true);},size);};
+const ready=async(route='/computer.html',size=16)=>{await page.goto('http://127.0.0.1:5180'+route);await page.waitForFunction(()=>window.bufferComputer); await signIn(page);await page.evaluate(async size=>{const c=bufferComputer;await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);await c.setSetting('characterSize',size);for(const w of [...c.manager.windows])c.closeWindow(w,true);},size);};
 const open=async(app,fixture=true)=>page.evaluate(async({app,fixture})=>{const c=bufferComputer,w=c.openApp(app,{}, {animate:false,bounds:{x:14,y:4,width:Math.min(c.screen.cols-16,100),height:Math.min(c.screen.rows-9,34)}});if(!fixture){c.render();return w.id;}
  const {writeCells,createCreative}=await import('/computer/creative/models.js'),{stepCreative,stepWires,stepLogic,scrubStep}=await import('/computer/creative/simulation.js'),d=w.data;
  if(app==='wobble'){writeCells(d.cells,8,6,' /\\      /\\\n/  \\____/  \\\n|  o    o  |\n \\   --   /\n  \\______/');writeCells(d.cells,16,15,'HELLO, CAT');}

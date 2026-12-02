@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["browser.spec.js", "computer.browser.spec.js", "computer-expansion.browser.spec.js", "creative.browser.spec.js", "display.browser.spec.js", "menus.browser.spec.js", "navigation.browser.spec.js", "window-headers.browser.spec.js", "desktop-refinement.browser.spec.js", "dock.browser.spec.js", "help.browser.spec.js", "scrollbars.browser.spec.js", "terminal-effects.browser.spec.js", "typography.browser.spec.js"],
+  testMatch: ["account.browser.spec.js", "login.browser.spec.js", "browser.spec.js", "computer.browser.spec.js", "computer-expansion.browser.spec.js", "creative.browser.spec.js", "display.browser.spec.js", "menus.browser.spec.js", "navigation.browser.spec.js", "window-headers.browser.spec.js", "desktop-refinement.browser.spec.js", "dock.browser.spec.js", "help.browser.spec.js", "scrollbars.browser.spec.js", "terminal-effects.browser.spec.js", "typography.browser.spec.js"],
   workers: 1,
   timeout: 30000,
   use: {

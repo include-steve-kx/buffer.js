@@ -1,8 +1,9 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
 async function ready(page, route = "/computer.html") {
   await page.clock.install();
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   await page.evaluate(async () => {
     const c = bufferComputer;
     await c.setSetting("idleEnabled", false); await c.setSetting("motion", true);
@@ -18,7 +19,9 @@ async function hover(page, id) {
     if (!r) throw Error("Missing " + id);
     return c.screen.client(r.x + r.width / 2, r.y + r.height - .5);
   }, id);
-  await page.mouse.move(p.x, p.y); await page.clock.runFor(16); return p;
+  await page.mouse.move(p.x, p.y);
+  await expect.poll(() => page.evaluate(id => { const c = bufferComputer; return c.pointer && c.ui.hit(c.pointer.x, c.pointer.y)?.id; }, id)).toBe(id);
+  await page.clock.runFor(16); return p;
 }
 const state = (page, id) => page.evaluate(id => {
   const c = bufferComputer, r = c.ui.regions.find(r => r.id === "dock-" + id);

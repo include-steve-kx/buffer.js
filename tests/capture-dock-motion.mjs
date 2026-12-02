@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { appIcons } from "../computer/icons.js";
@@ -17,7 +18,7 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width: fixture.width, height: fixture.height }, deviceScaleFactor: fixture.dpr ?? 1 });
     page.on("pageerror", e => errors.push(fixture.name + ": " + e.message));
-    await page.clock.install(); await page.goto(origin + (fixture.route ?? "/computer.html")); await page.waitForFunction(() => window.bufferComputer);
+    await page.clock.install(); await page.goto(origin + (fixture.route ?? "/computer.html")); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     await page.evaluate(async f => {
       const c = bufferComputer;
       await c.setSetting("idleEnabled", false); await c.setSetting("motion", true);
@@ -47,7 +48,7 @@ try {
   // All 42 canonical designs beside their actual runtime-derived half-size art,
   // painted into the same HTML Buffer. This is a review fixture, not another UI.
   const page = await browser.newPage({ viewport: { width: 1440, height: 1640 } });
-  await page.goto(origin + "/computer.html"); await page.waitForFunction(() => window.bufferComputer);
+  await page.goto(origin + "/computer.html"); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   await page.evaluate(async () => { await bufferComputer.setSetting("display", { enabled: false }); await bufferComputer.setSetting("idleEnabled", false); await bufferComputer.setSetting("motion", false); });
   await page.clock.install(); await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10));
   await page.evaluate(icons => {

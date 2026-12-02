@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import {chromium} from '@playwright/test';
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import {displayDefaults} from '../src/display-model.js';
@@ -5,7 +6,7 @@ const folder='.impeccable/review',browser=await chromium.launch({channel:'chrome
 let page;
 await mkdir(folder,{recursive:true});
 async function load(route='/computer.html',width=1440,height=960,size=16,dpr=1){
- await page?.close();page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:5180'+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
+ await page?.close();page=await browser.newPage({viewport:{width,height},deviceScaleFactor:dpr});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:5180'+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop); await signIn(page);
  await page.evaluate(async({size,defaults})=>{const c=window.bufferComputer??window.bufferDesktop;if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);await c.setSetting('characterSize',size);for(const w of [...c.manager.windows])c.closeWindow(w,true);c.openApp('effects',{effect:'axes3d',paused:true,frozen:2},{animate:false});await c.setSetting('display',defaults);}else{c.state.paused=true;await c.setCharacterSize(size);c.setEffect('axes3d');c.state.paused=true;await c.setDisplayEffects(defaults);}await c.screen.display.ready;c.render();},{size,defaults:displayDefaults});
 }
 async function point(id){return page.evaluate(id=>{const c=window.bufferComputer??window.bufferDesktop;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(2,r.width/2),r.y+.5);},id);}

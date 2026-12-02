@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import assert from "node:assert/strict";
 import { chromium, webkit } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ for (const [name, type, options] of [["Chrome", chromium, { channel: "chrome" }]
       await page.mouse.click(p.x, p.y);
     };
     await page.goto(base + "/computer.html");
-    await page.waitForFunction(() => window.bufferComputer);
+    await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     const code = await page.evaluate(async () => { const c = bufferComputer; await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); return c.activateApp("code").id; });
     await click(code + "-source");
     await page.locator("textarea").fill(`fs.writeFile("/Projects/production.txt", "saved by bundled JavaScript");
@@ -36,7 +37,7 @@ win.onPointerDown(({x, y}) => ink.set(x, y, {c: "@", color: palette.accent}));`)
     const draw = await page.evaluate(() => bufferComputer.activateApp("draw").id);
     await click(draw + "-canvas"); await click(draw + "-save");
     await page.waitForFunction(() => bufferComputer.fs.stat("/Projects/drawing.ascii.json"));
-    await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+    await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     assert.equal(await page.evaluate(() => bufferComputer.fs.read("/Projects/production.txt")), "saved by bundled JavaScript");
     assert.ok(await page.evaluate(() => bufferComputer.manager.windows.find(w => w.app === "draw").data.cells.size > 0));
     await page.evaluate(async () => {

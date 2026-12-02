@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 
@@ -20,7 +21,7 @@ try {
     const page = await context.newPage();
     page.on("pageerror", e => errors.push(fixture.name + ": " + e.message));
     await page.goto((process.env.SCROLLBAR_URL ?? "http://127.0.0.1:5184") + (fixture.route ?? "/computer.html"));
-    await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+    await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
     await page.evaluate(async f => {
       const c = window.bufferComputer ?? window.bufferDesktop;
       if (window.bufferComputer) {

@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -9,7 +10,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 960 : 844 } });
     const errors = []; page.on("pageerror", e => errors.push(e.message));
     await page.goto((process.env.FONT_URL ?? "http://127.0.0.1:5183") + route);
-    await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+    await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
     const result = await page.evaluate(async ({ width, baseline }) => {
       const c = window.bufferComputer ?? window.bufferDesktop, computer = !!window.bufferComputer;
       if (computer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); await c.setSetting("display", { enabled: false }); }

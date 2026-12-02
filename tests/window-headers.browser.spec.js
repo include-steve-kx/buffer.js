@@ -1,7 +1,8 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
 async function ready(page, route) {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); } else c.state.paused = true; await c.screen.display.ready; c.render(); });
 }
 const point = (page, id) => page.evaluate(id => { const c = window.bufferComputer ?? window.bufferDesktop; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + 1.5, r.y + .5); }, id);

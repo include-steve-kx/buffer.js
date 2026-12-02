@@ -2,7 +2,7 @@ import "../playground/style.css";
 import { Buffer, applyTheme, themes, sprites } from "../src/index.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
 import { fonts, fontById, defaultTypography, restoredTypography } from "../src/fonts.js";
-import { castWindowShadow, windowShadowOpacity } from "../src/shadows.js";
+import { castWindowShadow, windowShadowOpacity, shadowColor } from "../src/shadows.js";
 import { desktopSearch, isSearchShortcut, searchShortcutLabel, menuRightLayout } from "./desktop-search.js";
 import { effectFrame, effects } from "../src/effects.js";
 import { ComputerUI } from "./text-ui.js";
@@ -11,6 +11,8 @@ import { GridTooltips } from "../playground/tooltips.js";
 import { DesktopCursor, cursorForInteraction } from "../playground/cursor.js";
 import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName } from "./filesystem.js";
 import { IdleController } from "./idle.js";
+import { LoginScreen, paintWakeHint } from "./login.js";
+import { LocalAccount, accountStorageKey } from "./account.js";
 import { WindowManager, compositeWindow, inside, clamp } from "./window-manager.js";
 import { ProgramJobs } from "./runtime/jobs.js";
 import { Shell } from "./terminal/shell.js";
@@ -74,9 +76,16 @@ if (stored?.pieces && typeof stored.pieces === "object") for (const [id, data] o
 function creativeSnapshotForRestore(id, data) { const d = createCreative(id, data); delete d.canvas; return d; }
 const cursor = new DesktopCursor(), mediaMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const idle = new IdleController({ idleSeconds: settings.idleSeconds, countdownSeconds: settings.countdownSeconds, enabled: settings.idleEnabled });
+const account = new LocalAccount(), login = new LoginScreen(account), blockedKeys = new Set();
+let accountDrafts = new WeakMap(), passwordVisibilityEpoch = 0;
+let loginReturnFocus = null;
 const screen = new TerminalScreen(stage, { font: settings.font, fontSize: settings.characterSize, fontWeight: settings.fontWeight, menuPadding: menuPaddingPx, onResize: () => resize(), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); changed(); } });
 const buffer = screen.buffer, ui = new ComputerUI(buffer), menus = new GridMenus(() => changed(), { beforeOpen: () => { if (spaceHeld) spaceUsed = true; endGesture(); } }), tooltips = new GridTooltips();
-const editor = document.createElement("textarea"); editor.className = "terminal-input"; editor.spellcheck = false; editor.setAttribute("aria-label", "Edit selected field"); stage.append(editor);
+const textEditor = document.createElement("textarea"), passwordEditor = document.createElement("input");
+passwordEditor.type = "password"; passwordEditor.autocomplete = "off";
+passwordEditor.setAttribute("data-password-editor", "");
+for (const input of [textEditor, passwordEditor]) { input.className = "terminal-input"; input.spellcheck = false; input.setAttribute("aria-label", "Edit selected field"); stage.append(input); }
+let editor = textEditor;
 const semantics = document.createElement("div"); semantics.className = "terminal-accessibility"; semantics.setAttribute("role", "group"); semantics.setAttribute("aria-label", "Computer controls"); stage.append(semantics);
 const live = document.createElement("div"); live.className = "terminal-accessibility"; live.setAttribute("aria-live", "polite"); stage.append(live);
 const fileInput = document.createElement("input"); fileInput.type = "file"; fileInput.multiple = true; fileInput.className = "terminal-input"; fileInput.setAttribute("aria-label", "Import files"); stage.append(fileInput);
@@ -100,6 +109,7 @@ screen.onTypographyChange = value => { Object.assign(settings, { font: value.fon
 screen.onTypographyCommit = () => render();
 function serializeData(w) {
   const d = w.data;
+  if (w.app === "settings") return { scroll: d.scroll, idleSeconds: d.idleSeconds, countdownSeconds: d.countdownSeconds };
   if (isCreative(w.app)) return creative.snapshot(w.app, d);
   if (w.app === "photobooth") return { effect: d.effect, mirrored: d.mirrored, exposure: d.exposure, contrast: d.contrast, captures: d.captures };
   if (w.app === "terminal") return { cwd: d.shell.cwd, output: d.shell.output.slice(-100), history: d.shell.history.slice(-40), command: d.command };
@@ -362,6 +372,30 @@ async function applyIdle(win) {
   const a = Number(win.data.idleSeconds ?? settings.idleSeconds), b = Number(win.data.countdownSeconds ?? settings.countdownSeconds);
   idle.configure({ idleSeconds: a, countdownSeconds: b, enabled: settings.idleEnabled }); settings.idleSeconds = a; settings.countdownSeconds = b; changed(); persist(); message("Screensaver timing saved.");
 }
+function accountDraft(win) {
+  let draft = accountDrafts.get(win);
+  if (!draft || draft.revision !== account.revision) {
+    draft = { revision: account.revision, username: account.username, currentPassword: "", password: "", confirmation: "", busy: false, error: "", revealed: {}, visibilityEpoch: passwordVisibilityEpoch };
+    accountDrafts.set(win, draft);
+  }
+  if (draft.visibilityEpoch !== passwordVisibilityEpoch) { draft.revealed = {}; draft.visibilityEpoch = passwordVisibilityEpoch; }
+  return draft;
+}
+async function saveAccount(win, removePassword = false) {
+  const draft = accountDraft(win);
+  if (draft.busy || account.pending) return;
+  if (!removePassword && draft.password !== draft.confirmation) { draft.error = "New passwords do not match."; changed(); return; }
+  draft.busy = true; draft.error = "";
+  if (fieldEdit?.account) stopEditing();
+  changed();
+  try {
+    await account.change({ username: removePassword ? account.username : draft.username, currentPassword: draft.currentPassword, password: removePassword ? "" : draft.password, replacePassword: removePassword || draft.password.length > 0 });
+    if (disposed) return;
+    login.username = account.username; accountDrafts = new WeakMap();
+    message(removePassword ? "Password removed. Next sign-in needs only your username." : "Account saved. Changes apply at the next sign-in.");
+  } catch (error) { if (!disposed) { draft.error = error.message; live.textContent = draft.error; } }
+  finally { draft.busy = false; draft.currentPassword = draft.password = draft.confirmation = ""; changed(); }
+}
 async function setSetting(key, value) {
   if (["font", "characterSize", "fontWeight"].includes(key)) {
     const pending = screen.setTypography({ [{ font: "font", characterSize: "size", fontWeight: "weight" }[key]]: value }); changed();
@@ -393,6 +427,9 @@ async function fullscreen() {
 }
 function startSaver(effectId = null) {
   if (effectId !== null && !effects.some(e => e.id === effectId)) throw Error("Unknown screensaver effect.");
+  if (login.active) return false;
+  passwordVisibilityEpoch++;
+  if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
   endGesture(); stopEditing(); menus.close(); clockOpen = false; dialog = null;
   requestedSaverEffect = effectId;
   previousIdle = "active";
@@ -442,6 +479,7 @@ const ctx = {
   get manager() { return manager; }, screen, creative, photoCamera, startCamera, capturePhoto,
   displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value))),
   applications, music, activateApp, openNote, findInNote, focusInput, traceGraph, openExternal, openAudio: () => { audioInput.value = ""; audioInput.click(); },
+  account, accountDraft, saveAccount,
   changed, persist, menu, prompt, confirm, showHelp, showAppHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
 };
 function photoCamera(win) { if (!photoCameras.has(win.id)) photoCameras.set(win.id, new PhotoCamera(changed)); return photoCameras.get(win.id); }
@@ -727,9 +765,11 @@ function paintSparks(now) {
 function render(now = performance.now()) {
   if (disposed || !manager) return;
   manager.tick(now);
-  idle.tick(now, !!gesture || !!scrollbars?.active || composing);
-  dockMotion.tick(idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || idle.state !== "active");
+  updateLogin(now);
+  idle.tick(now, login.active || account.pending || !!gesture || !!scrollbars?.active || composing);
+  dockMotion.tick(!login.active && idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || login.active || idle.state !== "active");
   if (idle.state !== previousIdle) {
+    if (previousIdle === "saver" && idle.state === "active" && !login.active) showLogin(now);
     if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
     if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = requestedSaverEffect ?? candidates[Math.floor(Math.random() * candidates.length)].id; requestedSaverEffect = null; saverStart = time; stopEditing(); menus.close(); }
     previousIdle = idle.state; tooltips.dismiss();
@@ -737,9 +777,14 @@ function render(now = performance.now()) {
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
   buffer.clearAll();
   for (let y = 0; y < screen.rows; y++) for (let x = 0; x < screen.cols; x++) buffer.set(x, y, " ", theme.foreground, theme.background);
-  if (idle.state === "saver") {
+  if (idle.state === "saver" || login.active) {
     paintEffect(buffer, { x: 0, y: 0, width: screen.cols, height: screen.rows }, saverEffect, time - saverStart);
-    ui.overlayText(1, screen.rows - 1, "Move or press a key to wake", screen.cols - 2);
+    if (login.active) {
+      for (let y = 0; y < screen.rows; y++) for (let x = 0; x < screen.cols; x++) {
+        const c = buffer.get(x, y); buffer.set(x, y, c.c, shadowColor(c.color, .25), shadowColor(c.backgroundColor, .25));
+      }
+      login.paint(ui, now, submitLogin);
+    } else paintWakeHint(ui);
   } else {
     if (screen.cols >= 25 && screen.rows >= 21) {
       paintFolders(now); for (const win of manager.ordered()) renderWindow(win, now); paintDock(now); paintSparks(now);
@@ -758,33 +803,53 @@ function render(now = performance.now()) {
     }
   }
   const region = pointer ? ui.hit(pointer.x, pointer.y) : null;
+  if (fieldEdit) {
+    const current = ui.regions.find(r => r.id === fieldEdit.id && r.input);
+    if (current) {
+      if (current.password) {
+        const type = current.revealed ? "text" : "password";
+        if (editor.type !== type) { const start = editor.selectionStart, end = editor.selectionEnd, direction = editor.selectionDirection; editor.type = type; editor.setSelectionRange(start, end, direction); }
+      }
+      fieldEdit = current;
+    }
+  }
   scrollbars?.refresh();
   cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? "resize-x" : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.resizeWindow ? "resize-x" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
-  ui.describe(semantics, stage, r => { if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
+  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready")) return; if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
-  const nextDockHover = !gesture && cursorVisible ? region?.appId ?? null : null;
+  const nextDockHover = !login.active && !gesture && cursorVisible ? region?.appId ?? null : null;
   if (dockHover !== nextDockHover) { dockHover = nextDockHover; changed(); }
   if (terminalFocus && manager.active?.id !== terminalFocus) terminalFocus = null;
-  if (terminalFocus && idle.state === "active" && !dialog && !menus.opened && !clockOpen) {
+  if (terminalFocus && !login.active && !suspendedInput && idle.state === "active" && !dialog && !menus.opened && !clockOpen) {
     const r = ui.regions.find(r => r.id === terminalFocus + "-command");
     if (r) { terminalFocus = null; activateInput(r); }
   }
-  if (idle.state === "active" && suspendedInput) {
+  if (!login.active && idle.state === "active" && suspendedInput) {
     const saved = suspendedInput; suspendedInput = null;
     const r = ui.regions.find(r => r.id === saved.id && r.input);
     if (r) { activateInput(r); editor.setSelectionRange(saved.start, saved.end); updateSelection(); }
   }
+  if (login.state === "ready" && login.needsFocus && !composing) {
+    const r = ui.regions.find(r => r.id === (account.hasPassword ? "login-password" : "login-username"));
+    if (r) { login.needsFocus = false; activateInput(r); }
+  }
+  if (login.active && fieldEdit?.login && !ui.regions.some(r => r.id === fieldEdit.id)) { stopEditing(); login.needsFocus = true; }
 }
 
 function updateSelection() { if (fieldEdit) { ui.edit = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; changed(); } }
 function activateInput(region, point) {
   if (region.disabled) return;
+  if (login.active && (!region.login || login.state !== "ready")) return;
   const same = fieldEdit?.id === region.id, previousCaret = editor.selectionStart;
+  const nextEditor = region.password ? passwordEditor : textEditor;
+  if (editor !== nextEditor) { editor.blur(); passwordEditor.value = ""; editor = nextEditor; }
+  if (region.password) editor.type = region.revealed ? "text" : "password";
   fieldEdit = region; ui.focus = region.id; editor.value = region.value ?? "";
+  if (region.maxLength) editor.maxLength = region.maxLength; else editor.removeAttribute("maxlength");
   editor.setAttribute("aria-label", region.label); editor.setAttribute("aria-multiline", String(!!region.multiline));
   editor.focus({ preventScroll: true });
   let at = same || lastInput?.id === region.id ? previousCaret : editor.value.length;
@@ -809,14 +874,17 @@ function selectionIndex(region, p) {
   return lines.slice(0, line).reduce((n, s) => n + s.length + 1, 0) + clamp(Math.floor(p.fx - region.x - 1), 0, lines[line].length);
 }
 function stopEditing() {
-  if (fieldEdit) lastInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, direction: editor.selectionDirection, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
+  if (fieldEdit && !fieldEdit.login) lastInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, direction: editor.selectionDirection, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
   fieldEdit = null; ui.edit = null;
   if (document.activeElement === editor) { editor.blur(); stage.focus({ preventScroll: true }); }
+  passwordEditor.value = ""; passwordEditor.type = "password"; editor = textEditor;
 }
-listen(editor, "input", () => { if (fieldEdit) { try { fieldEdit.onInput(editor.value); fieldEdit.value = editor.value; } catch (e) { editor.value = fieldEdit.value; message(e.message); } updateSelection(); persist(); idle.activity(); } });
-for (const type of ["select", "keyup", "click"]) listen(editor, type, updateSelection);
-listen(editor, "compositionstart", () => { composing = true; idle.activity(); });
-listen(editor, "compositionend", () => { composing = false; idle.activity(); });
+for (const input of [textEditor, passwordEditor]) {
+  listen(input, "input", () => { if (input === editor && fieldEdit) { try { fieldEdit.onInput(editor.value); fieldEdit.value = editor.value; } catch (e) { editor.value = fieldEdit.value; message(e.message); } updateSelection(); if (!fieldEdit.login) persist(); idle.activity(); } });
+  for (const type of ["select", "keyup", "click"]) listen(input, type, updateSelection);
+  listen(input, "compositionstart", () => { composing = true; idle.activity(); });
+  listen(input, "compositionend", () => { composing = false; idle.activity(); changed(); });
+}
 listen(fileInput, "change", () => guard(async () => {
   const inputFiles = [...fileInput.files];
   if (importMode === "backup") {
@@ -888,9 +956,43 @@ function scrollWindow(win, delta, page = false) {
   if (model) model.set(model.get() + delta * (page ? Math.max(1, model.viewport - 1) : 1));
   changed(); persist();
 }
+function showLogin(now = performance.now()) {
+  passwordVisibilityEpoch++;
+  if (fieldEdit && !fieldEdit.login) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
+  loginReturnFocus = ui.focus;
+  endGesture(); scrollbars?.cancel(); stopEditing(); composing = false;
+  menus.close(); clockOpen = false; spaceHeld = spaceUsed = false;
+  dockHover = null; dockMotion.reset(); launchEffects = [];
+  if (hoverCreative) creative.pointer(hoverCreative, "hover", null);
+  hoverCreative = null; tooltips.dismiss(); suspendCreativeMedia();
+  login.open(now); ui.focus = null; stage.focus({ preventScroll: true }); changed();
+}
+async function submitLogin() {
+  if (composing || login.state !== "ready") return;
+  const pending = login.submit();
+  if (login.state !== "ready") { stopEditing(); ui.focus = null; }
+  live.textContent = "Signing in"; changed();
+  const valid = await pending;
+  if (!disposed) { live.textContent = valid ? "Signing in" : login.error; changed(); }
+}
+function updateLogin(now) {
+  if (login.tick(now, manager.reducedMotion) && !login.active) {
+    stopEditing(); ui.focus = loginReturnFocus; loginReturnFocus = null;
+    idle.activity(now); wakeGuardUntil = now + 180; live.textContent = "Signed in";
+  }
+}
 function wake(event) {
+  const fromSaver = idle.state === "saver";
   const consumed = idle.activity();
-  if (consumed) { requestedSaverEffect = null; if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; stopEditing(); menus.close(); wakeGuardUntil = performance.now() + 280; event?.preventDefault(); tooltips.dismiss(); changed(); }
+  if (consumed) {
+    requestedSaverEffect = null;
+    if (fieldEdit && !fieldEdit.login) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
+    stopEditing(); menus.close(); wakeGuardUntil = event?.type === "keydown" ? 0 : performance.now() + 280;
+    event?.preventDefault(); tooltips.dismiss();
+    if (event?.type === "keydown") blockedKeys.add(event.code || event.key);
+    if (fromSaver) showLogin();
+    changed();
+  }
   return consumed;
 }
 listen(stage, "pointerdown", e => {
@@ -903,6 +1005,7 @@ listen(stage, "pointerdown", e => {
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); if (!pointer) { menus.close(); return; } if (e.button === 2) return;
   stage.focus({ preventScroll: true });
   const r = menus.hit(pointer.x,pointer.y,ui) ?? ui.hit(pointer.x, pointer.y);
+  if (login.active && (login.state !== "ready" || !r?.login)) return;
   if (gesture) {
     // A second finger may join the same canvas. Other pointers never steal a
     // window drag, selection, stroke or another application's gesture.
@@ -925,6 +1028,7 @@ listen(stage, "pointerdown", e => {
   const double = !!lastClick && lastClick.id === r?.id && performance.now() - lastClick.at < 360;
   lastClick = { id: r?.id, at: performance.now() };
   if (r?.input) { activateInput(r, pointer); if (e.pointerType !== "touch") { gesture = { kind: "selection", id: e.pointerId, region: r, anchor: editor.selectionStart }; try { stage.setPointerCapture(e.pointerId); } catch {} } persist(); return; }
+  if (r?.inputToggle && !r.disabled && fieldEdit?.id === r.inputToggle) { guard(r.action); editor.focus({ preventScroll: true }); changed(); return; }
   stopEditing();
   if (r?.disabled) return;
   ui.focus = r?.id ?? null;
@@ -957,9 +1061,10 @@ listen(stage, "pointerdown", e => {
   changed(); persist();
 });
 listen(stage, "pointermove", e => {
-  if (e.movementX || e.movementY || !lastClient || lastClient.x !== e.clientX || lastClient.y !== e.clientY) wake(e);
+  const woke = (e.movementX || e.movementY || !lastClient || lastClient.x !== e.clientX || lastClient.y !== e.clientY) && wake(e);
   cursorVisible = e.pointerType !== "touch";
   const old = pointer; lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer();
+  if (woke || login.active && gesture?.kind !== "selection") { if (old?.x !== pointer?.x || old?.y !== pointer?.y) changed(); return; }
   if (navigationTouches.has(e.pointerId)) {
     navigationTouches.set(e.pointerId, { x: e.clientX, y: e.clientY, win: gesture?.win });
     if (gesture?.kind === "pinch") { pinchView(); return; }
@@ -1031,7 +1136,7 @@ function release(e) {
 for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) listen(stage, type, release);
 listen(stage, "pointerleave", () => { if (hoverCreative) creative.pointer(hoverCreative, "hover", null); hoverCreative = null; if (!gesture) { pointer = null; lastClient = null; dockHover = null; tooltips.dismiss(); changed(); } });
 listen(stage, "contextmenu", e => {
-  e.preventDefault(); if (wake(e)) return; menus.input='pointer';
+  e.preventDefault(); if (wake(e) || login.active || performance.now() < wakeGuardUntil) return; menus.input='pointer';
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); stage.focus();
   const r = pointer ? ui.hit(pointer.x, pointer.y) : null;
   if (dialog) return;
@@ -1043,7 +1148,7 @@ listen(stage, "contextmenu", e => {
   else menu(applications.map(app => ({ label: app.name, action: () => activateApp(app.id) })));
 });
 listen(stage, "wheel", e => {
-  e.preventDefault(); if (wake(e)) return; tooltips.dismiss();
+  e.preventDefault(); if (wake(e) || login.active || performance.now() < wakeGuardUntil) return; tooltips.dismiss();
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer();
   if (dialog?.kind === "help") {
     if (pointer && ui.hit(pointer.x, pointer.y)?.id.startsWith("dialog-")) scrollHelp(Math.sign(e.deltaY) * 3);
@@ -1064,12 +1169,32 @@ listen(stage, "wheel", e => {
   } else if (win && scrollingApps.includes(win.app)) scrollWindow(win, Math.sign(delta.y) * 3);
   changed(); persist();
 }, { passive: false });
-listen(window, "blur", () => { spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; dockHover = null; cursorVisible = false; tooltips.dismiss(); changed(); });
+listen(window, "blur", () => { blockedKeys.clear(); spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; dockHover = null; cursorVisible = false; tooltips.dismiss(); changed(); });
 listen(stage, "keydown", e => {
   if (e.key === "Tab") ui.keyboardFocus = true;
+  if (blockedKeys.has(e.code || e.key)) { e.preventDefault(); return; }
   if (wake(e)) return;
   tooltips.dismiss(); changed();
   const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, active = manager.active;
+  if (login.active) {
+    if (composing || e.isComposing || e.keyCode === 229) return;
+    if (login.state !== "ready" || !ui.controls().length) { e.preventDefault(); return; }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!e.repeat && !mod && !e.altKey) {
+        blockedKeys.add(e.code || e.key);
+        const control = ui.controls().find(r => r.id === ui.focus);
+        if (control?.inputToggle) guard(control.action); else submitLogin();
+      }
+    } else if (e.code === "Space" && !mod && !e.altKey && ui.controls().find(r => r.id === ui.focus)?.inputToggle) {
+      e.preventDefault(); if (!e.repeat) guard(ui.controls().find(r => r.id === ui.focus).action);
+    } else if (e.key === "Tab") {
+      e.preventDefault(); const controls = ui.controls(), index = controls.findIndex(r => r.id === ui.focus);
+      const next = controls[(index + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];
+      stopEditing(); ui.focus = next?.id; if (next?.input) activateInput(next);
+    } else if (e.target !== editor || e.key === "F10" || e.altKey || mod && !["a", "c", "v", "x", "z", "y"].includes(key)) e.preventDefault();
+    return;
+  }
   if (isSearchShortcut(e)) { e.preventDefault(); openSearch(); return; }
   if (dialog) {
     if (dialog.kind === "search" && (composing || e.isComposing)) return;
@@ -1116,6 +1241,7 @@ listen(stage, "keydown", e => {
     else if (e.key === "Enter") { const r = ui.controls().find(r => r.id === ui.focus && r.id.startsWith("clock-popup-")); if (r?.action) guard(r.action); }
     return;
   }
+  if (e.code === "Space" && !mod && !e.altKey && ui.controls().find(r => r.id === ui.focus)?.inputToggle) { e.preventDefault(); if (!e.repeat) guard(ui.controls().find(r => r.id === ui.focus).action); return; }
   if (e.altKey && e.key === "Enter") { e.preventDefault(); if (!e.repeat) guard(fullscreen); return; }
   if (mod && key === "s") { e.preventDefault(); if (isCreative(active?.app)) creative.save(active); else if (["code", "notebook"].includes(active?.app)) guard(() => saveCode(active)); else if (active?.app === "draw") guard(() => saveDrawing(active)); else saveSession(); return; }
   if (mod && e.key === "Enter" && active?.app === "code") { e.preventDefault(); guard(() => runCode(active)); return; }
@@ -1179,6 +1305,8 @@ listen(stage, "keydown", e => {
   if (!active && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); const names = ["Home", "Projects", "Examples"], index = names.indexOf(selectedFolder); selectedFolder = names[(index + (e.key === "ArrowUp" || e.key === "ArrowLeft" ? 2 : 1)) % 3]; ui.focus = "folder-" + selectedFolder; }
 });
 listen(stage, "keyup", e => {
+  blockedKeys.delete(e.code || e.key);
+  if (login.active) return;
   if (e.code !== "Space") return;
   if (spaceHeld && !spaceUsed && !fieldEdit && !menus.opened && !dialog && manager.active?.app === "effects") {
     const d = manager.active.data; d.paused = !d.paused;
@@ -1188,6 +1316,7 @@ listen(stage, "keyup", e => {
   spaceHeld = false; spaceUsed = false;
 });
 listen(stage, "paste", e => {
+  if (login.active && (login.state !== "ready" || e.target !== editor)) { e.preventDefault(); return; }
   if (dialog && e.target !== editor) { e.preventDefault(); return; }
   if (e.target === editor || !drawCaret || manager.active !== drawCaret.win) return;
   e.preventDefault(); const w = drawCaret.win, text = e.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n").replace(/\t/g, "  ");
@@ -1199,43 +1328,53 @@ listen(stage, "paste", e => {
 for (const type of ["fullscreenchange", "webkitfullscreenchange"]) listen(document, type, resize);
 listen(document, "visibilitychange", () => { lastNow = performance.now(); if (document.hidden) { dockHover = null; dockMotion.reset(); suspendCreativeMedia(); } else if (idle.state !== "saver") idle.activity(); changed(); });
 listen(window, "pagehide", saveSession);
+listen(window, "storage", e => {
+  if (e.key !== accountStorageKey && e.key !== null) return;
+  try {
+    account.reload(e.key === null ? null : e.newValue); accountDrafts = new WeakMap();
+    if (fieldEdit?.account) stopEditing();
+    if (login.active) showLogin();
+    else { login.username = account.username; message("Account updated in another page."); }
+    changed();
+  } catch { message("Account update could not be read. Existing account retained."); }
+});
 listen(mediaMotion, "change", () => { manager.reducedMotion = !settings.motion || mediaMotion.matches; changed(); });
 function animate(now) {
   raf = 0;
   if (disposed) return;
   screen.refreshDpr();
-  const elapsed = document.hidden ? 0 : Math.min(0.1, (now - lastNow) / 1000); lastNow = now; time += elapsed;
+  const elapsed = document.hidden ? 0 : Math.min(0.1, (now - lastNow) / 1000); lastNow = now; if (!login.active || !manager.reducedMotion) time += elapsed;
   if (!document.hidden) {
-    const old = idle.state; idle.tick(now, !!gesture || !!scrollbars?.active || composing);
+    const old = idle.state; idle.tick(now, login.active || account.pending || !!gesture || !!scrollbars?.active || composing);
     if (old === "active" && idle.state !== "active") suspendCreativeMedia();
     for (const w of manager.windows) {
       if (isCreative(w.app)) {
         if (w.minimized || w.transition?.to === 0) { creative.audio.silence(w.id); if (["orchestra", "constellation", "postcards", "pads", "wires"].includes(w.app)) w.data.paused = true; if (w.app === "pads") w.data.loop = w.data.recording = false; }
-        else if (idle.state === "active") creative.tick(w, elapsed);
+        else if (!login.active && idle.state === "active") creative.tick(w, elapsed);
       }
       if (w.app === "photobooth") {
         const camera = photoCameras.get(w.id);
         if (camera && (w.minimized || w.transition?.to === 0) && ["camera", "pending"].includes(camera.mode)) camera.stop();
-        else if (camera && !w.minimized && idle.state === "active" && camera.update(now, time)) dirty = true;
+        else if (camera && !w.minimized && !login.active && idle.state === "active" && camera.update(now, time)) dirty = true;
       }
     }
     if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
-    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || idle.state !== "active" || !!dialog)) dirty = true;
-    const dynamic = idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
-    if (dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
+    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || login.active || idle.state !== "active" || !!dialog)) dirty = true;
+    const dynamic = idle.state === "saver" || login.active && !manager.reducedMotion || !login.active && manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
+    if (login.animating || dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
     if (dirty) render(now);
   }
   if (document.hidden) return;
-  const continuous = dockMotion.active || manager.animating || launchEffects.length || idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
+  const continuous = login.animating || login.active && !manager.reducedMotion || manager.animating || idle.state === "saver" || !login.active && (dockMotion.active || launchEffects.length || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode))));
   if (!raf && continuous) raf = requestAnimationFrame(animate);
   else if (!raf) {
     let wait = 1000 - Date.now() % 1000;
-    if (idle.enabled && idle.state === "active") wait = Math.min(wait, idle.lastActivity + idle.idleSeconds * 1000 - now);
+    if (idle.enabled && !login.active && idle.state === "active") wait = Math.min(wait, idle.lastActivity + idle.idleSeconds * 1000 - now);
     if (tooltips.current && !tooltips.visible && tooltips.suppressed !== tooltips.current.key) wait = Math.min(wait, tooltips.current.readyAt - now);
     wakeTimer = setTimeout(changed, Math.max(10, wait));
   }
 }
-function dispose() { if (disposed) return; saveSession(); disposed = true; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); editor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
+function dispose() { if (disposed) return; saveSession(); disposed = true; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
   refreshSearch();
@@ -1257,7 +1396,7 @@ catch (error) { fs?.dispose(); fs = new VirtualFileSystem({ adapter: new MemoryF
 scrollbars = new GridScrollbars({ stage, ui: () => ui, point: (x, y, event) => {
   lastClient = { x, y }; cursorVisible = event?.pointerType !== "touch"; recalculatePointer(); idle.activity(); return pointer ?? screen.relative(x, y);
 }, changed, cellWidth: () => screen.cellWidth, cellHeight: () => screen.cellHeight,
-blocked: () => disposed || !!gesture || menus.opened || clockOpen || idle.state !== "active" || composing,
+blocked: () => disposed || login.active || !!gesture || menus.opened || clockOpen || idle.state !== "active" || composing,
 beforeScroll: () => tooltips.dismiss(),
 beforeStart: region => { endGesture(); stopEditing(); tooltips.dismiss(); if (region.win) manager.focus(region.win); } });
 ui.invalidate = () => { changed(); persist(); };
@@ -1285,8 +1424,11 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
   if (screen.cols >= 90) openApp("terminal", {}, { bounds: { x: 55, y: 20, width: 70, height: 16 }, animate: false }); }
 }
 if (manager.active?.minimized) manager.nextFocus(manager.active);
+saverEffect = effects[Math.floor(Math.random() * effects.length)].id; saverStart = time;
+if (account.error) message(account.error);
+login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
 if (upgradingPreferences) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" ? saverEffect : null; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

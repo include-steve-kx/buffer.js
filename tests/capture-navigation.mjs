@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 const folder = ".impeccable/review/navigation-2026-12-02";
@@ -7,7 +8,7 @@ await mkdir(folder, { recursive: true });
 async function load(route, width = 1440, height = 960, dpr = 1, size = 16) {
   await page?.close(); page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
   page.on("pageerror", e => errors.push(e.message)); await page.goto("http://127.0.0.1:5180" + route);
-  await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async size => {
     const c = window.bufferComputer ?? window.bufferDesktop;
     if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); await c.setSetting("characterSize", size); for (const w of [...c.manager.windows]) c.closeWindow(w, true); }

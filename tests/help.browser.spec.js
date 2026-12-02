@@ -1,7 +1,8 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
 async function ready(page, route = "/computer.html") {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => {
     const c = window.bufferComputer ?? window.bufferDesktop;
     if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); for (const w of [...c.manager.windows]) c.closeWindow(w, true); }

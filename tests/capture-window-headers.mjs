@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 const folder = ".impeccable/review/window-headers-2026-12-02", records = [], errors = [];
@@ -5,7 +6,7 @@ const browser = await chromium.launch({ channel: "chrome" }); let page;
 await mkdir(folder, { recursive: true });
 async function load(route, width = 1440, height = 960, size = 16, dpr = 1) {
   await page?.close(); page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
-  page.on("pageerror", e => errors.push(e.message)); await page.goto("http://127.0.0.1:5180" + route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  page.on("pageerror", e => errors.push(e.message)); await page.goto("http://127.0.0.1:5180" + route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async size => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); await c.setSetting("characterSize", size); for (const w of [...c.manager.windows]) c.closeWindow(w, true); } else { c.state.paused = true; await c.setCharacterSize(size); } await c.screen.display.ready; c.render(); }, size);
 }
 async function point(id) { return page.evaluate(id => { const c = window.bufferComputer ?? window.bufferDesktop; c.render(); const r = c.ui.regions.find(r => r.id === id); return c.screen.client(r.x + 1.5, r.y + .5); }, id); }

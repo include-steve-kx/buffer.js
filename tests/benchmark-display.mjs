@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -14,7 +15,7 @@ try {
     const page = await browser.newPage({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: view.deviceScaleFactor });
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(base + '/computer.html');
-    await page.waitForFunction(() => window.bufferComputer);
+    await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     await page.evaluate(async () => {
       const c = bufferComputer;
       await c.setSetting('motion', false); await c.setSetting('idleEnabled', false);

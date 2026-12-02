@@ -140,7 +140,7 @@ export class TextUI {
       [...viewports.keys(), ...controls.map((r) => [
         r.id,
         r.label,
-        r.value,
+        r.password ? "*".repeat(r.value.length) : r.value,
         r.active,
         r.checked,
         r.current,
@@ -169,7 +169,7 @@ export class TextUI {
             el.setAttribute("aria-pressed", String(!!r.active));
           if (r.input) {
             el.setAttribute("aria-multiline", String(r.multiline));
-            el.textContent = r.value;
+            el.textContent = r.password ? "*".repeat(r.value.length) : r.value;
           }
           if (r.drag || r.scrollbar) {
             el.setAttribute("aria-valuemin", r.min);
@@ -263,7 +263,10 @@ export class TextUI {
   }
   input(id, label, value, x, y, w, onInput, options = {}) {
     if (options.multiline) return this.multilineInput(id, label, String(value), x, y, w, onInput, options);
-    const focused = this.focus === id;
+    const focused = this.focus === id && !options.disabled;
+    const background = focused ? this.theme.accent : this.theme.panel;
+    const light = luminance(background), ink = luminance(this.theme.ink);
+    const foreground = light !== null && ink !== null && contrast(light, ink) < 4.5 ? this.theme.panel : this.theme.ink;
     const h = options.multiline ? (options.height ?? 3) : 1;
     this.fill(x, y, w, h);
     const lines = String(value).split("\n");
@@ -274,7 +277,8 @@ export class TextUI {
     const firstLine = Math.max(0, caretLine - h + 1);
     let index = lines.slice(0, firstLine).reduce((n, s) => n + s.length + 1, 0);
     for (let j = 0; j < h; j++) {
-      const s = lines[j + firstLine] ?? "";
+      const source = lines[j + firstLine] ?? "";
+      const s = options.password && !options.revealed ? "*".repeat(source.length) : source;
       const caret =
         focused &&
         this.edit?.id === id &&
@@ -292,8 +296,8 @@ export class TextUI {
             .slice(0, w - 2)
             .padEnd(w - 2) +
           "│",
-        this.theme.ink,
-        focused ? this.theme.accent : this.theme.panel,
+        foreground,
+        background,
         w,
       );
       if (focused && this.edit?.id === id)
@@ -320,7 +324,20 @@ export class TextUI {
       value: String(value),
       onInput,
       multiline: !!options.multiline,
+      password: !!options.password,
+      revealed: !!options.revealed,
+      maxLength: options.maxLength,
+      disabled: !!options.disabled,
     });
+  }
+  passwordInput(id, label, value, x, y, w, onInput, options = {}) {
+    const input = this.input(id, label, value, x, y, w - 6, onInput, { ...options, password: true });
+    const toggle = this.button(id + "-visibility", options.revealed ? "Hide" : "Show", x + w - 6, y, 6, options.onToggle, {
+      inputToggle: id, active: !!options.revealed, disabled: !!options.disabled,
+      description: (options.revealed ? "Hide " : "Show ") + label.toLowerCase(),
+      tooltip: (options.revealed ? "Hide " : "Show ") + label.toLowerCase() + ".",
+    });
+    return { input, toggle };
   }
   multilineInput(id, label, value, x, y, w, onInput, options) {
     const h = Math.max(1, options.height ?? 3), focused = this.focus === id;

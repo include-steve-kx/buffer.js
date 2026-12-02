@@ -1,6 +1,7 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { clickScrollbar } from "./scrollbar-helpers.js";
-const ready = async page => { await page.goto("/computer.html"); await page.waitForFunction(() => window.bufferComputer); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); }); };
+const ready = async page => { await page.goto("/computer.html"); await page.waitForFunction(() => window.bufferComputer); await signIn(page); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); }); };
 const open = (page, app, data = {}) => page.evaluate(({ app, data }) => { const w = bufferComputer.openApp(app, data, { animate: false }); bufferComputer.render(); return w.id; }, { app, data });
 const point = (page, id) => page.evaluate(id => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + (r.drawing ? r.width * .6 : Math.min(1.5, r.width / 2)), r.y + (r.drawing ? r.height * .6 : .5)); }, id);
 const click = async (page, id) => { const p = await point(page, id); await page.mouse.click(p.x, p.y); await page.waitForTimeout(35); };
@@ -61,7 +62,7 @@ test("Graph plots a real expression, probes coordinates and retains its view aft
   await click(page, id + "-in"); await page.locator("#stage").focus(); await page.keyboard.press("ArrowRight");
   const view = await page.evaluate(id => { const d = bufferComputer.manager.windows.find(w => w.id === id).data; return [d.source, d.cx, d.range]; }, id);
   expect(view[1]).toBeGreaterThan(0); expect(view[2]).toBeLessThan(before.range);
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => { const d = bufferComputer.manager.windows.find(w => w.app === "graph").data; return [d.source, d.cx, d.range, typeof d.fn]; })).toEqual([...view, "function"]);
 });
 test("top-right clock opens a live calendar popover and a selected date opens a persistent notebook", async ({ page }) => {
@@ -72,7 +73,7 @@ test("top-right clock opens a live calendar popover and a selected date opens a 
   const id = await open(page, "calendar", { year: 2024, month: 1, day: 1 }); await click(page, id + "-day-29"); await click(page, id + "-note");
   const note = await page.evaluate(() => bufferComputer.manager.active.id); await click(page, note + "-source"); await page.locator("textarea").fill("Leap day notebook\nA shared file."); await page.keyboard.press("Control+s");
   await expect.poll(() => page.evaluate(() => bufferComputer.fs.stat("/Home/2024-02-29.txt")?.content)).toContain("Leap day notebook");
-  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer);
+  await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   expect(await page.evaluate(() => bufferComputer.manager.windows.find(w => w.app === "notebook").data.text)).toContain("A shared file.");
 });
 test("Notebook shares plain-text files with Terminal and protects dirty edits", async ({ page }) => {

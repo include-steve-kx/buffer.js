@@ -1,7 +1,8 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
 async function ready(page, route = "/computer.html") {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => {
     const c = window.bufferComputer ?? window.bufferDesktop;
     if (window.bufferComputer) { await c.setSetting("motion", false); await c.setSetting("idleEnabled", false); for (const w of [...c.manager.windows]) c.closeWindow(w, true); }
@@ -56,7 +57,7 @@ test("both desktop Effects apps pause the new scenes and preview them fullscreen
       expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain(id === "ten-print" ? "10 PRINT" : "ERRORS");
       expect(await page.evaluate(() => bufferComputer.manager.windows.length)).toBe(count);
       await page.keyboard.press("Escape"); await page.waitForFunction(() => bufferComputer.idleState === "active");
-      await page.waitForTimeout(320); // Existing wake guard deliberately consumes immediate desktop clicks.
+      await signIn(page);
       expect(await page.evaluate(() => bufferComputer.screensaverEffect)).toBeNull();
       expect(await page.evaluate(win => bufferComputer.manager.windows.find(w => w.id === win).data.effect, win)).toBe(id);
       await click(page, win + "-pause");
@@ -71,11 +72,17 @@ test("random screensaver rotation includes both additions and a pending preview 
     await page.evaluate(() => { const c = bufferComputer, previous = Math.random; Math.random = () => .999999; try { c.startSaver(); c.render(); } finally { Math.random = previous; } });
     expect(await page.evaluate(() => bufferComputer.screensaverEffect)).toBe(id);
     await page.keyboard.press("Escape"); await page.waitForFunction(() => bufferComputer.idleState === "active");
+    await signIn(page);
   }
-  const resumed = await page.evaluate(() => {
-    const c = bufferComputer, previous = Math.random;
+  await page.evaluate(() => {
+    const c = bufferComputer;
     c.startSaver("ten-print");
     document.querySelector("#stage").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    document.querySelector("#stage").dispatchEvent(new KeyboardEvent("keyup", { key: "Escape", bubbles: true }));
+  });
+  await signIn(page);
+  const resumed = await page.evaluate(() => {
+    const c = bufferComputer, previous = Math.random;
     c.idle.enabled = true; c.idle.lastActivity = performance.now() - 60000;
     Math.random = () => .999999;
     try { c.render(); return c.screensaverEffect; } finally { Math.random = previous; }
@@ -92,6 +99,6 @@ test("a narrow late popup storm stays a character surface and leaves the desktop
   expect(await page.locator("#stage .terminal-ink>[data-buffer-y]").count()).toBe(await page.evaluate(() => bufferComputer.screen.rows));
   await click(page, id + "-screensaver"); await page.waitForFunction(() => bufferComputer.screensaverEffect === "virus");
   await page.keyboard.press("Escape"); await page.waitForFunction(() => bufferComputer.idleState === "active");
-  await page.waitForTimeout(320);
+  await signIn(page);
   await click(page, id + "-close"); expect(await page.evaluate(() => bufferComputer.manager.windows.length)).toBe(0);
 });

@@ -1,10 +1,11 @@
+import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
 
 const routes = ["/", "/computer.html", "/playroom.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
 async function settle(page) { await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; await c.screen.typographyReady; await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render(); }); }
 async function ready(page, route = "/computer.html") {
-  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop);
+  await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { await c.setSetting("idleEnabled", false); await c.setSetting("motion", false); for (const w of [...c.manager.windows]) c.closeWindow(w, true); } else c.state.paused = true; });
   await settle(page);
 }
@@ -133,7 +134,7 @@ test("font persistence and temporary smaller grids retain preferred window bound
     await ready(page, route);
     const before = await page.evaluate(() => { const c = bufferComputer, w = c.openApp("notebook", { text: "unsaved", dirty: true }, { animate: false, bounds: { x: 65, y: 7, width: 80, height: 30 } }); return { id: w.id, bounds: w.bounds }; });
     await page.setViewportSize({ width: 390, height: 844 }); await setFont(page, "turret-road"); await page.evaluate(() => bufferComputer.setSetting("characterSize", 24)); await settle(page);
-    await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await settle(page);
+    await page.evaluate(() => bufferComputer.saveSession()); await page.reload(); await page.waitForFunction(() => window.bufferComputer); await signIn(page); await settle(page);
     expect(await page.evaluate(() => bufferComputer.settings.font)).toBe("turret-road");
     await page.setViewportSize({ width: 1440, height: 960 }); await page.evaluate(() => bufferComputer.setSetting("characterSize", 16)); await setFont(page, "ibm-plex-mono");
     expect(await page.evaluate(() => { const w = bufferComputer.manager.windows.find(w => w.app === "notebook"); return { bounds: w.bounds, text: w.data.text, dirty: w.data.dirty }; })).toEqual({ bounds: before.bounds, text: "unsaved", dirty: true });
@@ -144,7 +145,7 @@ test("unknown saved fonts retain documents and invalid explicit project imports 
   for (const route of routes) {
     await ready(page, route);
     await page.evaluate(() => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { c.openApp("notebook", { text: "keep me", dirty: true }, { animate: false }); c.saveSession(); const key = location.pathname.includes("playroom") ? "buffer-playroom-session-v1" : "buffer-computer-session-v1", data = JSON.parse(localStorage.getItem(key)); data.settings.font = "future-font"; localStorage.setItem(key, JSON.stringify(data)); } else { c.layers.get("Drawing").set(1234, -23, "Z"); const data = c.project(); data.state.font = "future-font"; localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(data)); } });
-    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await settle(page);
+    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page); await settle(page);
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.typography.font)).toBe("ibm-plex-mono");
     expect(await page.evaluate(() => window.bufferComputer ? bufferComputer.manager.windows.some(w => w.data.text === "keep me") : bufferDesktop.layers.get("Drawing").get(1234, -23)?.c === "Z")).toBe(true);
   }
@@ -176,7 +177,7 @@ test("Turret Road Extra Bold restores on every page and unsupported weights reje
   for (const route of routes) {
     await ready(page, route); await setFont(page, "turret-road");
     await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { await c.setSetting("fontWeight", 800); c.saveSession(); } else { await c.setFontWeight(800); localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(c.project())); } });
-    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await settle(page);
+    await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page); await settle(page);
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.typography)).toEqual({ font: "turret-road", size: 16, weight: 800 });
     const result = await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop, before = c.screen.typography; try { if (window.bufferComputer) await c.setSetting("fontWeight", 600); else await c.setFontWeight(600); return false; } catch { return JSON.stringify(before) === JSON.stringify(c.screen.typography); } });
     expect(result).toBe(true);

@@ -4,6 +4,9 @@ import { Buffer } from "../src/index.js";
 import { VirtualFileSystem, MemoryFiles, normalizePath } from "../computer/filesystem.js";
 import { Shell, tokenize } from "../computer/terminal/shell.js";
 import { IdleController } from "../computer/idle.js";
+import { LoginScreen, loginLayout, paintWakeHint } from "../computer/login.js";
+import { ComputerUI } from "../computer/text-ui.js";
+import { themes } from "../src/themes.js";
 import { WindowManager, compositeWindow } from "../computer/window-manager.js";
 import { createDrawing, drawingSnapshot, restoreDrawing } from "../computer/drawing.js";
 import { calculate, compileExpression, monthCells, dateKey, shiftMonth } from "../computer/utility-models.js";
@@ -15,6 +18,71 @@ import { sprites } from "../src/sprites.js";
 import { desktopSearch, isSearchShortcut, menuDateTime, menuRightLayout } from "../computer/desktop-search.js";
 import { drawingLayout } from "../computer/drawing-ui.js";
 const disk = async () => { const fs = new VirtualFileSystem({ adapter: new MemoryFiles() }); await fs.ready; return fs; };
+
+test("sign-in expands, validates transient fields, collapses and relocks without losing the username", async () => {
+  let now = 364;
+  const login = new LoginScreen(undefined, { now: () => now }); login.open(100);
+  assert.equal(login.username, "admin"); assert.equal(login.password, "");
+  assert.equal(login.visibility(100), 0); assert.equal(login.visibility(230), .5);
+  assert.equal(await login.submit(), false);
+  login.tick(360); assert.equal(login.state, "ready");
+  login.username = "   "; assert.equal(await login.submit(), false); assert.match(login.error, /username/);
+  login.username = "a\nb"; assert.equal(await login.submit(), false);
+  login.username = "nobody"; assert.equal(await login.submit(), false); assert.match(login.error, /Incorrect/);
+  login.username = " admin "; assert.equal(await login.submit(), true);
+  assert.equal(login.state, "closing"); assert.equal(login.visibility(464), .5);
+  assert.equal(await login.submit(), false);
+  login.tick(564); assert.equal(login.active, false);
+  login.open(1000); assert.equal(login.active, true); assert.equal(login.username, "admin");
+  login.tick(1000, true); assert.equal(login.state, "ready");
+  now = 1001; await login.submit(); login.tick(1001, true); assert.equal(login.active, false);
+  login.dispose();
+});
+
+test("login and wake hint stay centered, clipped and use opaque existing palette roles", () => {
+  for (const cols of [1, 12, 22, 27, 40, 151]) for (const rows of [1, 8, 14, 43]) {
+    const buffer = new Buffer(cols, rows), ui = new ComputerUI(buffer), theme = themes["blue-white"] ?? Object.values(themes)[0];
+    ui.begin(theme, null); paintWakeHint(ui);
+    const cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (buffer.get(x, y)?.backgroundColor === theme.panel) cells.push({ x, y });
+    assert.ok(cells.length > 0);
+    const left = Math.min(...cells.map(c => c.x)), right = Math.max(...cells.map(c => c.x));
+    assert.ok(Math.abs(left - (cols - 1 - right)) <= 1);
+    const rect = loginLayout(cols, rows);
+    if (rect) { assert.ok(Math.abs(rect.x - (cols - rect.x - rect.width)) <= 1); assert.equal(rect.y, Math.floor((rows - rect.height) / 2)); }
+    buffer.dispose();
+  }
+});
+
+test("passwords are masked in composed cells and login controls exist only at full expansion", () => {
+  const login = new LoginScreen({ username: "admin", hasPassword: true }), buffer = new Buffer(80, 40), ui = new ComputerUI(buffer);
+  ui.begin(Object.values(themes)[0], null); login.open(0); login.password = "private-password";
+  login.paint(ui, 130, () => {}); assert.equal(ui.controls().length, 0);
+  ui.begin(Object.values(themes)[0], null); login.tick(260); login.paint(ui, 260, () => {});
+  assert.deepEqual(ui.controls().map(r => r.id), ["login-username", "login-password", "login-password-visibility", "login-submit"]);
+  assert.ok(buffer.text().includes("****************")); assert.ok(!buffer.text().includes("private-password"));
+  ui.controls().find(r => r.id === "login-password-visibility").action();
+  ui.begin(Object.values(themes)[0], null); login.paint(ui, 260, () => {});
+  assert.ok(buffer.text().includes("private-password"));
+  const rect = loginLayout(80, 40, true), enter = ui.controls().find(r => r.id === "login-submit");
+  assert.equal(enter.y - (rect.y + 7) - 1, 1); // Same one-row gap as title -> field label.
+  login.dispose(); buffer.dispose();
+});
+
+test("reopening login discards an in-flight verification result", async () => {
+  const login = new LoginScreen(); login.open(0); login.tick(260);
+  const pending = login.submit(); login.open(300);
+  assert.equal(await pending, false); assert.equal(login.state, "opening"); login.dispose();
+});
+
+test("focused login text uses a readable existing palette role in the paper theme", () => {
+  const login = new LoginScreen(), buffer = new Buffer(80, 40), ui = new ComputerUI(buffer);
+  ui.begin(themes.paper, null); ui.focus = "login-username";
+  login.open(0); login.tick(260); login.paint(ui, 260, () => {});
+  const field = ui.controls().find(r => r.id === "login-username"), cell = buffer.get(field.x + 1, field.y);
+  assert.equal(cell.color, themes.paper.panel); assert.equal(cell.backgroundColor, themes.paper.accent);
+  login.dispose(); buffer.dispose();
+});
 
 test("desktop search ranks exact apps/files, matches multiple words and bounds results without mutating files", () => {
   const apps = [{ id: "draw", name: "Draw", description: "Paint characters" }, { id: "notebook", name: "Notebook", description: "Write notes" }];

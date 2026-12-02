@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 
@@ -16,7 +17,7 @@ try {
     const page = await browser.newPage({ viewport: { width: fixture.width ?? 1440, height: fixture.height ?? 960 } });
     page.on("pageerror", e => errors.push(fixture.name + ": " + e.message));
     await page.goto((process.env.EFFECTS_URL ?? "http://127.0.0.1:5180") + "/computer.html");
-    await page.waitForFunction(() => window.bufferComputer);
+    await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     const model = await page.evaluate(async fixture => {
       const c = bufferComputer;
       await c.setSetting("motion", false); await c.setSetting("idleEnabled", false);

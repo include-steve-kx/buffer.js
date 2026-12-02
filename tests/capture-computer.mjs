@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -6,7 +7,7 @@ async function capture(name, setup = async () => {}, viewport = { width: 1440, h
   const page = await browser.newPage({ viewport });
   const errors = []; page.on("pageerror", e => errors.push(String(e)));
   await page.goto("http://127.0.0.1:5180/computer.html");
-  await page.waitForFunction(() => window.bufferComputer);
+  await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); });
   await page.mouse.move(0, 0);
   await setup(page);

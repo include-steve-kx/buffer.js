@@ -1,3 +1,4 @@
+import { signIn } from "./computer-session.js";
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -9,7 +10,7 @@ try {
     const page = await browser.newPage({ viewport });
     const errors = []; page.on("pageerror", e => errors.push(e.message));
     await page.goto((process.env.SHADOW_URL ?? "http://127.0.0.1:5183") + "/computer.html");
-    await page.waitForFunction(() => window.bufferComputer);
+    await page.waitForFunction(() => window.bufferComputer); await signIn(page);
     await page.evaluate(async size => {
       const c = bufferComputer;
       await c.setSetting("motion", false); await c.setSetting("idleEnabled", false);
