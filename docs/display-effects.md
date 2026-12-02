@@ -8,11 +8,11 @@ Open **View > Display effects**. Computer also exposes the menu in **Settings > 
 | --- | --- | --- |
 | LED texture | Enabled, strength, RGB triad pitch | On, 12%, 5 framebuffer pixels |
 | Scan lines | Enabled, strength, band pitch | On, 8%, 8 framebuffer pixels |
-| Bloom | Enabled, strength, spread, brightness threshold | On, 25%, 2 framebuffer pixels, 50% threshold |
+| Bloom | Enabled, strength, spread, brightness threshold | On, 100%, 8 framebuffer pixels, 25% threshold |
 | Vignette | Enabled, strength | On, 30% |
 | Fisheye | Enabled, strength | On, 8% |
 
-The LED, scanline, vignette and fisheye defaults reproduce the user's active Chrome Playroom configuration, read before changing the implementation on December 1, 2026 (1676×963 CSS pixels, DPR 2). Bloom's subtle initial values were added on December 2. They apply to fresh sessions, omitted project fields and Reset display effects across all three routes. Explicit saved project/session settings remain authoritative; older display records gain the missing bloom defaults without resetting their other choices.
+The LED, scanline, vignette and fisheye defaults reproduce the user's active Chrome Playroom configuration, read before changing the implementation on December 1, 2026 (1676×963 CSS pixels, DPR 2). Bloom now uses the user's December 2 settings from `/computer.html?app=playroom`: enabled, 100% strength, 8 physical pixels, 25% threshold (1676×907 CSS pixels, DPR 2). These defaults apply to fresh sessions, omitted project fields and Reset display effects in both interfaces. Explicit saved project/session settings remain authoritative; older display records gain missing bloom fields without resetting other choices.
 
 The master **Display effects enabled** switch bypasses all five without losing their individual settings. **Reset display effects** restores the table above; it does not change typography, theme, world zoom, authored cells or open documents. Strengths and pitches are validated. Presets are available up to 65% for the masks and 35% for fisheye. Stronger settings are visual experiments.
 
@@ -25,9 +25,11 @@ Open **View > Display effects > Bloom**, or use the same submenu in Settings / D
 - **Spread (framebuffer px):** 1–16 physical pixels in the menu. Larger values make a wider halo. The renderer divides this by DPR; character size and canvas zoom do not change its physical scale.
 - **Brightness threshold:** 0–100%. Only source pixels above this linear-light brightness level contribute to the glow. Lower thresholds include more midtones. At 100%, no pixels contribute.
 
-The defaults are 25% strength, 2px spread and 50% threshold. Strong settings can wash out contrast, as with other display experiments. Bloom settings persist with each page's normal preferences/project. The controls, like the rest of the interface, remain characters in the shared stage.
+The defaults are 100% strength, 8px spread and 25% threshold. Strong settings can wash out contrast, as with other display experiments. Bloom settings persist with each interface's normal preferences/project. The controls, like the rest of the interface, remain characters in the shared stage.
 
 ![Bloom controls in the shared character menus](images/bloom-controls.png)
+
+This control screenshot predates the latest default values; the controls themselves are unchanged. See [interaction performance](display-performance.md) for on/off measurements, the passive-pointer optimization and remaining filter costs.
 
 On small grids, open View through **»** when it does not fit in the top bar. Overlapping cascades open with a click/tap and show **< Back** in their header, so an automatically opened submenu cannot cover the next control. Adjacent wide-screen cascades still open on hover. **Arrow Left** returns to the parent; **Arrow Right** opens a selected branch.
 

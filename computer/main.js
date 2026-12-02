@@ -38,6 +38,7 @@ import { WorldCamera } from "../src/camera2d.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportApps, restoreCamera, viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport } from "./viewports.js";
 import { computerSessionKey, loadComputerSession, restoredWindowLimit } from "./session.js";
+import { PointerHighlight, passivePointerChange } from "./pointer-highlight.js";
 
 const stage = document.getElementById("stage"), events = new AbortController();
 const listen = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: events.signal });
@@ -61,6 +62,8 @@ if (stored?.version === 1) {
   for (const [key, max] of [["idleSeconds", 3600], ["countdownSeconds", 1200]]) if (Number.isFinite(s[key]) && s[key] >= 1 && s[key] <= max) settings[key] = s[key];
 }
 let dirty = true, disposed = false, raf = 0, wakeTimer, saveTimer, theme = applyTheme(stage, settings.theme), pointer = null, lastClient = null, cursorVisible = false;
+let pointerOnly = false;
+const pointerHighlight = new PointerHighlight(), renderStats = { fullFrames: 0, pointerFrames: 0 };
 let fieldEdit = null, lastInput = null, gesture = null, spaceHeld = false, dialog = null, notice = "", noticeUntil = 0, time = 0, lastNow = performance.now();
 let manager, jobs, fs, composing = false, saverEffect = "starfield", requestedSaverEffect = null, previousIdle = "active", saverStart = 0;
 let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], drawCaret = null, modalSerial = 0, wakeGuardUntil = 0, suspendedInput = null;
@@ -95,7 +98,7 @@ const music = new MusicPlayer(changed);
 const photoCameras = new Map();
 const creative = new CreativeHost({ get fs() { return fs; }, get manager() { return manager; }, changed, persist, prompt, confirm, showHelp, showAppHelp, message, openPath, activateApp, download, runProgram });
 let importTarget = "/Home", importMode = "files";
-function changed() { dirty = true; if (manager && !disposed && !raf) { clearTimeout(wakeTimer); raf = requestAnimationFrame(animate); } }
+function changed(reason) { pointerOnly = reason === "pointer" && (!dirty || pointerOnly); dirty = true; if (manager && !disposed && !raf) { clearTimeout(wakeTimer); raf = requestAnimationFrame(animate); } }
 function message(text) { notice = String(text); noticeUntil = performance.now() + 5000; live.textContent = notice; changed(); }
 function guard(fn) { try { const result = fn(); if (result?.catch) result.catch(e => message(e.message)); return result; } catch (e) { message(e.message); } }
 function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, screen.rows - 2) }; }
@@ -763,8 +766,21 @@ function paintSparks(now) {
     }
   }
 }
+function renderPointer(now) {
+  if (login.active || idle.state !== "active" || gesture || scrollbars?.active || fieldEdit || suspendedInput || dialog || menus.opened || clockOpen || tooltips.visible || dockHover || dockMotion.active || manager.animating || launchEffects.length || now < noticeUntil) return false;
+  const previous = pointerHighlight.saved, before = previous ? ui.hit(previous.x, previous.y) : null;
+  const next = cursorVisible && pointer ? ui.hit(pointer.x, pointer.y) : null;
+  if (!passivePointerChange(before, next)) return false;
+  pointerHighlight.move(buffer, cursorVisible ? pointer : null, theme.background, theme.accent);
+  ui.pointer = cursorVisible ? pointer : null;
+  cursor.set(next?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region: next, spaceHeld, tool: "interact", blocked: next?.block }));
+  buffer.draw(); renderStats.pointerFrames++;
+  dirty = false; pointerOnly = false;
+  return true;
+}
 function render(now = performance.now()) {
   if (disposed || !manager) return;
+  pointerHighlight.reset(); renderStats.fullFrames++;
   manager.tick(now);
   updateLogin(now);
   idle.tick(now, login.active || account.pending || !!gesture || !!scrollbars?.active || composing);
@@ -800,7 +816,7 @@ function render(now = performance.now()) {
     } else {
       if (dialog) paintDialog(); else { menus.render(ui); if (clockOpen) paintClockPopup(); }
       tooltips.paint(ui);
-      if (cursorVisible && pointer) { const p = buffer.get(pointer.x, pointer.y); if (p) buffer.set(pointer.x, pointer.y, p.c, theme.background, theme.accent); }
+      if (cursorVisible && pointer) pointerHighlight.capture(buffer, pointer, theme.background, theme.accent);
     }
   }
   const region = pointer ? ui.hit(pointer.x, pointer.y) : null;
@@ -819,7 +835,7 @@ function render(now = performance.now()) {
   buffer.draw();
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
   ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready")) return; if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
-  dirty = false;
+  dirty = false; pointerOnly = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
   const nextDockHover = !login.active && !gesture && cursorVisible ? region?.appId ?? null : null;
@@ -1115,7 +1131,7 @@ listen(stage, "pointermove", e => {
   if (old?.x !== pointer?.x || old?.y !== pointer?.y) {
     const r = pointer ? ui.hit(pointer.x, pointer.y) : null;
     dockHover = r?.appId ?? null;
-    changed();
+    changed("pointer");
   }
 });
 function release(e) {
@@ -1356,14 +1372,14 @@ function animate(now) {
       if (w.app === "photobooth") {
         const camera = photoCameras.get(w.id);
         if (camera && (w.minimized || w.transition?.to === 0) && ["camera", "pending"].includes(camera.mode)) camera.stop();
-        else if (camera && !w.minimized && !login.active && idle.state === "active" && camera.update(now, time)) dirty = true;
+        else if (camera && !w.minimized && !login.active && idle.state === "active" && camera.update(now, time)) { dirty = true; pointerOnly = false; }
       }
     }
-    if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
-    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || login.active || idle.state !== "active" || !!dialog)) dirty = true;
+    if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) { dirty = true; pointerOnly = false; }
+    if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || login.active || idle.state !== "active" || !!dialog)) { dirty = true; pointerOnly = false; }
     const dynamic = idle.state === "saver" || login.active && !manager.reducedMotion || !login.active && manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
-    if (login.animating || dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
-    if (dirty) render(now);
+    if (login.animating || dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) { dirty = true; pointerOnly = false; }
+    if (dirty && (!pointerOnly || dynamic || !renderPointer(now))) render(now);
   }
   if (document.hidden) return;
   const continuous = login.animating || login.active && !manager.reducedMotion || manager.animating || idle.state === "saver" || !login.active && (dockMotion.active || launchEffects.length || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode))));
@@ -1436,6 +1452,6 @@ if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
 if (upgradingPreferences || migratedSession) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

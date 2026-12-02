@@ -1,5 +1,7 @@
 # Bloom validation
 
+This is the initial implementation's historical record, with its original 25% / 2px / 50% defaults. The user subsequently selected 100% / 8px / 25% as the defaults. [Current defaults and interaction-performance measurements](display-performance.md) supersede the initial defaults and expand measurement beyond JavaScript/layout.
+
 Verified locally on December 2, 2026 against the production implementation published as `8024a40` on an Apple M1 Max.
 
 ## Automated checks
