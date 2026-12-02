@@ -1,0 +1,22 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: ["browser.spec.js"],
+  workers: 1,
+  timeout: 30000,
+  use: {
+    baseURL: "http://127.0.0.1:5180",
+    viewport: { width: 1440, height: 960 },
+    screenshot: "only-on-failure",
+  },
+  webServer: {
+    command: "npm run dev",
+    url: "http://127.0.0.1:5180",
+    reuseExistingServer: true,
+  },
+  projects: [
+    { name: "chrome", use: { browserName: "chromium", channel: "chrome" } },
+    { name: "webkit", use: { browserName: "webkit" } },
+    { name: "firefox", use: { browserName: "firefox" } },
+  ],
+});
