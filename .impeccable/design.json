@@ -132,128 +132,65 @@
       },
       "orchid-background": {
         "role": "neutral",
-        "displayName": "Purple / pink / Desktop ground",
+        "displayName": "Purple / Desktop ground",
         "tonalRamp": [
-          "oklch(15% 0.0181 300.44)",
-          "oklch(26% 0.0465 300.44)",
-          "oklch(38% 0.0775 300.44)",
-          "oklch(49% 0.0827 300.44)",
-          "oklch(61% 0.0827 300.44)",
-          "oklch(72% 0.0827 300.44)",
-          "oklch(84% 0.0529 300.44)",
-          "oklch(95% 0.0165 300.44)"
+          "#2D216B"
         ]
       },
       "orchid-foreground": {
         "role": "neutral",
-        "displayName": "Purple / pink / Character foreground",
+        "displayName": "Purple / Character foreground",
         "tonalRamp": [
-          "oklch(15% 0.0134 341.69)",
-          "oklch(26% 0.0344 341.69)",
-          "oklch(38% 0.0573 341.69)",
-          "oklch(49% 0.0611 341.69)",
-          "oklch(61% 0.0611 341.69)",
-          "oklch(72% 0.0611 341.69)",
-          "oklch(84% 0.0391 341.69)",
-          "oklch(95% 0.0122 341.69)"
+          "#C8BEFF"
         ]
       },
       "orchid-muted": {
         "role": "neutral",
-        "displayName": "Purple / pink / Quiet character",
+        "displayName": "Purple / Quiet character",
         "tonalRamp": [
-          "oklch(15% 0.0220 312.75)",
-          "oklch(26% 0.0565 312.75)",
-          "oklch(38% 0.0942 312.75)",
-          "oklch(49% 0.1005 312.75)",
-          "oklch(61% 0.1005 312.75)",
-          "oklch(72% 0.1005 312.75)",
-          "oklch(84% 0.0643 312.75)",
-          "oklch(95% 0.0201 312.75)"
+          "#A89BD8"
         ]
       },
       "orchid-accent": {
         "role": "primary",
-        "displayName": "Purple / pink / Signal accent",
+        "displayName": "Purple / Signal accent",
         "tonalRamp": [
-          "oklch(15% 0.0204 0.60)",
-          "oklch(26% 0.0526 0.60)",
-          "oklch(38% 0.0876 0.60)",
-          "oklch(49% 0.0934 0.60)",
-          "oklch(61% 0.0934 0.60)",
-          "oklch(72% 0.0934 0.60)",
-          "oklch(84% 0.0598 0.60)",
-          "oklch(95% 0.0187 0.60)"
+          "#F2E8FF"
         ]
       },
       "orchid-panel": {
         "role": "neutral",
-        "displayName": "Purple / pink / Control panel",
+        "displayName": "Purple / Control panel",
         "tonalRamp": [
-          "oklch(15% 0.0124 333.60)",
-          "oklch(26% 0.0320 333.60)",
-          "oklch(38% 0.0533 333.60)",
-          "oklch(49% 0.0569 333.60)",
-          "oklch(61% 0.0569 333.60)",
-          "oklch(72% 0.0569 333.60)",
-          "oklch(84% 0.0364 333.60)",
-          "oklch(95% 0.0114 333.60)"
+          "#BAAFF1"
         ]
       },
       "orchid-ink": {
         "role": "neutral",
-        "displayName": "Purple / pink / Control ink",
+        "displayName": "Purple / Control ink",
         "tonalRamp": [
-          "oklch(15% 0.0167 317.54)",
-          "oklch(26% 0.0431 317.54)",
-          "oklch(38% 0.0718 317.54)",
-          "oklch(49% 0.0766 317.54)",
-          "oklch(61% 0.0766 317.54)",
-          "oklch(72% 0.0766 317.54)",
-          "oklch(84% 0.0490 317.54)",
-          "oklch(95% 0.0153 317.54)"
+          "#21164F"
         ]
       },
       "orchid-selected": {
         "role": "secondary",
-        "displayName": "Purple / pink / Selection surface",
+        "displayName": "Purple / Selection surface",
         "tonalRamp": [
-          "oklch(15% 0.0267 338.68)",
-          "oklch(26% 0.0686 338.68)",
-          "oklch(38% 0.1143 338.68)",
-          "oklch(49% 0.1219 338.68)",
-          "oklch(61% 0.1219 338.68)",
-          "oklch(72% 0.1219 338.68)",
-          "oklch(84% 0.0780 338.68)",
-          "oklch(95% 0.0244 338.68)"
+          "#44308E"
         ]
       },
       "orchid-trail": {
         "role": "secondary",
-        "displayName": "Purple / pink / Cell trail",
+        "displayName": "Purple / Cell trail",
         "tonalRamp": [
-          "oklch(15% 0.0255 312.88)",
-          "oklch(26% 0.0656 312.88)",
-          "oklch(38% 0.1094 312.88)",
-          "oklch(49% 0.1167 312.88)",
-          "oklch(61% 0.1167 312.88)",
-          "oklch(72% 0.1167 312.88)",
-          "oklch(84% 0.0747 312.88)",
-          "oklch(95% 0.0233 312.88)"
+          "#867ADF"
         ]
       },
       "orchid-live": {
         "role": "secondary",
-        "displayName": "Purple / pink / Live cells",
+        "displayName": "Purple / Live cells",
         "tonalRamp": [
-          "oklch(15% 0.0171 347.33)",
-          "oklch(26% 0.0439 347.33)",
-          "oklch(38% 0.0732 347.33)",
-          "oklch(49% 0.0781 347.33)",
-          "oklch(61% 0.0781 347.33)",
-          "oklch(72% 0.0781 347.33)",
-          "oklch(84% 0.0500 347.33)",
-          "oklch(95% 0.0156 347.33)"
+          "#F5EFFF"
         ]
       },
       "phosphor-background": {
@@ -812,7 +749,7 @@
   ],
   "narrative": {
     "northStar": "The Character Desktop",
-    "overview": "The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, purple-pink, and black-green themes, layered application menus, and the multi-cell HTML cursor.\n\nCharacters supply the imagery, texture, drawing tools, sprites, and pointer. HTML text is the output medium. Dynamic text effects are the opening workspace in a fresh session, with Interference selected; cellular automata are a separate mode. A saved local project may restore its previous mode and palette. Menus and controls let the user operate the experiment while the character field remains the dominant surface.\n\nThis document records the current code and final local review images. The Amber monitor and Paper terminal palettes are implemented extensions to the three requested theme families. Token values come from src/themes.js, playground/style.css, and src/viewport.js. The existing HTML markup and desktop behavior supply the component and interaction descriptions. No new aesthetic approval is implied by these extracted names.",
+    "overview": "The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, Purple, and black-green themes, layered application menus, and the multi-cell HTML cursor.\n\nCharacters supply the imagery, texture, drawing tools, sprites, and pointer. HTML text is the output medium. Dynamic text effects are the opening workspace in a fresh session, with Interference selected; cellular automata are a separate mode. A saved local project may restore its previous mode and palette. Menus and controls let the user operate the experiment while the character field remains the dominant surface.\n\nThis document records the current code and final local review images. The Amber monitor and Paper terminal palettes are implemented extensions to the three requested theme families. Token values come from src/themes.js, playground/style.css, and src/viewport.js. The existing HTML markup and desktop behavior supply the component and interaction descriptions. No new aesthetic approval is implied by these extracted names.",
     "keyCharacteristics": [
       "Monospace text throughout, with dense, measured character cells.",
       "Square controls, thin ink dividers, and hard offset window shadows.",

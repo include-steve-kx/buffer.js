@@ -11,15 +11,15 @@ colors:
   blue-selected: "#233ca5"
   blue-trail: "#6068aa"
   blue-live: "#f9f4cb"
-  orchid-background: "#24103d"
-  orchid-foreground: "#ffd2ed"
-  orchid-muted: "#ae86c5"
-  orchid-accent: "#ffb2c8"
-  orchid-panel: "#e4bfdc"
-  orchid-ink: "#301339"
-  orchid-selected: "#70285e"
-  orchid-trail: "#794c91"
-  orchid-live: "#ffc3e1"
+  orchid-background: "#2D216B"
+  orchid-foreground: "#C8BEFF"
+  orchid-muted: "#A89BD8"
+  orchid-accent: "#F2E8FF"
+  orchid-panel: "#BAAFF1"
+  orchid-ink: "#21164F"
+  orchid-selected: "#44308E"
+  orchid-trail: "#867ADF"
+  orchid-live: "#F5EFFF"
   phosphor-background: "#07130c"
   phosphor-foreground: "#9be9a8"
   phosphor-muted: "#61966c"
@@ -177,7 +177,7 @@ components:
 
 **Creative North Star: "The Character Desktop"**
 
-The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, purple-pink, and black-green themes, layered application menus, and the multi-cell HTML cursor.
+The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, Purple, and black-green themes, layered application menus, and the multi-cell HTML cursor.
 
 Characters supply the imagery, texture, drawing tools, sprites, and pointer. HTML text is the output medium. Dynamic text effects are the opening workspace in a fresh session, with Interference selected; cellular automata are a separate mode. A saved local project may restore its previous mode and palette. Menus and controls let the user operate the experiment while the character field remains the dominant surface.
 
@@ -197,7 +197,7 @@ Each named theme supplies the same nine semantic slots. The frontmatter records 
 
 ### Primary
 
-- **Signal accent** (`accent`): previews, authored drawing and sprite stamps, click-wave highlights, bright effect samples, and keyboard focus outlines. Its character is pale yellow in Blue / white, blush in Purple / pink, and pale lime in Black / green.
+- **Signal accent** (`accent`): previews, authored drawing and sprite stamps, click-wave highlights, bright effect samples, and keyboard focus outlines. Its character is pale yellow in Blue / white, lavender in Purple, and pale lime in Black / green.
 
 ### Secondary
 
@@ -216,10 +216,12 @@ Each named theme supplies the same nine semantic slots. The frontmatter records 
 | Theme | Visual character | Evidence status |
 | --- | --- | --- |
 | Blue / white | Saturated terminal blue, chalk characters, cool panels, navy ink. | Requested family; implemented default. |
-| Purple / pink | Deep purple field, pale pink characters, lavender panels, plum ink. | Requested family; implemented. |
+| Purple | #2D216B field, #C8BEFF text, #BAAFF1 panels, #21164F ink, and distinct accent/selection/muted/live/trail shades. | Higher-contrast purple revision with all nine semantic roles; formerly Purple / pink. |
 | Black / green | Near-black green field, phosphor characters, soft green panels, dark green ink. | Requested family; implemented. |
 | Amber monitor | Brown-black field, warm amber text, tan panels, dark brown ink. | Implemented extension. |
 | Paper terminal | Warm pale field, dark graphite text, light paper panels, teal selection. | Implemented extension. |
+
+Purple retains nine distinct role colors. Main text/background contrast is approximately 7.96:1, panel ink 8.12:1, selected menu text 5.09:1 and muted text on the field 5.41:1. Accents, panel fills, selected surfaces, live cells and fading trails must retain their separate shades.
 
 **The Shared Palette Rule.** Apply the same named theme to the desktop, text effects, menus, windows, focus indication, and cursor; preserve authored artwork on its own layer.
 

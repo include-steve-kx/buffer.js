@@ -491,7 +491,7 @@ test("cell-rendered selectors and hidden text editing operate without HTML form 
   );
   await page.keyboard.press("Enter");
   await click(page, "theme-choice");
-  await menuClick(page, "Purple / pink");
+  await menuClick(page, "Purple");
   expect(await page.locator("#stage").getAttribute("data-theme")).toBe(
     "orchid",
   );
@@ -953,7 +953,7 @@ test("wheel over short inspector scrolls its content while world and tabs stay s
   expect(after.tabs.y).toBe(before.tabs.y);
   expect(after.palette).toBe(true);
   await click(page, "theme-choice");
-  await menuClick(page, "Purple / pink");
+  await menuClick(page, "Purple");
   expect(await page.evaluate(() => window.bufferDesktop.state.theme)).toBe(
     "orchid",
   );
