@@ -55,7 +55,7 @@ test("playground Help follows Effects and Automata, with explicit panel help and
   await page.keyboard.press("Escape"); await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => bufferDesktop.setCharacterSize(24)); await openHelpMenu(page); await menuLabel(page, "Cellular automata help");
   await page.keyboard.press("End"); await page.evaluate(() => bufferDesktop.render());
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("typing.");
+  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("zoom.");
   await page.keyboard.press("Home"); await page.evaluate(() => bufferDesktop.render());
   expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("Build and explore");
 });

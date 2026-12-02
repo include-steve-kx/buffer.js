@@ -57,7 +57,7 @@ export class DesktopCursor {
     listen(window, "pointermove", e => { this.position = { x: e.clientX, y: e.clientY }; this.element.hidden = e.pointerType === "touch"; this.move(); });
     listen(window, "pointerdown", e => { this.position = { x: e.clientX, y: e.clientY }; this.element.hidden = e.pointerType === "touch"; this.move(); });
     listen(document, "pointerout", e => { if (!e.relatedTarget) this.element.hidden = true; });
-    listen(window, "blur", () => { this.element.hidden = true; });
+    listen(window, "blur", e => { if (e.target === window) this.element.hidden = true; });
     listen(document, "fullscreenchange", mount);
     this.set("arrow");
   }

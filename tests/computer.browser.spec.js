@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { revealScrollControl } from "./scrollbar-helpers.js";
 const ready = async (page, { motion = false, idle = false } = {}) => {
   await page.goto("/computer.html");
   await page.waitForFunction(() => !!window.bufferComputer);
@@ -201,11 +202,11 @@ test("drawing layers compose transparently and survive undo redo and reload", as
 test("scroll controls expose idle settings on a coarse mobile grid and save both delays", async ({ page }) => {
   await ready(page); await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => bufferComputer.setSetting("characterSize", 24));
   const id = await open(page, "settings");
-  for (let i = 0; i < 8; i++) await click(page, id + "-scroll-down");
+  await revealScrollControl(page, id, id + "-countdown");
   await click(page, id + "-countdown"); await page.locator("textarea").fill("7"); await page.keyboard.press("Enter");
-  for (let i = 0; i < 2; i++) await click(page, id + "-scroll-up");
+  await revealScrollControl(page, id, id + "-idle-delay");
   await click(page, id + "-idle-delay"); await page.locator("textarea").fill("22"); await page.keyboard.press("Enter");
-  for (let i = 0; i < 2; i++) await click(page, id + "-scroll-down");
+  await revealScrollControl(page, id, id + "-apply-idle");
   await click(page, id + "-apply-idle");
   await expect.poll(() => page.evaluate(() => [bufferComputer.settings.idleSeconds, bufferComputer.settings.countdownSeconds])).toEqual([22, 7]);
 });

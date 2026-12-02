@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { clickScrollbar } from "./scrollbar-helpers.js";
 const ready = async page => { await page.goto("/computer.html"); await page.waitForFunction(() => window.bufferComputer); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); }); };
 const open = (page, app, data = {}) => page.evaluate(({ app, data }) => { const w = bufferComputer.openApp(app, data, { animate: false }); bufferComputer.render(); return w.id; }, { app, data });
 const point = (page, id) => page.evaluate(id => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + (r.drawing ? r.width * .6 : Math.min(1.5, r.width / 2)), r.y + (r.drawing ? r.height * .6 : .5)); }, id);
@@ -117,7 +118,7 @@ test("all added apps reflow and expose their controls on a coarse narrow grid", 
   for (const app of ["launcher", "calculator", "graph", "calendar", "notebook", "music", "clock"]) {
     const id = await open(page, app);
     expect(await page.evaluate(id => { const c = bufferComputer, w = c.manager.windows.find(w => w.id === id); return c.ui.controls().some(r => r.win === w) && w.bounds.x >= 0 && w.bounds.x + w.bounds.width <= c.screen.cols; }, id)).toBe(true);
-    if (["calculator", "calendar", "music", "clock"].includes(app)) { await click(page, id + "-scroll-down"); await click(page, id + "-scroll-up"); }
+    if (["calculator", "calendar", "music", "clock"].includes(app)) { await clickScrollbar(page, id, "increase"); await clickScrollbar(page, id, "decrease"); }
     await page.evaluate(id => { const c = bufferComputer; c.closeWindow(c.manager.windows.find(w => w.id === id), true); }, id);
   }
   expect(await page.locator("canvas,svg:not(.terminal-filter-definitions),button,select,iframe").count()).toBe(0);

@@ -3,6 +3,7 @@ import { radioPresets } from "./media.js";
 import { appIcons } from "./icons.js";
 import { iconText } from "./icon-raster.js";
 import { viewportZoom, setViewportZoom, centerViewport } from "./viewports.js";
+import { scrollPane } from "../playground/scrollbars.js";
 
 function toolbar(ui, win, r) {
   let x = r.x, y = r.y;
@@ -21,9 +22,16 @@ export function evaluateCalculator(win, changed) {
 }
 export function zoomGraph(win, factor) { setViewportZoom(win, viewportZoom(win) / factor); }
 export function renderUtility(ctx, win, ui, r) {
-  const minimum = ({ calculator: 21, music: 29, calendar: 19, clock: 22 })[win.app] ?? r.height;
-  const height = Math.max(r.height, minimum); win.data.scroll = Math.max(0, Math.min(win.data.scroll ?? 0, height - r.height));
-  return ({ calculator, graph, calendar, notebook, music, launcher, clock })[win.app]?.(ctx, win, ui, { ...r, y: r.y - win.data.scroll, height });
+  const minimum = ({ calculator: Math.max(21, 14 + (win.data.error ? 2 : win.data.history?.length ?? 0)), music: 29, calendar: 19, clock: 22 })[win.app] ?? r.height;
+  const minimumWidth = ({ calculator: 20, music: 24, calendar: 21, clock: 24 })[win.app] ?? r.width;
+  const render = ({ calculator, graph, calendar, notebook, music, launcher, clock })[win.app];
+  if (!render) return;
+  if (!["calculator", "music", "calendar", "clock"].includes(win.app)) return render(ctx, win, ui, r);
+  return scrollPane(ui, win.id + "-utility-scroll", win.title, r, { primary: true,
+    measure: width => ({ width: Math.max(width, minimumWidth), height: minimum }),
+    get: axis => axis === "x" ? win.scrollX ?? 0 : win.data.scroll ?? 0,
+    set: (axis, value) => { if (axis === "x") win.scrollX = value; else win.data.scroll = value; },
+  }, (view, offset) => render(ctx, win, ui, { ...view, x: view.x - offset.x, y: view.y - offset.y, width: Math.max(view.width, minimumWidth), height: Math.max(view.height, minimum) }));
 }
 function calculator(ctx, win, ui, r) {
   const d = win.data;
@@ -100,23 +108,25 @@ function notebook(ctx, win, ui, r) {
 }
 function launcher(ctx, win, ui, r) {
   const d = win.data;
-  field(ui, win.id + "-search", "Find applications", d.query, r.x, r.y, r.width, query => { d.query = query.slice(0, 80); d.page = 0; ctx.changed(); }, { placeholder: "Find apps...", tooltip: "Filter all applications by name or purpose." });
+  field(ui, win.id + "-search", "Find applications", d.query, r.x, r.y, r.width, query => { d.query = query.slice(0, 80); d.page = 0; win.launchScroll = 0; ctx.changed(); }, { placeholder: "Find apps...", tooltip: "Filter all applications by name or purpose." });
   const apps = ctx.applications.filter(a => a.launcher !== false && (a.name + " " + a.description).toLowerCase().includes(d.query.toLowerCase()));
-  const columns = Math.max(1, Math.floor(r.width / 14)), rows = Math.max(1, Math.floor((r.height - 5) / 5)), capacity = columns * rows, pages = Math.max(1, Math.ceil(apps.length / capacity));
-  d.page = Math.max(0, Math.min(d.page, pages - 1));
-  apps.slice(d.page * capacity, (d.page + 1) * capacity).forEach((app, i) => {
-    const x = r.x + i % columns * 14, y = r.y + 3 + Math.floor(i / columns) * 5, id = win.id + "-launch-" + app.id;
-    const hot = ui.focus === id || ui.pointer && ui.pointer.x >= x && ui.pointer.x < x + 13 && ui.pointer.y >= y && ui.pointer.y < y + 4;
-    const fg = hot ? ctx.theme.panel : ctx.theme.ink, bg = hot ? ctx.theme.selected : ctx.theme.panel;
-    ui.fill(x, y, 13, 4, " ", fg, bg);
-    iconText(appIcons[app.id]).split("\n").forEach((line, j) => ui.text(x + Math.floor((13 - line.length) / 2), y + j, line, fg, bg));
-    ui.text(x, y + 3, app.name.slice(0, 13).padEnd(13), fg, bg);
-    ui.region(id, app.name, x, y, 13, 4, () => ctx.activateApp(app.id), { tooltipAnchor: "button", tooltip: app.description });
+  let columns = 1;
+  scrollPane(ui, win.id + "-launcher-scroll", "Applications", { x: r.x, y: r.y + 3, width: r.width, height: Math.max(1, r.height - 4) }, {
+    primary: true, horizontal: false, measure: width => { columns = Math.max(1, Math.floor(width / 14)); return { width, height: Math.ceil(apps.length / columns) * 5 }; },
+    get: () => win.launchScroll ?? 0, set: (axis, value) => win.launchScroll = value,
+  }, (view, offset) => {
+    const start = Math.floor(offset.y / 5) * columns, end = Math.min(apps.length, Math.ceil((offset.y + view.height) / 5) * columns);
+    for (let i = start; i < end; i++) {
+      const app = apps[i], x = view.x + i % columns * 14, y = view.y + Math.floor(i / columns) * 5 - offset.y, id = win.id + "-launch-" + app.id;
+      const hot = ui.focus === id || ui.pointer && ui.pointer.x >= x && ui.pointer.x < x + 13 && ui.pointer.y >= y && ui.pointer.y < y + 4;
+      const fg = hot ? ctx.theme.panel : ctx.theme.ink, bg = hot ? ctx.theme.selected : ctx.theme.panel;
+      ui.fill(x, y, 13, 4, " ", fg, bg);
+      iconText(appIcons[app.id]).split("\n").forEach((line, j) => ui.text(x + Math.floor((13 - line.length) / 2), y + j, line, fg, bg));
+      ui.text(x, y + 3, app.name.slice(0, 13).padEnd(13), fg, bg);
+      ui.region(id, app.name, x, y, 13, 4, () => ctx.activateApp(app.id), { tooltipAnchor: "button", tooltip: app.description });
+    }
   });
-  const y = r.y + r.height - 1;
-  ui.button(win.id + "-prev", "<", r.x, y, 3, () => { d.page = (d.page + pages - 1) % pages; ctx.changed(); }, { disabled: pages === 1 });
-  ui.text(r.x + 4, y, `${d.page + 1}/${pages}  ${apps.length} apps`, undefined, undefined, r.width - 8);
-  ui.button(win.id + "-next", ">", r.x + r.width - 3, y, 3, () => { d.page = (d.page + 1) % pages; ctx.changed(); }, { disabled: pages === 1 });
+  ui.text(r.x, r.y + r.height - 1, `${apps.length} apps`, undefined, undefined, r.width);
 }
 function music(ctx, win, ui, r) {
   const d = win.data, p = ctx.music;
@@ -138,7 +148,9 @@ function music(ctx, win, ui, r) {
   }, { disabled: d.searching });
   ui.button(win.id + "-presets", "Presets", r.x + 13, y + 7, 10, () => { d.results = null; d.selected = 0; d.error = ""; ctx.changed(); });
   const list = d.results ?? radioPresets, count = Math.max(1, r.y + r.height - (y + 10) - 4);
-  list.slice(0, count).forEach((station, i) => ui.button(win.id + "-station-" + i, station.name, r.x, y + 9 + i, r.width, () => { d.selected = i; ctx.changed(); return p.play(station); }, { active: d.selected === i, tooltip: "Play " + station.name + ". Audio comes directly from the station." }));
+  scrollPane(ui, win.id + "-stations-scroll", "Radio stations", { x: r.x, y: y + 9, width: r.width, height: count }, {
+    primary: true, horizontal: false, measure: width => ({ width, height: list.length }), get: () => d.stationScroll ?? 0, set: (axis, value) => d.stationScroll = value,
+  }, (view, offset) => list.slice(offset.y, offset.y + view.height).forEach((station, i) => ui.button(win.id + "-station-" + (i + offset.y), station.name, view.x, view.y + i, view.width, () => { d.selected = i + offset.y; ctx.changed(); return p.play(station); }, { active: d.selected === i + offset.y, tooltip: "Play " + station.name + ". Audio comes directly from the station." })));
   const bottom = r.y + r.height - 3;
   field(ui, win.id + "-url", "Direct HTTPS audio URL", d.url, r.x, bottom, r.width, value => { d.url = value.slice(0, 2048); ctx.changed(); }, { placeholder: "Direct HTTPS audio URL", tooltip: "A direct HTTPS audio stream or file; webpage URLs do not play." });
   ui.button(win.id + "-open-url", "Play URL", r.x, bottom + 2, 12, () => p.play({ name: "Custom source", url: d.url }));

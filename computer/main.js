@@ -18,8 +18,10 @@ import { createDrawing, drawingSnapshot, drawingLayers, restoreDrawing } from ".
 import { appIcons, pinnedApps, dockGeometry } from "./icons.js";
 import { DockMotion } from "./dock-motion.js";
 import { paintIcon, iconColor } from "./icon-raster.js";
-import { helpLayout } from "../src/help.js";
+import { helpLayout, wrapHelp } from "../src/help.js";
 import { appHelp, interfaceHelp } from "./help.js";
+import { GridScrollbars, scrollPane } from "../playground/scrollbars.js";
+import { editorPointIndex } from "../src/text-viewport.js";
 import { MusicPlayer } from "./media.js";
 import { paintCalendar, evaluateCalculator } from "./utility-apps.js";
 import { isCreative, allCreativeApps } from "./creative/catalog.js";
@@ -60,6 +62,7 @@ let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], d
 let dockHover = null, terminalFocus = null, clockOpen = false, hoverCreative = null;
 const dockMotion = new DockMotion();
 let spaceUsed = false;
+let scrollbars;
 const navigationTouches = new Map();
 const today = new Date(), clockMonth = { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
 const scrollingApps = ["terminal", "files", "settings", "calculator", "calendar", "music", "clock"];
@@ -215,7 +218,7 @@ function openShellTarget(target, cwd) { if (applications.some(a => a.id === targ
 function menu(items, x = pointer?.x ?? 2, y = pointer?.y ?? 1, parent = null, input = menus.input) { stopEditing(); clockOpen = false; tooltips.dismiss(); menus.open(items, x, y, 0, parent, input); changed(); }
 function showDialog(data) {
   const returnFocus = ui.focus;
-  stopEditing(); menus.close(); clockOpen = false; terminalFocus = null;
+  endGesture(); stopEditing(); menus.close(); clockOpen = false; terminalFocus = null;
   dialog = { id: ++modalSerial, returnFocus, error: "", ...data };
   ui.focus = data.label ? "dialog-value" : data.saveClose ? "dialog-save" : "dialog-ok";
   changed();
@@ -484,6 +487,7 @@ function renderWindow(win, now) {
   const rect = manager.rect(win, now), x = Math.round(rect.x), y = Math.round(rect.y), full = !win.transition;
   const p = pointer && full ? { x: pointer.x - x, y: pointer.y - y } : null;
   const view = new ComputerUI(local); view.begin(theme, p); view.focus = ui.focus; view.keyboardFocus = ui.keyboardFocus; view.edit = ui.edit;
+  view.inputViews = win.inputViews ??= new Map(); view.invalidate = () => { changed(); persist(); };
   view.box(0, 0, w, h);
   view.region(`${win.id}-surface`, win.title, 0, 0, w, h, null, { block: true });
   view.clip = { x: 1, y: 2, width: w - 2, height: h - 3 };
@@ -494,10 +498,6 @@ function renderWindow(win, now) {
   view.button(`${win.id}-minimize`, "-", 5, 0, 3, () => { stopEditing(); manager.minimize(win, iconRect(dockApp(win)), settings.minimize); changed(); persist(); }, { hoverOnly: true, tooltip: "Minimize to the Dock. The document stays open." });
   view.button(`${win.id}-maximize`, win.maximized ? "=" : "+", 9, 0, 3, () => { stopEditing(); manager.maximize(win); changed(); persist(); }, { hoverOnly: true, tooltip: "Maximize within the desktop, or restore the previous size." });
   view.text(w - 2, h - 1, "◢");
-  if (scrollingApps.includes(win.app)) {
-    view.button(`${win.id}-scroll-up`, "^", 1, h - 1, 3, () => scrollWindow(win, -3), { tooltip: "Scroll up. Page Up also works." });
-    view.button(`${win.id}-scroll-down`, "v", 5, h - 1, 3, () => scrollWindow(win, 3), { tooltip: "Scroll down. Page Down also works." });
-  }
   if (["draw", "effects"].includes(win.app)) {
     const zoom = factor => { setViewportZoom(win, viewportZoom(win) * factor); changed(); persist(); };
     view.button(`${win.id}-zoom-out`, "-", 1, h - 1, 3, () => zoom(1 / 1.2), { tooltip: "Zoom out (-). Character size stays fixed." });
@@ -670,20 +670,22 @@ function paintHelp() {
     ui.overlayText(0, 1, "Enlarge to read help", screen.cols);
     ui.button("dialog-ok", "Close", 0, Math.max(0, screen.rows - 1), Math.min(9, screen.cols), () => dismissDialog(d)); return;
   }
-  const { x, y, width, height, bodyHeight, lines, maxScroll, scroll } = layout;
-  Object.assign(d, { scroll, helpMaxScroll: maxScroll, helpPage: bodyHeight });
+  const { x, y, width, height } = layout;
   ui.region("dialog-help-surface", d.title, x, y, width, height, null, { block: true });
   ui.box(x, y, width, height, d.title);
-  lines.slice(scroll, scroll + bodyHeight).forEach((line, i) => ui.text(x + 2, y + 2 + i, line, undefined, undefined, width - 4));
-  ui.region("dialog-help-text", "Help text", x + 1, y + 1, width - 2, height - 3, null, { helpScroll: true });
-  const footer = y + height - 2;
-  if (width >= 23 && maxScroll > 0) {
-    ui.button("dialog-help-up", "^", x + 1, footer, 3, () => scrollHelp(-bodyHeight), { disabled: scroll === 0, tooltip: "Previous help page. Page Up also works." });
-    ui.button("dialog-help-down", "v", x + 5, footer, 3, () => scrollHelp(bodyHeight), { disabled: scroll === maxScroll, tooltip: "Next help page. Page Down also works." });
-    const pages = Math.ceil(lines.length / bodyHeight), page = scroll === maxScroll ? pages : Math.floor(scroll / bodyHeight) + 1;
-    ui.text(x + 9, footer, `${page}/${pages}`, undefined, undefined, width - 18);
+  const pane = scrollPane(ui, "dialog-help-scroll", d.title, layout.paneRect, { primary: true, horizontal: false,
+    measure: width => ({ width, height: wrapHelp(d.text, width).length }), get: () => d.scroll, set: (axis, value) => d.scroll = value,
+  }, (view, offset) => {
+    const lines = wrapHelp(d.text, view.width);
+    lines.slice(offset.y, offset.y + view.height).forEach((line, i) => ui.text(view.x, view.y + i, line, undefined, undefined, view.width));
+    ui.region("dialog-help-text", "Help text", view.x, view.y, view.width, view.height, null, { helpScroll: true });
+  });
+  d.helpMaxScroll = pane.maxY; d.helpPage = pane.rect.height;
+  if (pane.maxY > 0) {
+    const pages = Math.ceil(pane.content.height / pane.rect.height), page = d.scroll === pane.maxY ? pages : Math.floor(d.scroll / pane.rect.height) + 1;
+    ui.text(x + 2, y + height - 2, `${page}/${pages}`, undefined, undefined, Math.max(1, width - 13));
   }
-  ui.button("dialog-ok", "Close", width >= 23 ? x + width - 8 : x + 2, footer, width >= 23 ? 7 : width - 4, () => dismissDialog(d));
+  ui.button("dialog-ok", "Close", width >= 23 ? x + width - 8 : x + 2, y + height - 2, width >= 23 ? 7 : width - 4, () => dismissDialog(d));
 }
 function paintSearch() {
   const d = dialog, width = Math.min(72, screen.cols - 2), height = Math.max(8, Math.min(19, screen.rows - 3));
@@ -721,11 +723,11 @@ function render(now = performance.now()) {
   idle.tick(now, !!gesture || composing);
   dockMotion.tick(idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || idle.state !== "active");
   if (idle.state !== previousIdle) {
-    if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
+    if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
     if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = candidates[Math.floor(Math.random() * candidates.length)].id; saverStart = time; stopEditing(); menus.close(); }
     previousIdle = idle.state; tooltips.dismiss();
   }
-  ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd } : null;
+  ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
   buffer.clearAll();
   for (let y = 0; y < screen.rows; y++) for (let x = 0; x < screen.cols; x++) buffer.set(x, y, " ", theme.foreground, theme.background);
   if (idle.state === "saver") {
@@ -749,10 +751,11 @@ function render(now = performance.now()) {
     }
   }
   const region = pointer ? ui.hit(pointer.x, pointer.y) : null;
-  cursor.set(idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? "resize-x" : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.resizeWindow ? "resize-x" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
+  scrollbars?.refresh();
+  cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? "resize-x" : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.resizeWindow ? "resize-x" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
-  ui.describe(semantics, stage, r => { if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
+  ui.describe(semantics, stage, r => { if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
@@ -770,15 +773,16 @@ function render(now = performance.now()) {
   }
 }
 
-function updateSelection() { if (fieldEdit) { ui.edit = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd }; changed(); } }
+function updateSelection() { if (fieldEdit) { ui.edit = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; changed(); } }
 function activateInput(region, point) {
   if (region.disabled) return;
   const same = fieldEdit?.id === region.id, previousCaret = editor.selectionStart;
   fieldEdit = region; ui.focus = region.id; editor.value = region.value ?? "";
   editor.setAttribute("aria-label", region.label); editor.setAttribute("aria-multiline", String(!!region.multiline));
   editor.focus({ preventScroll: true });
-  let at = same ? previousCaret : editor.value.length;
+  let at = same || lastInput?.id === region.id ? previousCaret : editor.value.length;
   if (point && region.inline) at = clamp((point.y - region.y + region.firstLine) * region.width + point.x - region.x - region.prompt.length, 0, editor.value.length);
+  else if (point && region.editorViewport) at = editorPointIndex(editor.value, region, point);
   else if (point) {
     const lines = editor.value.split("\n"), caretLine = same && ui.edit ? editor.value.slice(0, ui.edit.start).split("\n").length - 1 : 0;
     const firstLine = Math.max(0, caretLine - region.height + 1), lineIndex = clamp(point.y - region.y + firstLine, 0, lines.length - 1);
@@ -786,16 +790,19 @@ function activateInput(region, point) {
     const offset = lineIndex === caretLine ? Math.max(0, previous - region.width + 3) : 0;
     at = lines.slice(0, lineIndex).reduce((n, s) => n + s.length + 1, 0) + clamp(point.x - region.x - 1 + offset, 0, lines[lineIndex].length);
   }
-  editor.setSelectionRange(at, at); updateSelection(); changed();
+  if (!point && lastInput?.id === region.id) editor.setSelectionRange(lastInput.start, lastInput.end, lastInput.direction);
+  else editor.setSelectionRange(at, at);
+  updateSelection(); changed();
 }
 function selectionIndex(region, p) {
   if (region.inline) return clamp((Math.floor(p.fy) - region.y + region.firstLine) * region.width + Math.floor(p.fx) - region.x - region.prompt.length, 0, editor.value.length);
+  if (region.editorViewport) return editorPointIndex(editor.value, region, p);
   const value = editor.value, lines = value.split("\n"), caretLine = value.slice(0, editor.selectionStart).split("\n").length - 1;
   const first = Math.max(0, caretLine - region.height + 1), line = clamp(Math.floor(p.fy - region.y) + first, 0, lines.length - 1);
   return lines.slice(0, line).reduce((n, s) => n + s.length + 1, 0) + clamp(Math.floor(p.fx - region.x - 1), 0, lines[line].length);
 }
 function stopEditing() {
-  if (fieldEdit) lastInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
+  if (fieldEdit) lastInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, direction: editor.selectionDirection, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
   fieldEdit = null; ui.edit = null;
   if (document.activeElement === editor) { editor.blur(); stage.focus({ preventScroll: true }); }
 }
@@ -844,6 +851,7 @@ function drawLine(win, a, b) {
 }
 function creativePoint(win, p) { const r = win.data.canvas; return p && r ? { x: (p.fx - win.bounds.x - r.x) / r.width, y: (p.fy - win.bounds.y - r.y) / r.height } : null; }
 function endGesture() {
+  scrollbars?.cancel();
   const previous = gesture, captures = new Set([...navigationTouches.keys(), previous?.id].filter(Number.isInteger));
   gesture = null; navigationTouches.clear();
   for (const id of captures) if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id);
@@ -868,10 +876,14 @@ function pinchView(start = false) {
   }
   changed();
 }
-function scrollWindow(win, delta) { win.data.scroll = Math.max(0, (win.data.scroll ?? 0) + (win.app === "terminal" ? -delta : delta)); changed(); persist(); }
+function scrollWindow(win, delta, page = false) {
+  const model = ui.regions.find(r => r.win === win && r.scrollView?.primary && r.scrollView.models.y?.max > 0)?.scrollView.models.y;
+  if (model) model.set(model.get() + delta * (page ? Math.max(1, model.viewport - 1) : 1));
+  changed(); persist();
+}
 function wake(event) {
   const consumed = idle.activity();
-  if (consumed) { if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd }; stopEditing(); menus.close(); wakeGuardUntil = performance.now() + 280; event?.preventDefault(); tooltips.dismiss(); changed(); }
+  if (consumed) { if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; stopEditing(); menus.close(); wakeGuardUntil = performance.now() + 280; event?.preventDefault(); tooltips.dismiss(); changed(); }
   return consumed;
 }
 listen(stage, "pointerdown", e => {
@@ -910,8 +922,8 @@ listen(stage, "pointerdown", e => {
   if (r?.disabled) return;
   ui.focus = r?.id ?? null;
   if (double && r?.open) { guard(r.open); lastClick = null; changed(); persist(); return; }
-  if (e.pointerType === "touch" && r?.win && scrollingApps.includes(r.win.app) && !r.dragWindow && !r.resizeWindow) {
-    gesture = { kind: "touch-scroll", id: e.pointerId, win: r.win, region: r, double, y: pointer.fy, scroll: r.win.data.scroll ?? 0, moved: false };
+  if (e.pointerType === "touch" && r?.win && r.scrollParentId && !r.dragWindow && !r.resizeWindow) {
+    gesture = { kind: "touch-scroll", id: e.pointerId, win: r.win, region: r, double, y: pointer.fy, model: ui.regions.find(v => v.id === r.scrollParentId + "-view")?.scrollView.models.y, scroll: ui.regions.find(v => v.id === r.scrollParentId + "-view")?.scrollView.models.y?.get() ?? 0, moved: false };
   } else if (r?.dragWindow) {
     const win = r.dragWindow;
     if (win.maximized) { manager.maximize(win); win.transition = null; }
@@ -972,7 +984,7 @@ listen(stage, "pointermove", e => {
         else g.last = null;
       }
     }
-    else if (gesture.kind === "touch-scroll") { const delta = p.fy - gesture.y; if (Math.abs(delta) > 0.4) gesture.moved = true; if (gesture.moved) gesture.win.data.scroll = Math.max(0, Math.round(gesture.scroll + (gesture.win.app === "terminal" ? 1 : -1) * delta)); }
+    else if (gesture.kind === "touch-scroll") { const delta = p.fy - gesture.y; if (Math.abs(delta) > 0.4) gesture.moved = true; if (gesture.moved) gesture.model?.set(Math.round(gesture.scroll - delta)); }
     else if (gesture.kind === "selection") { const to = selectionIndex(gesture.region, p); editor.setSelectionRange(Math.min(gesture.anchor, to), Math.max(gesture.anchor, to)); updateSelection(); }
     else if (gesture.kind === "creative") guard(() => creative.pointer(gesture.win, "move", creativePoint(gesture.win, p)));
     else if (gesture.kind === "draw") {
@@ -1105,7 +1117,11 @@ listen(stage, "keydown", e => {
     if (e.key === "Tab") {
       e.preventDefault(); if (fieldEdit.code) { editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
       else if (fieldEdit.terminal) { editor.value = fieldEdit.terminal.data.shell.complete(editor.value); editor.setSelectionRange(editor.value.length, editor.value.length); editor.dispatchEvent(new Event("input")); }
-      else { stopEditing(); ui.focus = ui.controls().find(r => r.id !== fieldEdit?.id)?.id; } return;
+      else {
+        const controls = ui.controls(), i = controls.findIndex(r => r.id === fieldEdit.id);
+        const next = controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];
+        stopEditing(); ui.focus = next?.id; if (next?.input) activateInput(next);
+      } return;
     }
     if (fieldEdit.terminal && ["ArrowUp", "ArrowDown"].includes(e.key)) {
       e.preventDefault(); const d = fieldEdit.terminal.data; d.historyIndex = clamp(d.historyIndex + (e.key === "ArrowUp" ? -1 : 1), 0, d.shell.history.length);
@@ -1121,7 +1137,7 @@ listen(stage, "keydown", e => {
   if (mod && key === "n") { e.preventDefault(); guard(() => openApp(active?.app === "program" ? "files" : active?.app ?? "files")); return; }
   if (e.ctrlKey && key === "c" && active) { e.preventDefault(); stopFor(active); return; }
   if (mod && key === "z" && active?.app === "draw") { e.preventDefault(); if (e.shiftKey) redoDrawing(active); else undoDrawing(active); return; }
-  if (["PageDown", "PageUp"].includes(e.key) && active && scrollingApps.includes(active.app)) { e.preventDefault(); scrollWindow(active, e.key === "PageDown" ? 6 : -6); return; }
+  if (["PageDown", "PageUp"].includes(e.key) && active && ui.regions.some(r => r.win === active && r.scrollView?.primary && r.scrollView.models.y?.max > 0)) { e.preventDefault(); scrollWindow(active, e.key === "PageDown" ? 1 : -1, true); return; }
   if (active?.app === "calculator" && !mod && !e.altKey) {
     if (/^[0-9.+*/%()^\-]$/.test(e.key) || e.key === "Backspace") { e.preventDefault(); active.data.expression = e.key === "Backspace" ? active.data.expression.slice(0, -1) : (active.data.expression + e.key).slice(0, 512); ui.focus = null; return; }
     if (e.key === "Enter" && !ui.focus) { e.preventDefault(); evaluateCalculator(active, changed); return; }
@@ -1130,7 +1146,11 @@ listen(stage, "keydown", e => {
     if (creative.key(active, e.key)) { e.preventDefault(); persist(); return; }
     if (e.code === "Space" && ui.focus === active.id + "-field") { e.preventDefault(); if (!e.repeat) guard(() => creative.toggle(active)); return; }
   }
-  if (e.key === "Tab") { e.preventDefault(); const controls = ui.controls(), i = controls.findIndex(r => r.id === ui.focus); ui.focus = controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length]?.id; return; }
+  if (e.key === "Tab") {
+    e.preventDefault(); const controls = ui.controls(), i = controls.findIndex(r => r.id === ui.focus);
+    const next = controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];
+    ui.focus = next?.id; if (next?.input) activateInput(next); return;
+  }
   if (drawCaret?.win === active && active?.app === "draw" && active.data.tool === "text") {
     if (e.key === "Enter") { e.preventDefault(); drawCaret.x = drawCaret.startX; drawCaret.y++; }
     else if (e.key === "Backspace") { e.preventDefault(); active.data.cells.delete(`${--drawCaret.x},${drawCaret.y}`); }
@@ -1208,7 +1228,7 @@ function animate(now) {
     wakeTimer = setTimeout(changed, Math.max(10, wait));
   }
 }
-function dispose() { if (disposed) return; saveSession(); disposed = true; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); screen.dispose(); cursor.dispose(); editor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
+function dispose() { if (disposed) return; saveSession(); disposed = true; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); editor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
   refreshSearch();
@@ -1227,6 +1247,13 @@ function filesChanged(change) {
 }
 try { fs = new VirtualFileSystem({ onChange: filesChanged }); await fs.ready; }
 catch (error) { fs?.dispose(); fs = new VirtualFileSystem({ adapter: new MemoryFiles(), onChange: filesChanged }); await fs.ready; message("Temporary session: browser storage could not open. Export files before leaving. " + error.message); }
+scrollbars = new GridScrollbars({ stage, ui: () => ui, point: (x, y, event) => {
+  lastClient = { x, y }; cursorVisible = event?.pointerType !== "touch"; recalculatePointer(); idle.activity(); return pointer ?? screen.relative(x, y);
+}, changed, cellWidth: () => screen.cellWidth, cellHeight: () => screen.cellHeight,
+blocked: () => disposed || !!gesture || menus.opened || clockOpen || idle.state !== "active" || composing,
+beforeScroll: () => tooltips.dismiss(),
+beforeStart: region => { endGesture(); stopEditing(); tooltips.dismiss(); if (region.win) manager.focus(region.win); } });
+ui.invalidate = () => { changed(); persist(); };
 manager = new WindowManager(workArea(), { reducedMotion: !settings.motion || mediaMotion.matches });
 jobs = new ProgramJobs({ fs, palette: () => theme, command: programCommand, changed });
 await measureFont();
@@ -1249,6 +1276,6 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
 if (manager.active?.minimized) manager.nextFocus(manager.active);
 render();
 if (upgradingPreferences) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

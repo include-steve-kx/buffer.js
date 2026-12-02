@@ -1,4 +1,7 @@
 import { castWindowShadow } from "../src/shadows.js";
+import { scrollPane, scrollViewportId } from "./scrollbars.js";
+import { textMetrics, textCaret } from "../src/text-viewport.js";
+import { scrollClamp } from "../src/scrollbar.js";
 // These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
 const luminance = (color) => {
   const hex = /^#([\da-f]{6})$/i.exec(color ?? "");
@@ -15,12 +18,15 @@ export class TextUI {
     this.regions = [];
     this.focus = null;
     this.keyboardFocus = false;
+    this.inputViews = new Map();
   }
   begin(theme, pointer) {
     this.theme = theme;
     this.pointer = pointer;
     this.regions = [];
     this.clip = null;
+    this.scrollScope = null;
+    this.scrollOwner = null;
   }
   contains(x, y) {
     const c = this.clip;
@@ -104,6 +110,8 @@ export class TextUI {
       width: right - left,
       height: bottom - top,
       action,
+      scrollParentId: this.scrollScope,
+      window: this.scrollOwner,
       ...options,
     };
     this.regions.push(r);
@@ -126,8 +134,10 @@ export class TextUI {
   }
   describe(root, stage, activate) {
     const controls = this.controls();
+    const viewports = new Map(this.regions.filter(r => r.scrollView).map(r => [r.scrollView.id, r.scrollView]));
+    for (const r of controls) if (r.scrollbar) viewports.set(r.scrollbar.pane.id, r.scrollbar.pane);
     const key = JSON.stringify(
-      controls.map((r) => [
+      [...viewports.keys(), ...controls.map((r) => [
         r.id,
         r.label,
         r.value,
@@ -135,17 +145,23 @@ export class TextUI {
         r.checked,
         r.current,
         r.tooltip,
-      ]),
+        r.scrollParentId,
+        r.scrollbar?.model.axis,
+        r.min, r.max,
+      ])],
     );
     if (key !== this.descriptionKey) {
       this.descriptionKey = key;
       root.replaceChildren(
+        ...[...viewports.values()].map(v => {
+          const el = document.createElement("span"); el.id = scrollViewportId(v.id); el.setAttribute("role", "region"); el.setAttribute("aria-label", v.label); return el;
+        }),
         ...controls.map((r) => {
           const el = document.createElement("span");
           el.id = "grid-control-" + r.id.replace(/[^a-z0-9-]/gi, "-");
           el.setAttribute(
             "role",
-            r.input ? "textbox" : r.drag ? "slider" : "button",
+            r.scrollbar ? "scrollbar" : r.input ? "textbox" : r.drag ? "slider" : "button",
           );
           el.setAttribute("aria-label", r.description ?? r.label);
           if (r.tooltip) el.setAttribute("aria-description", r.tooltip);
@@ -155,10 +171,14 @@ export class TextUI {
             el.setAttribute("aria-multiline", String(r.multiline));
             el.textContent = r.value;
           }
-          if (r.drag) {
+          if (r.drag || r.scrollbar) {
             el.setAttribute("aria-valuemin", r.min);
             el.setAttribute("aria-valuemax", r.max);
             el.setAttribute("aria-valuenow", r.current);
+          }
+          if (r.scrollbar) {
+            el.setAttribute("aria-controls", scrollViewportId(r.scrollbar.pane.id));
+            el.setAttribute("aria-orientation", r.scrollbar.model.axis === "x" ? "horizontal" : "vertical");
           }
           el.addEventListener("click", () => activate?.(r));
           return el;
@@ -210,11 +230,12 @@ export class TextUI {
         ? this.theme.panel
         : this.theme.ink;
     const bg = active ? this.theme.selected : this.theme.panel;
-    const content = [...String(label).trim()]
+    const displayLabel = options.textOffset ? [...String(label)].slice(options.textOffset).join("") : label;
+    const content = [...String(displayLabel).trim()]
       .slice(0, Math.max(0, w - 2))
       .join("");
     let str = options.bare
-      ? String(label)
+      ? String(displayLabel)
       : "[" +
         content
           .padStart(Math.floor((w - 2 + content.length) / 2))
@@ -241,6 +262,7 @@ export class TextUI {
     );
   }
   input(id, label, value, x, y, w, onInput, options = {}) {
+    if (options.multiline) return this.multilineInput(id, label, String(value), x, y, w, onInput, options);
     const focused = this.focus === id;
     const h = options.multiline ? (options.height ?? 3) : 1;
     this.fill(x, y, w, h);
@@ -299,6 +321,41 @@ export class TextUI {
       onInput,
       multiline: !!options.multiline,
     });
+  }
+  multilineInput(id, label, value, x, y, w, onInput, options) {
+    const h = Math.max(1, options.height ?? 3), focused = this.focus === id;
+    let state = this.inputViews.get(id);
+    if (!state) { state = { x: 0, y: 0 }; this.inputViews.set(id, state); }
+    if (state.metrics?.value !== value) state.metrics = { ...textMetrics(value), value };
+    const metrics = state.metrics, edit = focused && this.edit?.id === id ? this.edit : null;
+    const bg = focused ? this.theme.accent : this.theme.panel;
+    this.fill(x, y, w, h, " ", this.theme.ink, bg);
+    for (let j = 0; j < h; j++) { this.text(x, y + j, "│", this.theme.ink, bg); this.text(x + w - 1, y + j, "│", this.theme.ink, bg); }
+    const paneId = id + "-editor";
+    const pane = scrollPane(this, paneId, label, { x: x + 1, y, width: Math.max(1, w - 2), height: h }, {
+      measure: () => ({ width: metrics.width, height: metrics.height }), get: axis => state[axis], set: (axis, value) => { state[axis] = value; state.manual = true; },
+    }, (rect, offset, content, models) => {
+      const active = edit?.active ?? edit?.start;
+      if (edit && (state.caret !== active || state.seenValue !== value || !state.manual && (state.width !== rect.width || state.height !== rect.height))) {
+        const caret = textCaret(metrics, active);
+        state.x = scrollClamp(caret.x < state.x ? caret.x : caret.x >= state.x + rect.width ? caret.x - rect.width + 1 : state.x, models.x.max);
+        state.y = scrollClamp(caret.y < state.y ? caret.y : caret.y >= state.y + rect.height ? caret.y - rect.height + 1 : state.y, models.y.max);
+        state.caret = active; state.seenValue = value; state.manual = false;
+      }
+      state.width = rect.width; state.height = rect.height;
+      for (let j = 0; j < rect.height; j++) {
+        const line = metrics.lines[j + state.y]; if (!line) continue;
+        const visible = line.cells.slice(state.x, state.x + rect.width); while (visible.length < rect.width) visible.push(" ");
+        this.text(rect.x, rect.y + j, visible.join(""), this.theme.ink, bg, rect.width);
+        if (edit) for (let i = 0; i < rect.width; i++) {
+          const at = line.indices[Math.min(line.indices.length - 1, state.x + i)];
+          if (at >= edit.start && at < edit.end || edit.start === edit.end && at === active && state.x + i < line.indices.length)
+            this.text(rect.x + i, rect.y + j, line.cells[state.x + i] ?? " ", this.theme.panel, this.theme.selected);
+        }
+      }
+    });
+    return this.region(id, label, x, y, pane.rect.width + 1, pane.rect.height, null, { input: true, multiline: true, value, onInput,
+      scrollParentId: paneId, editorViewport: { x: 1, y: 0, width: pane.rect.width, height: pane.rect.height, state, models: pane.models } });
   }
   slider(id, label, value, min, max, x, y, w, onInput) {
     const n = Math.max(1, w - 2),

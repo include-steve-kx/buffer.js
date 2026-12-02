@@ -1,3 +1,5 @@
+import { scrollPane } from "../../playground/scrollbars.js";
+import { wrapHelp } from "../../src/help.js";
 import { iconText } from "../icon-raster.js";
 import { creativeById, allCreativeApps, creativeCategories } from "./catalog.js";
 import { createCreative, creativeSnapshot, projectDocument, clone, parseProject, key, clamp } from "./models.js";
@@ -116,23 +118,29 @@ export function renderPlayroom(ctx, win, ui, r) {
   const d = win.data, v = appView(ctx, win, ui, r);
   const launch = () => { const app = allCreativeApps.find(a => a.id === d.selected); if (app) ctx.activateApp(app.id); };
   v.button("open", "Open", launch);
-  v.choices("category", d.category, creativeCategories, "category", { apply: () => d.page = 0 });
+  v.choices("category", d.category, creativeCategories, "category", { apply: () => { d.page = 0; win.pieceScroll = 0; } });
   v.button("random", "Surprise", () => { const apps = allCreativeApps.filter(a => d.category === "All" || a.category === d.category); ctx.activateApp(apps[Math.floor(Math.random() * apps.length)].id); }, { tooltip: "Open a random piece from this category." });
   const body = v.body({ interactive: false }), apps = allCreativeApps.filter(a => (d.category === "All" || a.category === d.category) && (a.name + " " + a.description).toLowerCase().includes(d.query.toLowerCase()));
-  v.field("prompt", "Find or launch a piece", d.query, { ...body, height: 1 }, s => { d.query = s.slice(0, 80); d.page = 0; }, { max: 80, submit: () => { const first = allCreativeApps.find(a => (d.category === "All" || a.category === d.category) && (a.name + " " + a.description).toLowerCase().includes(d.query.toLowerCase())); if (first) ctx.activateApp(first.id); }, tooltip: "Type a piece name and press Enter to launch, or browse below." });
+  v.field("prompt", "Find or launch a piece", d.query, { ...body, height: 1 }, s => { d.query = s.slice(0, 80); d.page = 0; win.pieceScroll = 0; }, { max: 80, submit: () => { const first = allCreativeApps.find(a => (d.category === "All" || a.category === d.category) && (a.name + " " + a.description).toLowerCase().includes(d.query.toLowerCase())); if (first) ctx.activateApp(first.id); }, tooltip: "Type a piece name and press Enter to launch, or browse below." });
   if (!d.query && ui.focus !== win.id + "-prompt") ui.text(body.x + 1, body.y, "Type a piece name...", ctx.theme.ink, ctx.theme.panel, body.width - 2);
-  const wide = r.width >= 60, listWidth = wide ? Math.floor(r.width * 0.56) : r.width, height = Math.max(1, body.height - 3), pages = Math.max(1, Math.ceil(apps.length / height)); d.page = clamp(d.page, 0, pages - 1);
-  apps.slice(d.page * height, (d.page + 1) * height).forEach((app, i) => ui.button(win.id + "-piece-" + app.id, app.name, body.x, body.y + 2 + i, listWidth, v.change(() => d.selected = app.id), { bare: true, active: d.selected === app.id, open: launch.bind(null), tooltip: app.description }));
-  // An Enter/double-click opens the row it belongs to, independently of selection.
-  for (const region of ui.regions) if (region.id.startsWith(win.id + "-piece-")) { const id = region.id.slice((win.id + "-piece-").length); region.open = () => ctx.activateApp(id); }
+  const wide = r.width >= 60, listWidth = wide ? Math.floor(r.width * .56) : r.width, height = Math.max(1, body.height - 3);
+  scrollPane(ui, win.id + "-pieces-scroll", "Creative pieces", { x: body.x, y: body.y + 2, width: listWidth, height }, {
+    primary: true, horizontal: false, measure: width => ({ width, height: apps.length }), get: () => win.pieceScroll ?? 0, set: (axis, value) => win.pieceScroll = value,
+  }, (view, offset) => apps.slice(offset.y, offset.y + view.height).forEach((app, i) => ui.button(win.id + "-piece-" + app.id, app.name, view.x, view.y + i, view.width, v.change(() => d.selected = app.id), { bare: true, active: d.selected === app.id, open: () => ctx.activateApp(app.id), tooltip: app.description })));
   if (wide) {
     const app = allCreativeApps.find(a => a.id === d.selected) ?? apps[0], x = body.x + listWidth + 2, width = body.width - listWidth - 2;
-    ui.fill(x - 1, body.y + 2, width + 1, body.height - 2);
-    if (app) { iconText(app.icon).split("\n").forEach((line, i) => v.text(x + 1, body.y + 3 + i, line, "foreground", true)); v.text(x, body.y + 6, app.name, "foreground", true, width); ui.wrap(x, body.y + 8, app.description + " " + app.help, width, Math.max(0, body.height - 8)); }
+    ui.fill(x - 1, body.y + 2, width + 1, Math.max(1, body.height - 2));
+    if (app) {
+      if (win.previewSelection !== app.id) { win.previewSelection = app.id; win.previewScroll = 0; }
+      let lines = [];
+      const icons = iconText(app.icon).split("\n");
+      scrollPane(ui, win.id + "-preview-scroll", "Piece details", { x, y: body.y + 2, width, height: Math.max(1, body.height - 2) }, {
+        horizontal: false, measure: width => { lines = [...icons, "", app.name, "", ...wrapHelp(app.description + "\n\n" + app.help, width)]; return { width, height: lines.length }; },
+        get: () => win.previewScroll ?? 0, set: (axis, value) => win.previewScroll = value,
+      }, (view, offset) => lines.slice(offset.y, offset.y + view.height).forEach((line, i) => ui.text(view.x, view.y + i, line, undefined, undefined, view.width)));
+    }
   }
   if (!apps.length) v.text(body.x + 1, body.y + 3, "No pieces match. Clear the search.", "foreground", false, body.width - 2);
-  const yy = r.y + r.height - 1;
-  ui.button(win.id + "-prev", "<", r.x, yy, 3, v.change(() => d.page = (d.page + pages - 1) % pages), { disabled: pages === 1 });
-  ui.text(r.x + 4, yy, `${d.page + 1}/${pages}  ${apps.length} pieces`, undefined, undefined, r.width - 8);
-  ui.button(win.id + "-next", ">", r.x + r.width - 3, yy, 3, v.change(() => d.page = (d.page + 1) % pages), { disabled: pages === 1 });
+  ui.text(r.x, r.y + r.height - 1, `${apps.length} pieces`, undefined, undefined, r.width);
+
 }

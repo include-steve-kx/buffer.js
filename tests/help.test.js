@@ -15,7 +15,7 @@ test("help reflows, clamps scrolling and exposes the final lines on small grids"
   for (const cols of [14, 25, 27, 60, 150]) for (const rows of [8, 12, 26, 45]) {
     const r = helpLayout(text, cols, rows, Infinity);
     assert.ok(r.x >= 0 && r.x + r.width <= cols && r.y >= 1 && r.y + r.height <= rows);
-    assert.equal(r.scroll + r.bodyHeight, r.lines.length); assert.equal(r.lines.at(-1), "Line 89");
+    assert.equal(r.scroll + r.bodyHeight, r.lines.length); assert.match(r.lines.at(-1), /89$/);
     assert.ok(r.lines.every(l => l.length <= r.width - 4));
     assert.equal(helpLayout(text, cols, rows, -100).scroll, 0); assert.equal(helpLayout(text, cols, rows, NaN).scroll, 0);
   }

@@ -17,7 +17,12 @@ export function tokenize(line) {
 }
 export class Shell {
   constructor(fs, services = {}) { this.fs = fs; this.services = services; this.cwd = fs.stat("/Home")?.type === "dir" ? "/Home" : "/"; this.history = []; this.output = []; }
-  print(text) { this.output.push(...String(text).replace(/\r/g, "").split("\n")); this.output = this.output.slice(-600); this.services.changed?.(); }
+  get output() { return this._output; }
+  set output(lines) { this._output = lines; this.outputBase = 0; this.outputEpoch = (this.outputEpoch ?? 0) + 1; }
+  print(text) {
+    const lines = this.output.concat(String(text).replace(/\r/g, "").split("\n")), removed = Math.max(0, lines.length - 600);
+    this._output = lines.slice(removed); this.outputBase += removed; this.services.changed?.();
+  }
   complete(line) {
     const commands = ["help", "pwd", "ls", "cd", "mkdir", "touch", "cat", "echo", "cp", "mv", "rm", "clear", "open", "run", "ps", "kill"];
     const word = line.match(/[^\s]*$/)?.[0] ?? "";

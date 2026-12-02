@@ -24,6 +24,8 @@ import { GridMenus } from "./menus.js";
 import { GridTooltips } from "./tooltips.js";
 import { wrapHelp } from "../src/help.js";
 import { workspaceHelp, helpPanels } from "./help-topics.js";
+import { GridScrollbars, scrollPane } from "./scrollbars.js";
+import { editorPointIndex } from "../src/text-viewport.js";
 import { displayDefaults, displaySettings } from "../src/display-model.js";
 import { displayEffectItems } from "./display-controls.js";
 import { preferenceDefaults, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
@@ -86,6 +88,7 @@ let pointer = null,
 const pointers = new Map(),
   windows = new Map();
 let windowSerial = 0, fontLoadSerial = 0;
+let scrollbars;
 const camera = new WorldCamera();
 const screen = new TerminalScreen(stage, { menuPadding: menuPaddingPx, onResize: () => (dirty = true), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); dirty = true; } });
 const buffer = screen.buffer,
@@ -1079,65 +1082,33 @@ function drawWindow(win, paint) {
     );
     top += 3;
   }
-  win.scroll = Math.max(
-    0,
-    Math.min(
-      win.scroll,
-      Math.max(0, (win.contentHeight ?? 0) - (y + h - 2 - top)),
-    ),
-  );
-  rect.contentTop = top;
-  rect.contentHeight = y + h - 2 - top;
-  ui.clip = {
-    x: x + 1,
-    y: top,
-    width: w - 2,
-    height: Math.max(0, y + h - 1 - top),
-  };
-  paint(x + 2, top - Math.round(win.scroll), w - 4, rect.contentHeight, rect);
-  ui.clip = null;
-  if ((win.contentHeight ?? 0) > rect.contentHeight) {
-    const max = win.contentHeight - rect.contentHeight;
-    ui.region(
-      "scroll-up-" + win.id,
-      "Scroll up",
-      x + w - 2,
-      y + 1,
-      1,
-      1,
-      () => {
-        win.scroll = Math.max(0, win.scroll - 4);
-        dirty = true;
-      },
-    );
-    ui.region(
-      "scroll-down-" + win.id,
-      "Scroll down",
-      x + w - 2,
-      y + h - 2,
-      1,
-      1,
-      () => {
-        win.scroll = Math.min(max, win.scroll + 4);
-        dirty = true;
-      },
-    );
-    ui.text(
-      x + w - 2,
-      y + 1,
-      win.scroll > 0 ? "▲" : " ",
-      theme.ink,
-      theme.panel,
-    );
-    ui.text(
-      x + w - 2,
-      y + h - 2,
-      win.scroll < max ? "▼" : " ",
-      theme.ink,
-      theme.panel,
-    );
-  }
+  const pane = scrollPane(ui, "panel-" + win.id + "-scroll", win.title, { x: x + 1, y: top, width: w - 2, height: Math.max(1, y + h - 2 - top) }, {
+    owner: win, primary: true, horizontal: win.id === "code",
+    measure: width => {
+      if (win.id === "help") { win.helpLines = wrapHelp(workspaceHelp(state, win.helpTopic).text, Math.max(1, width - 2)); win.contentHeight = win.helpLines.length; }
+      else if (win.id === "controls") win.contentHeight = state.mode === "effects" ? 33 : 44;
+      else if (win.id === "display") win.contentHeight = 22;
+      else if (win.id === "art-import") win.contentHeight = 25;
+      else if (win.id === "machines") win.contentHeight = machines.length * 4 + machineReferences.length * 3 + 5;
+      else if (win.id === "sprites") {
+        const columns = width - 2 >= 48 ? 3 : 2;
+        const count = sprites.filter(s => (s.name + " " + s.category).toLowerCase().includes((win.query ?? "").toLowerCase())).length;
+        win.contentHeight = 7 + Math.ceil(count / columns) * 8;
+      }
+      else if (win.id === "code") win.contentHeight = drawingApiExample.split("\n").length;
+      else if (win.id === "layers") win.contentHeight = layers.layers.length * 2;
+      else if (win.id === "rule") win.contentHeight = 14;
+      else win.contentHeight ??= 17;
+      return { width: win.id === "code" ? Math.max(...drawingApiExample.split("\n").map(l => l.length)) + 2 : width, height: win.contentHeight };
+    }, get: axis => axis === "x" ? win.scrollX ?? 0 : win.scroll ?? 0,
+    set: (axis, value) => { if (axis === "x") win.scrollX = value; else win.scroll = value; },
+  }, (view, offset) => {
+    rect.contentTop = view.y; rect.contentHeight = view.height;
+    paint(view.x + 1 - offset.x, view.y - offset.y, Math.max(1, view.width - 2), view.height, rect);
+  });
+  rect.scrollView = pane.descriptor;
 }
+
 function button(id, label, x, y, w, fn) {
   return ui.button(id, label, x, y, w, () => {
     guard(fn);
@@ -1492,16 +1463,11 @@ function paintExtra(win, x, y, w, h) {
     });
   }
 }
+const drawingApiExample = "buffer.set(2, 3, '@', 'cyan');\nbuffer.draw();\n\nconst layer = layers.add('Notes',\n  { zIndex: 35 });\nlayer.writeText(4, 5, 'HELLO');\nlayer.sprite(10, 8, sprites[0]);\n\nlayer.clearCell(10, 8);\n\n// window.bufferDesktop";
 function paintOther(win, x, y, w, h) {
   if (win.id === "help") {
     win.helpLines.forEach((line, i) => ui.text(x, y + i, line, undefined, undefined, w)); return;
   }
-  win.contentHeight =
-    win.id === "layers"
-      ? layers.layers.length * 2
-      : win.id === "rule"
-        ? 14
-        : 17;
   if (["display", "art-import", "machines"].includes(win.id))
     return paintExtra(win, x, y, w, h);
   if (win.id === "sprites") {
@@ -1511,41 +1477,8 @@ function paintOther(win, x, y, w, h) {
         .toLowerCase()
         .includes(win.query.toLowerCase()),
     );
-    const columns = w >= 48 ? 3 : 2,
-      perPage = columns * Math.max(1, Math.floor((h - 6) / 8));
-    win.page = Math.max(
-      0,
-      Math.min(win.page, Math.max(0, Math.ceil(matches.length / perPage) - 1)),
-    );
-    const start = win.page * perPage;
-    button(
-      "sprites-prev",
-      "<",
-      x,
-      y,
-      3,
-      () => (win.page = Math.max(0, win.page - 1)),
-    );
-    ui.text(
-      x + 4,
-      y,
-      `${matches.length ? start + 1 : 0}-${Math.min(matches.length, start + perPage)} / ${matches.length}`,
-      theme.ink,
-      theme.panel,
-      w - 12,
-    );
-    button(
-      "sprites-next",
-      ">",
-      x + w - 3,
-      y,
-      3,
-      () =>
-        (win.page = Math.min(
-          Math.max(0, Math.ceil(matches.length / perPage) - 1),
-          win.page + 1,
-        )),
-    );
+    const columns = w >= 48 ? 3 : 2;
+    ui.text(x, y, `${matches.length} sprites`, theme.ink, theme.panel, w);
     ui.text(x, y + 2, "Find");
     ui.input(
       "sprite-search",
@@ -1556,14 +1489,15 @@ function paintOther(win, x, y, w, h) {
       w - 5,
       (v) => {
         win.query = v;
-        win.page = 0;
+        win.page = 0; win.scroll = 0;
         dirty = true;
       },
     );
     const slot = Math.floor(w / columns);
-    matches.slice(start, start + perPage).forEach((sprite, i) => {
+    matches.forEach((sprite, i) => {
       const sx = x + (i % columns) * slot,
         sy = y + 4 + Math.floor(i / columns) * 8;
+      if (ui.clip && (sy + 7 <= ui.clip.y || sy >= ui.clip.y + ui.clip.height)) return;
       const active = state.sprite === sprite.id,
         bg = active ? theme.selected : theme.panel,
         fg = active ? theme.panel : theme.ink;
@@ -1589,7 +1523,7 @@ function paintOther(win, x, y, w, h) {
         selectSprite(sprite.id),
       );
     });
-    const footer = y + h - 1;
+    const footer = y + 6 + Math.ceil(matches.length / columns) * 8;
     button("sprite-import", "Import ASCII", x, footer, Math.min(18, w), () =>
       openWindow("art-import"),
     );
@@ -1739,8 +1673,8 @@ function paintOther(win, x, y, w, h) {
       persist();
     });
   } else {
-    const text = "buffer.set(2, 3, '@', 'cyan');\nbuffer.draw();\n\nconst layer = layers.add('Notes',\n  { zIndex: 35 });\nlayer.writeText(4, 5, 'HELLO');\nlayer.sprite(10, 8, sprites[0]);\n\nlayer.clearCell(10, 8);\n\n// window.bufferDesktop";
-    ui.wrap(x, y, text, w, h);
+    const text = drawingApiExample;
+    text.split("\n").forEach((line, i) => ui.text(x, y + i, line));
   }
 }
 const controlHints = {
@@ -1794,6 +1728,7 @@ function paintDesktop() {
         id: fieldEdit.id,
         start: editor.selectionStart,
         end: editor.selectionEnd,
+      active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd,
       }
     : null;
   windowRects = [];
@@ -2098,7 +2033,8 @@ function render() {
     if (p)
       buffer.set(pointer.x, pointer.y, p.c, theme.background, theme.accent);
   }
-  cursor.set(cursorForInteraction({
+  scrollbars?.refresh();
+  cursor.set(scrollbars?.active ? "arrow" : cursorForInteraction({
     point: cursorVisible ? pointer : null,
     region: pointer ? ui.hit(pointer.x, pointer.y) : null,
     gesture: cursorVisible ? gesture : null,
@@ -2111,7 +2047,8 @@ function render() {
     if (!line.hasAttribute("aria-hidden"))
       line.setAttribute("aria-hidden", "true");
   ui.describe(controlTree, stage, (region) => {
-    if (region.input) activateInput(region);
+    if (region.scrollbar) scrollbars.focus(region);
+    else if (region.input) activateInput(region);
     else guard(() => region.action?.());
     dirty = true;
   });
@@ -2137,7 +2074,7 @@ function effectLabelExclusions() {
     };
   });
 }
-function activateInput(region) {
+function activateInput(region, point = null) {
   tooltips.dismiss();
   fieldEdit = {
     id: region.id,
@@ -2148,7 +2085,8 @@ function activateInput(region) {
   editor.setAttribute("aria-label", region.label);
   editor.value = region.value;
   editor.focus({ preventScroll: true });
-  editor.setSelectionRange(editor.value.length, editor.value.length);
+  const at = point && region.editorViewport ? editorPointIndex(editor.value, region, point) : editor.value.length;
+  editor.setSelectionRange(at, at);
   accessible.textContent = region.label;
   dirty = true;
 }
@@ -2244,6 +2182,7 @@ function contextItems(p) {
   ];
 }
 function endGesture() {
+  scrollbars?.cancel();
   if (gesture?.kind === "draw") history.commit();
   if (gesture) persist();
   gesture = null;
@@ -2378,7 +2317,7 @@ listen(stage, "pointerdown", (e) => {
   if (region) {
     if (region.disabled) return;
     if (region.input) {
-      activateInput(region);
+      activateInput(region, pointer);
       return;
     }
     stopEditing();
@@ -2490,7 +2429,7 @@ function release(e) {
   ) {
     const r = gesture.region;
     if (!r.disabled) {
-      if (r.input) activateInput(r);
+      if (r.input) activateInput(r, pointer);
       else {
         stopEditing();
         ui.focus = r.id;
@@ -2875,12 +2814,20 @@ const dispose = () => {
   cancelAnimationFrame(raf);
   clearTimeout(saveTimer);
   events.abort();
+  scrollbars?.dispose();
   cursor.dispose();
   screen.dispose();
   editor.remove();
   accessible.remove();
   controlTree.remove();
 };
+scrollbars = new GridScrollbars({ stage, ui: () => ui, point: (x, y, event) => {
+  lastClient = { x, y }; cursorVisible = event?.pointerType !== "touch"; recalculatePointer(); return pointer ?? screen.relative(x, y);
+}, changed: () => { dirty = true; }, cellWidth: () => screen.cellWidth, cellHeight: () => screen.cellHeight,
+blocked: () => !!gesture || menus.opened || disposed,
+beforeScroll: () => tooltips.dismiss(),
+beforeStart: region => { endGesture(); stopEditing(); tooltips.dismiss(); if (region.window) { region.window.z = ++windowSerial; activeWindow = region.window.id; } } });
+ui.invalidate = () => { dirty = true; };
 window.bufferDesktop = {
   state,
   buffer,
@@ -2891,6 +2838,7 @@ window.bufferDesktop = {
   ui,
   menus,
   tooltips,
+  scrollbars,
   cursor,
   windows,
   viewport,

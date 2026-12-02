@@ -9,6 +9,7 @@ import { creativeApps, bonusApps, isCreative } from "./creative/catalog.js";
 import { renderCreative, renderPlayroom } from "./creative/apps.js";
 import { renderPhoto } from "./photo-booth.js";
 import { renderDrawing } from "./drawing-ui.js";
+import { scrollPane } from "../playground/scrollbars.js";
 
 export const applications = [
   { id: "files", name: "Files" },
@@ -46,6 +47,23 @@ function field(ui, id, label, value, x, y, width, onInput, options = {}) {
   return r;
 }
 export function renderApplication(ctx, win, ui, r) {
+  const minimum = width => {
+    if (win.app === "files") {
+      let x = 0, height = 2;
+      for (const label of ["Up", "Open", "New", "Rename", "Move", "Delete", "Import", "Export"]) {
+        const w = Math.min(width, label.length + 4); if (x + w > width) { x = 0; height += 2; } x += w + 1;
+      }
+      return height + 7;
+    }
+    return ({ code: 14, notebook: 12, draw: 10, effects: 8, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
+  };
+  if (r.height < minimum(r.width)) return scrollPane(ui, win.id + "-chrome-scroll", win.title + " controls", r, { primary: true, horizontal: false,
+    measure: width => ({ width, height: minimum(width) }), get: () => win.uiScroll ?? 0, set: (axis, value) => win.uiScroll = value,
+  }, (view, offset) => renderAppBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: minimum(view.width) }));
+  win.uiScroll = 0;
+  return renderAppBody(ctx, win, ui, r);
+}
+function renderAppBody(ctx, win, ui, r) {
   if (isCreative(win.app)) return renderCreative(ctx, win, ui, r);
   if (win.app === "playroom") return renderPlayroom(ctx, win, ui, r);
   if (win.app === "photobooth") return renderPhoto(ctx, win, ui, r);
@@ -77,13 +95,18 @@ function files(ctx, win, ui, r) {
   tools.button("import", "Import", () => ctx.importFiles(d.path), { tooltip: "Choose local text files to copy into this virtual folder." });
   tools.button("export", "Export", () => ctx.download(fileName(d.selected), ctx.fs.read(d.selected)), { disabled: selected()?.type !== "file" });
   const y = tools.bottom, h = Math.max(1, r.y + r.height - y - 1);
-  const list = ctx.fs.list(d.path); d.scroll = Math.max(0, Math.min(d.scroll ?? 0, Math.max(0, list.length - h)));
+  const list = ctx.fs.list(d.path), labels = list.map(e => (e.type === "dir" ? "+ " : "  ") + e.name + (e.type === "dir" ? "/" : ""));
   ui.text(r.x, y - 1, "─".repeat(r.width));
-  for (let i = 0; i < h; i++) {
-    const e = list[i + d.scroll]; if (!e) continue;
-    ui.button(`${win.id}-file-${i + d.scroll}`, (e.type === "dir" ? "+ " : "  ") + e.name + (e.type === "dir" ? "/" : ""), r.x, y + i, r.width,
-      () => { d.selected = e.path; ctx.changed(); }, { bare: true, active: d.selected === e.path, tooltip: e.type === "dir" ? "Double-click or press Enter to open this folder." : "Double-click or press Enter to open this file.", open: () => { if (e.type === "dir") { d.path = e.path; d.selected = null; d.scroll = 0; ctx.changed(); } else ctx.openPath(e.path); } });
+  scrollPane(ui, win.id + "-files-scroll", "Files", { x: r.x, y, width: r.width, height: h }, {
+    primary: true, measure: () => ({ width: Math.max(0, ...labels.map(l => l.length)), height: list.length }),
+    get: axis => axis === "x" ? d.scrollX ?? 0 : d.scroll ?? 0, set: (axis, value) => { if (axis === "x") d.scrollX = value; else d.scroll = value; },
+  }, (view, offset) => {
+  for (let i = 0; i < view.height; i++) {
+    const e = list[i + offset.y]; if (!e) continue;
+    ui.button(`${win.id}-file-${i + offset.y}`, labels[i + offset.y], view.x, view.y + i, view.width,
+      () => { d.selected = e.path; ctx.changed(); }, { bare: true, textOffset: d.scrollX ?? 0, active: d.selected === e.path, tooltip: e.type === "dir" ? "Double-click or press Enter to open this folder." : "Double-click or press Enter to open this file.", open: () => { if (e.type === "dir") { d.path = e.path; d.selected = null; d.scroll = 0; ctx.changed(); } else ctx.openPath(e.path); } });
   }
+  });
   if (!list.length) ui.text(r.x + 1, y + 1, "Empty folder.", undefined, undefined, r.width - 2);
   ui.text(r.x, r.y + r.height - 1, `${list.length} items${d.scroll ? "  (scroll)" : ""}`, undefined, undefined, r.width);
 }
@@ -95,7 +118,7 @@ function code(ctx, win, ui, r) {
   tools.button("save-as", "Save as", () => ctx.saveCodeAs(win));
   tools.button("run", "Run", () => ctx.runCode(win), { disabled: !d.path.endsWith(".js"), tooltip: "Save and execute this JavaScript program. Ctrl/Command+Enter." });
   tools.button("stop", "Stop", () => ctx.jobs.kill(d.jobId), { disabled: !ctx.jobs.jobs.some(j => j.id === d.jobId && j.status === "running"), tooltip: "Stop this program, its timers and event handlers." });
-  const outputHeight = Math.min(4, Math.max(2, Math.floor(r.height / 5)));
+  const outputHeight = Math.min(5, Math.max(4, Math.floor(r.height / 5)));
   const y = tools.bottom, height = Math.max(1, r.y + r.height - outputHeight - 1 - y);
   const edit = field(ui, `${win.id}-source`, "Source code", d.text, r.x, y, r.width, value => { if (value.length > 128_000) throw new Error("Code files are limited to 128 KB."); d.text = value; d.dirty = true; ctx.changed(); }, { multiline: true, height, tooltip: "Edit JavaScript. Tab inserts two spaces. Ctrl/Command+S saves; Ctrl/Command+Enter runs." });
   if (edit) edit.code = true;
@@ -104,42 +127,71 @@ function code(ctx, win, ui, r) {
   const job = ctx.jobs.jobs.find(j => j.id === d.jobId);
   const output = d.output ?? [];
   ui.text(r.x, outY + 1, job ? `Job ${job.id}: ${job.status}` : "Output", undefined, undefined, r.width);
-  output.slice(-Math.max(0, outputHeight - 1)).forEach((line, i) => ui.text(r.x, outY + 2 + i, line, undefined, undefined, r.width));
+  let maximum = 0;
+  scrollPane(ui, win.id + "-output-scroll", "Program output", { x: r.x, y: outY + 2, width: r.width, height: Math.max(1, r.y + r.height - outY - 2) }, {
+    measure: (width, height) => { maximum = Math.max(0, output.length - height); return { width: Math.max(0, ...output.map(line => line.length)), height: output.length }; },
+    get: axis => axis === "x" ? win.outputScrollX ?? 0 : win.outputFollow === false ? win.outputScrollY ?? 0 : maximum,
+    set: (axis, value) => { if (axis === "x") win.outputScrollX = value; else { win.outputScrollY = value; win.outputFollow = value === maximum; } },
+  }, (view, offset) => output.slice(offset.y, offset.y + view.height).forEach((line, i) => ui.text(view.x, view.y + i, line.slice(offset.x), undefined, undefined, view.width)));
 }
 function terminal(ctx, win, ui, r) {
-  const d = win.data, shell = d.shell;
-  const tools = flow(ui, win, r);
+  const d = win.data, shell = d.shell, tools = flow(ui, win, r);
   tools.button("clear", "Clear", () => { shell.output = []; d.scroll = 0; ctx.changed(); });
   tools.button("stop", "Stop", () => ctx.stopFor(win), { tooltip: "Interrupt this terminal's running programs. Ctrl+C." });
   tools.button("help", "Help", () => ctx.execute(win, "help"));
-  const y = tools.bottom, h = Math.max(1, r.y + r.height - y);
-  const output = shell.output.flatMap(line => { const result = []; for (let x = 0; x < Math.max(1, line.length); x += r.width) result.push(line.slice(x, x + r.width)); return result; });
-  const prompt = shell.cwd + " $ ", command = d.command ?? "", text = prompt + command;
-  const inputLines = Math.floor(text.length / r.width) + 1, visibleInput = Math.min(h, inputLines), outputHeight = h - visibleInput;
-  d.scroll = Math.max(0, Math.min(d.scroll ?? 0, Math.max(0, output.length - outputHeight)));
-  const start = Math.max(0, output.length - outputHeight - d.scroll), lines = output.slice(start, start + outputHeight);
-  ui.fill(r.x, y, r.width, h, " ", ctx.theme.foreground, ctx.theme.background);
-  ui.region(win.id + "-terminal", "Terminal output and prompt", r.x, y, r.width, h, () => ctx.focusInput(win.id + "-command"), { cursor: "text" });
-  lines.forEach((s, i) => ui.text(r.x, y + i, s, ctx.theme.foreground, ctx.theme.background, r.width));
-  const inputY = y + lines.length, firstLine = Math.max(0, inputLines - visibleInput);
-  for (let line = 0; line < visibleInput; line++) {
-    const at = (line + firstLine) * r.width, value = text.slice(at, at + r.width);
-    ui.text(r.x, inputY + line, value, ctx.theme.foreground, ctx.theme.background, r.width);
-    if (ui.edit?.id === win.id + "-command") for (let x = 0; x < r.width; x++) {
-      const index = at + x - prompt.length;
-      if (index >= ui.edit.start && index < ui.edit.end || ui.edit.start === ui.edit.end && index === ui.edit.start)
-        ui.text(r.x + x, inputY + line, text[at + x] ?? " ", ctx.theme.panel, ctx.theme.selected);
+  const y = tools.bottom, prompt = shell.cwd + " $ ", command = d.command ?? "", text = prompt + command;
+  let rows = [], inputLines = 1, visibleInput = 1, outputHeight = 0, maximum = 0;
+  const measure = (width, height) => {
+    width = Math.max(1, width); rows = [];
+    shell.output.forEach((line, index) => {
+      for (let x = 0; x < Math.max(1, line.length); x += width) rows.push({ text: line.slice(x, x + width), entry: shell.outputBase + index, offset: x, width });
+    });
+    inputLines = Math.floor(text.length / width) + 1; visibleInput = Math.min(Math.max(1, height - (rows.length ? 1 : 0)), inputLines); outputHeight = height - visibleInput;
+    maximum = Math.max(0, rows.length - outputHeight); return { width, height: rows.length + visibleInput };
+  };
+  const top = () => {
+    if (!d.scroll) return maximum;
+    const anchor = win.terminalAnchor;
+    if (anchor?.epoch === shell.outputEpoch && anchor.tail === d.scroll && anchor.head) {
+      const index = rows.findIndex(row => row.entry === anchor.head.entry && row.offset <= anchor.head.offset && row.offset + row.width > anchor.head.offset);
+      if (index >= 0) return Math.min(maximum, index);
+      if (anchor.head.entry < shell.outputBase) return 0;
     }
-  }
-  const input = ui.region(win.id + "-command", "Terminal command", r.x, inputY, r.width, visibleInput, null, {
-    input: true, inline: true, firstLine, prompt, value: command, terminal: win,
-    onInput: value => { if (value.length > 4096 || /[\r\n]/.test(value)) throw Error("Enter one command, up to 4096 characters."); d.command = value; d.historyIndex = shell.history.length; ctx.changed(); },
-    submit: () => ctx.execute(win), tooltip: "Type at the prompt. Enter runs, arrows recall history, Tab completes, Ctrl+C interrupts.",
+    return Math.max(0, Math.min(maximum, maximum - d.scroll));
+  };
+  const remember = value => { d.scroll = maximum - value; win.terminalAnchor = { head: rows[value], tail: d.scroll, epoch: shell.outputEpoch }; };
+  scrollPane(ui, win.id + "-terminal-scroll", "Terminal transcript", { x: r.x, y, width: r.width, height: Math.max(1, r.y + r.height - y) }, {
+    primary: true, horizontal: false, measure, get: top, set: (axis, value) => remember(value),
+  }, (view, offset) => {
+    remember(offset.y);
+    const lines = rows.slice(offset.y, offset.y + outputHeight), inputY = view.y + lines.length, caret = ui.edit?.id === win.id + "-command" ? (ui.edit.active ?? ui.edit.start) + prompt.length : text.length, firstLine = Math.max(0, Math.min(inputLines - visibleInput, Math.floor(caret / view.width) - visibleInput + 1));
+    ui.fill(view.x, view.y, view.width, view.height, " ", ctx.theme.foreground, ctx.theme.background);
+    ui.region(win.id + "-terminal", "Terminal output and prompt", view.x, view.y, view.width, view.height, () => ctx.focusInput(win.id + "-command"), { cursor: "text" });
+    lines.forEach((line, i) => ui.text(view.x, view.y + i, line.text, ctx.theme.foreground, ctx.theme.background, view.width));
+    for (let line = 0; line < visibleInput; line++) {
+      const at = (line + firstLine) * view.width, value = text.slice(at, at + view.width);
+      ui.text(view.x, inputY + line, value, ctx.theme.foreground, ctx.theme.background, view.width);
+      if (ui.edit?.id === win.id + "-command") for (let x = 0; x < view.width; x++) {
+        const index = at + x - prompt.length;
+        if (index >= ui.edit.start && index < ui.edit.end || ui.edit.start === ui.edit.end && index === ui.edit.start)
+          ui.text(view.x + x, inputY + line, text[at + x] ?? " ", ctx.theme.panel, ctx.theme.selected);
+      }
+    }
+    ui.region(win.id + "-command", "Terminal command", view.x, inputY, view.width, visibleInput, null, {
+      input: true, inline: true, firstLine, prompt, value: command, terminal: win,
+      onInput: value => { if (value.length > 4096 || /[\r\n]/.test(value)) throw Error("Enter one command, up to 4096 characters."); d.command = value; d.historyIndex = shell.history.length; d.scroll = 0; ctx.changed(); },
+      submit: () => ctx.execute(win),
+    });
   });
 }
 function settings(ctx, win, ui, r) {
-  const d = win.data; d.scroll = Math.max(0, Math.min(d.scroll ?? 0, Math.max(0, 29 - r.height)));
-  const original = ui.clip; ui.clip = { ...r }; let y = r.y - d.scroll;
+  return scrollPane(ui, win.id + "-settings-scroll", "Settings", r, { primary: true, horizontal: false,
+    measure: width => ({ width, height: 29 }), get: () => win.data.scroll ?? 0, set: (axis, value) => win.data.scroll = value,
+  }, (view, offset) => settingsBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: Math.max(view.height, 29) }));
+}
+function settingsBody(ctx, win, ui, r) {
+  const d = win.data;
+  let y = r.y;
   const label = s => ui.text(r.x, y++, s, undefined, undefined, r.width);
   const button = (id, text, action, tooltip) => { ui.button(`${win.id}-${id}`, text, r.x, y++, r.width, action, { tooltip }); y++; };
   label("Appearance"); y++;
@@ -156,7 +208,6 @@ function settings(ctx, win, ui, r) {
   button("apply-idle", "Apply timing", () => ctx.applyIdle(win), "Dim after the idle delay, then start after the countdown.");
   button("start-saver", "Start screensaver", () => ctx.startSaver());
   button("fullscreen", document.fullscreenElement ? "Exit fullscreen" : "Fullscreen", () => ctx.fullscreen(), "Alt/Option+Enter toggles fullscreen.");
-  ui.clip = original;
 }
 function effect(ctx, win, ui, r) {
   const d = win.data, tools = flow(ui, win, r);

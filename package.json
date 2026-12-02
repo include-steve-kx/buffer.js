@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
     "build": "vite build",
-    "test": "node --test tests/core.test.js tests/computer.test.js tests/creative.test.js tests/display.test.js tests/menus.test.js tests/navigation.test.js tests/help.test.js",
+    "test": "node --test tests/core.test.js tests/computer.test.js tests/creative.test.js tests/display.test.js tests/menus.test.js tests/navigation.test.js tests/help.test.js tests/scrollbars.test.js",
     "test:browser": "playwright test",
     "verify": "npm test && npm run build && npm run test:browser",
     "benchmark": "node tests/benchmark.mjs"

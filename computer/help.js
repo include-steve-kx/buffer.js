@@ -1,4 +1,4 @@
-import { navigationHelp } from "../src/help.js";
+import { navigationHelp, scrollbarHelp } from "../src/help.js";
 import { creativeById } from "./creative/catalog.js";
 
 const controls = {
@@ -7,8 +7,8 @@ const controls = {
   terminal: "Type directly at the prompt. Enter runs a command; Up/Down recall history; Tab completes names; Ctrl+C interrupts. Try help, ls /Projects, cat /Projects/hello.js, or run /Examples/particles.js. Files and commands belong to this browser computer.",
   draw: "B: brush. E: erase. S: sprite stamp. T: click and type. V: pan. Change the brush character in the left tool dock; Spr chooses a sprite. Save writes the drawing. Ctrl/Command+Z undoes; Shift+Ctrl/Command+Z redoes. Layers adds, selects and hides layers; Clear empties the active layer.\n\n" + navigationHelp,
   effects: "Choose an effect with the effect-name button. Play/Pause freezes or resumes its animation. The highlighted labels belong to the scene.\n\n" + navigationHelp,
-  settings: "Choose theme, character size, font weight, display effects, animation and minimize style. Changes save automatically. Idle and countdown times use Apply timing. Wheel, Page Up/Down or the window's ^/v buttons scroll the settings.",
-  launcher: "Type in Find apps to filter by name or purpose. Click an app to open it. < and > browse more pages. Each app's instructions are in the top Help menu when that app is active.",
+  settings: "Choose theme, character size, font weight, display effects, animation and minimize style. Changes save automatically. Idle and countdown times use Apply timing. Use the scrollbar or wheel to reach more settings.",
+  launcher: "Type in Find apps to filter by name or purpose. Click an app to open it. Scroll to browse the full application grid. Each app's instructions are in the top Help menu when that app is active.",
   calculator: "Use the keypad or type an expression, then press Enter or =. Del removes the last character; C clears. Scientific expressions support functions such as sqrt(9) and sin(pi/2); angles use radians.",
   graph: "Enter a formula such as sin(x), x^2 or 1/x, then Plot or Enter. Click the graph to inspect a coordinate. Trigonometry uses radians.\n\n" + navigationHelp,
   calendar: "< and > change month. Select a date; Today returns to today. Note opens that date's notebook file. Notes share the computer's virtual disk.",
@@ -22,7 +22,7 @@ const controls = {
 export function interfaceHelp(playroom = false) {
   return { id: playroom ? "playroom-interface" : "computer", title: playroom ? "Playroom" : "Computer",
     text: (playroom ? "A collection of editable character experiments. Browse pieces, open them as apps and save their projects on the shared virtual disk." : "A text-based desktop with app windows, folders and a shared virtual disk. Open apps from the Dock or Launcher, and files from desktop folders.") +
-      "\n\nControls\nClick a Dock icon to open or restore its app. Names stay below the icons; hover enlarges them. Double-click folders to open them. Drag a window title to move it or its lower-right corner to resize. x closes; - minimizes; + maximizes; = restores. Right-click a Dock icon for its windows.\n\nTab/Shift+Tab moves between controls; Enter activates. F10 opens the menus; Escape closes menus or dialogs. Alt/Option+Enter toggles fullscreen. The clock opens a calendar; Search finds apps and files (Ctrl+Alt/Option+Shift+K).\n\nHelp follows the active app. Choose an app's Help entry for its purpose and controls. View changes the whole display; Settings controls idle dimming and screensavers." };
+      "\n\nControls\nClick a Dock icon to open or restore its app. Names stay below the icons; hover enlarges them. Double-click folders to open them. Drag a window title to move it or its lower-right corner to resize. x closes; - minimizes; + maximizes; = restores. Right-click a Dock icon for its windows.\n\nTab/Shift+Tab moves between controls; Enter activates. F10 opens the menus; Escape closes menus or dialogs. Alt/Option+Enter toggles fullscreen. The clock opens a calendar; Search finds apps and files (Ctrl+Alt/Option+Shift+K).\n\nHelp follows the active app. Choose an app's Help entry for its purpose and controls. View changes the whole display; Settings controls idle dimming and screensavers.\n\nScrolling\n" + scrollbarHelp };
 }
 export function appHelp(win, applications) {
   const app = applications.find(a => a.id === win?.app), creative = creativeById[win?.app];
@@ -30,5 +30,5 @@ export function appHelp(win, applications) {
   const purpose = app?.description ?? "Run JavaScript and draw interactive output in this window.";
   const body = creative ? creative.help + "\n\nMore saves/opens projects, exports a text frame, or clears/resets the piece. Run/Play and Pause control animation when available." : controls[win?.app];
   if (!body) return interfaceHelp();
-  return { id: win.app, title, text: purpose + "\n\nControls\n" + body };
+  return { id: win.app, title, text: purpose + "\n\nControls\n" + body + "\n\nScrolling\n" + scrollbarHelp };
 }
