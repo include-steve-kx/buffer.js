@@ -4,6 +4,7 @@ export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
 export const inside = (r, p) => !!p && p.x >= r.x && p.y >= r.y && p.x < r.x + r.width && p.y < r.y + r.height;
+const sameRect = (a, b) => a && b && ["x", "y", "width", "height"].every(key => a[key] === b[key]);
 export class WindowManager {
   constructor(area, { now = () => performance.now(), reducedMotion = false } = {}) {
     this.area = area; this.now = now; this.reducedMotion = reducedMotion;
@@ -14,11 +15,20 @@ export class WindowManager {
     const height = clamp(Math.round(rect.height), Math.min(10, this.area.height), this.area.height);
     return { x: clamp(Math.round(rect.x), this.area.x, this.area.x + this.area.width - width), y: clamp(Math.round(rect.y), this.area.y, this.area.y + this.area.height - height), width, height };
   }
+  preferred(win) {
+    if (!win.maximized && (!win.preferredBounds || !sameRect(win.bounds, win.layoutBounds))) win.preferredBounds = { ...win.bounds };
+    return win.preferredBounds ?? win.bounds;
+  }
   setArea(area) {
     this.area = area;
     for (const win of this.windows) {
-      win.bounds = win.maximized ? { ...area } : this.fit(win.bounds);
-      if (win.restoreBounds) win.restoreBounds = this.fit(win.restoreBounds);
+      this.preferred(win);
+      win.bounds = win.maximized ? { ...area } : this.fit(win.preferredBounds ?? win.bounds);
+      win.layoutBounds = { ...win.bounds };
+      if (win.restoreBounds) {
+        if (!win.preferredRestoreBounds || !sameRect(win.restoreBounds, win.layoutRestoreBounds)) win.preferredRestoreBounds = { ...win.restoreBounds };
+        win.restoreBounds = this.fit(win.preferredRestoreBounds); win.layoutRestoreBounds = { ...win.restoreBounds };
+      }
       if (win.transition?.kind === "rect") win.transition = null;
     }
   }
@@ -26,6 +36,7 @@ export class WindowManager {
     if (this.windows.length >= 18) throw new Error("Close a window before opening another (18 maximum).");
     const i = this.windows.length;
     const win = { id: "w" + ++this.serial, app, data, title: title ?? app, bounds: this.fit(bounds ?? { x: this.area.x + 15 + i * 4, y: this.area.y + 3 + i * 2, width: 76, height: 25 }), z: ++this.z, minimized: false, maximized: false, visibility: animate && !this.reducedMotion ? 0 : 1, source, transition: null };
+    win.preferredBounds = { ...win.bounds }; win.layoutBounds = { ...win.bounds };
     this.windows.push(win); this.focused = win.id;
     if (animate && !this.reducedMotion) win.transition = { kind: "visibility", style: "opening", from: 0, to: 1, start: this.now() + 180, duration: 350 };
     return win;
@@ -50,8 +61,15 @@ export class WindowManager {
   }
   maximize(win) {
     const from = this.rect(win);
-    if (!win.maximized) { win.restoreBounds = { ...win.bounds }; win.bounds = { ...this.area }; }
-    else win.bounds = this.fit(win.restoreBounds ?? win.bounds);
+    if (!win.maximized) {
+      if (!sameRect(win.bounds, win.layoutBounds)) win.preferredBounds = { ...win.bounds };
+      win.restoreBounds = { ...win.bounds }; win.preferredRestoreBounds = { ...win.preferredBounds };
+      win.layoutRestoreBounds = { ...win.restoreBounds }; win.bounds = { ...this.area };
+    } else {
+      win.preferredBounds = { ...(win.preferredRestoreBounds ?? win.restoreBounds ?? win.bounds) };
+      win.bounds = this.fit(win.preferredBounds);
+    }
+    win.layoutBounds = { ...win.bounds };
     win.maximized = !win.maximized;
     win.transition = this.reducedMotion ? null : { kind: "rect", from, start: this.now(), duration: 220 };
     this.focus(win);

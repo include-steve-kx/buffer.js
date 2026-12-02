@@ -78,7 +78,18 @@
         }),
       );
       this._keys = [];
+      this._layoutLines();
       this.invalidate();
+    }
+    // Optional measured pitch for terminal hosts. Each style run starts at its
+    // exact cell coordinate, avoiding cumulative inline-block rounding drift.
+    setCellWidth(value) {
+      if (!Number.isFinite(value) || value <= 0) throw new RangeError("Cell width must be positive and finite.");
+      if (this.cellWidth === value) return;
+      this.cellWidth = value; this._keys = []; this._layoutLines(); this.invalidate();
+    }
+    _layoutLines() {
+      if (this.cellWidth) for (const line of this._lines) { line.style.position = "relative"; line.style.width = this.width * this.cellWidth + "px"; }
     }
     invalidate() {
       for (let y = 0; y < this.height; y++) this._dirty.add(y);
@@ -177,6 +188,7 @@
         line.style.display = "block";
         line.style.height = "var(--buffer-row-height, 1lh)";
         line.style.width = "max-content";
+        if (this.cellWidth) { line.style.position = "relative"; line.style.width = this.width * this.cellWidth + "px"; }
         container.append(line);
         this._lines.push(line);
       }
@@ -184,26 +196,33 @@
       for (const y of this._dirty) {
         if (y >= this.height) continue;
         const runs = [];
-        let previous;
+        let previous, x = 0;
         for (const p of this.b[y]) {
           const color = this.isDrawStyle ? p.color : "",
             bg = this.isDrawStyle ? p.backgroundColor : "";
           if (previous && previous.color === color && previous.bg === bg)
             previous.text += p.c;
-          else runs.push((previous = { color, bg, text: p.c }));
+          else runs.push((previous = { color, bg, text: p.c, x }));
+          x++;
         }
         const key = JSON.stringify(runs);
         if (key === this._keys[y]) continue;
         this._keys[y] = key;
         const fragment = container.ownerDocument.createDocumentFragment();
-        for (const run of runs) {
-          if (!run.color && !run.bg)
+        for (let i = 0; i < runs.length; i++) {
+          const run = runs[i];
+          if (!run.color && !run.bg && !this.cellWidth)
             fragment.append(container.ownerDocument.createTextNode(run.text));
           else {
             const span = container.ownerDocument.createElement("span");
             span.style.display = "inline-block";
             span.style.height = "var(--buffer-row-height, 1lh)";
             span.style.verticalAlign = "top";
+            if (this.cellWidth) {
+              span.style.position = "absolute"; span.style.top = "0";
+              span.style.left = run.x * this.cellWidth + "px";
+              span.style.right = (this.width - (runs[i + 1]?.x ?? this.width)) * this.cellWidth + "px";
+            }
             if (run.color) span.style.color = run.color;
             if (run.bg) span.style.backgroundColor = run.bg;
             span.textContent = run.text;

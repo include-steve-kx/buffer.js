@@ -12,6 +12,7 @@ export { effects, effectFrame } from "./effects.js";
 export { WorldCamera } from "./camera2d.js";
 
 export { TerminalScreen, fontWeights } from "./terminal.js";
+export { fonts, fontById, defaultTypography, resolveTypography } from "./fonts.js";
 export { DisplaySurface } from "./display.js";
 export { displayDefaults, displaySettings } from "./display-model.js";
 

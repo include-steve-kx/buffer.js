@@ -18,6 +18,7 @@ import {
 import { effectFrame, effects } from "../src/effects.js";
 import { WorldCamera } from "../src/camera2d.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
+import { fonts, fontById, defaultTypography, resolveTypography, restoredTypography } from "../src/fonts.js";
 import { TextUI, arrowBitmap } from "./text-ui.js";
 import { DesktopCursor, cursorForInteraction } from "./cursor.js";
 import { GridMenus } from "./menus.js";
@@ -58,6 +59,7 @@ const state = {
   inspector: true,
   wheelZoom: false,
   characterSize: preferenceDefaults.characterSize,
+  font: preferenceDefaults.font,
   fontWeight: preferenceDefaults.fontWeight,
   effectEnabled: true,
   simulationEnabled: true,
@@ -87,7 +89,7 @@ let pointer = null,
   activeWindow = null;
 const pointers = new Map(),
   windows = new Map();
-let windowSerial = 0, fontLoadSerial = 0;
+let windowSerial = 0;
 let scrollbars;
 const camera = new WorldCamera();
 const screen = new TerminalScreen(stage, { menuPadding: menuPaddingPx, onResize: () => (dirty = true), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); dirty = true; } });
@@ -195,7 +197,8 @@ function message(text) {
 }
 function guard(fn) {
   try {
-    return fn();
+    const result = fn();
+    return result?.catch ? result.catch(e => { message(e.message ?? String(e)); return null; }) : result;
   } catch (e) {
     state.paused = true;
     message(e.message ?? String(e));
@@ -410,20 +413,10 @@ function setCharacterSize(value) {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 10 || n > 24)
     throw new Error("Use a character size from 10 to 24 pixels.");
-  endGesture();
-  tooltips.reset();
-  menus.close();
-  stopEditing();
-  state.characterSize = n;
-  if (windows.has("display")) windows.get("display").size = String(n);
-  screen.setCharacterSize(n);
-  camera.setBounds(bounds());
-  recalculatePointer();
-  dirty = true;
-  render();
-  persist();
-  return loadStageFont();
+  return setTypography({ size: n });
 }
+function setTypography(patch) { const pending = screen.setTypography(patch); dirty = true; return pending.then(result => { dirty = true; if (result) persist(); return result; }); }
+function setFont(font) { return setTypography({ font }); }
 async function setDisplayEffects(value) {
   const next = displaySettings(value, state.display);
   endGesture(); tooltips.reset();
@@ -431,33 +424,9 @@ async function setDisplayEffects(value) {
   recalculatePointer(); dirty = true; persist();
   if (screen.display.status) message(screen.display.status);
 }
-function loadStageFont() {
-  const request = ++fontLoadSerial;
-  return document.fonts.load(`${state.fontWeight} ${state.characterSize}px "IBM Plex Mono"`)
-    .then(() => {
-      if (!disposed && request === fontLoadSerial) resize();
-    })
-    .catch(() => {
-      if (!disposed && request === fontLoadSerial)
-        message("The selected font could not load. Choose another weight.");
-    });
-}
 function setFontWeight(value) {
   const weight = Number(value);
-  if (!Number.isInteger(weight) || !Object.hasOwn(fontWeights, weight))
-    throw new Error("Choose a font weight from 100 to 700 in steps of 100.");
-  endGesture();
-  tooltips.reset();
-  menus.close();
-  stopEditing();
-  state.fontWeight = weight;
-  screen.setFontWeight(weight);
-  camera.setBounds(bounds());
-  recalculatePointer();
-  dirty = true;
-  render();
-  persist();
-  return loadStageFont();
+  return setTypography({ weight });
 }
 function loadMachine(id) {
   const machine = machines.find((m) => m.id === id);
@@ -571,10 +540,9 @@ function importProject(data) {
   const fontSize = s.characterSize ?? 16;
   if (!Number.isInteger(fontSize) || fontSize < 10 || fontSize > 24)
     throw new Error("Character size must be from 10 to 24 pixels.");
-  const fontWeight = s.fontWeight ?? 300;
+  const fontWeight = s.fontWeight ?? fontById(s.font ?? defaultTypography.font)?.defaultWeight ?? 300;
   const display = displaySettings(s.display);
-  if (!Number.isInteger(fontWeight) || !Object.hasOwn(fontWeights, fontWeight))
-    throw new Error("Font weight must be from 100 to 700 in steps of 100.");
+  const typography = resolveTypography({ font: s.font ?? defaultTypography.font, size: fontSize, weight: fontWeight });
   const customSprites = data.customSprites ?? [];
   if (!Array.isArray(customSprites) || customSprites.length > 50)
     throw new Error("At most 50 imported artworks are supported.");
@@ -667,8 +635,6 @@ function importProject(data) {
         : "Drawing",
     inspector: s.inspector !== false,
     wheelZoom: !!s.wheelZoom,
-    characterSize: fontSize,
-    fontWeight,
     display,
     effectEnabled: s.effectEnabled !== false,
     simulationEnabled: s.simulationEnabled !== false,
@@ -693,15 +659,13 @@ function importProject(data) {
   camera.x = data.view.x;
   camera.y = data.view.y;
   camera.zoom = data.view.zoom;
-  screen.setFontWeight(fontWeight);
-  screen.setCharacterSize(fontSize);
   screen.display.configure(state.display);
   camera.setBounds(bounds());
   recalculatePointer();
   theme = applyTheme(stage, state.theme);
   syncExperiments();
-  loadStageFont();
   dirty = true;
+  return setTypography(typography).catch(error => { message("Project loaded. " + error.message); return null; });
 }
 function exportProject() {
   const url = URL.createObjectURL(
@@ -730,11 +694,11 @@ function importFile() {
       if (!f) return;
       if (f.size > 8e6)
         throw new Error("Choose a JSON file smaller than 8 MB.");
-      importProject(JSON.parse(await f.text()));
+      const importedFont = await importProject(JSON.parse(await f.text()));
       history.undoStack = [];
       history.redoStack = [];
       persist();
-      message("Imported.");
+      if (importedFont) message("Imported.");
     } catch (e) {
       message(e.message);
     } finally {
@@ -779,11 +743,12 @@ const patternItems = () =>
       persist();
     },
   }));
-const fontWeightItems = () => Object.entries(fontWeights).map(([value, label]) => ({
-  label: `${label} (${value})`,
-  checked: () => state.fontWeight === Number(value),
+const fontWeightItems = () => fontById(state.font).weights.map(value => ({
+  label: `${fontWeights[value]} (${value})`,
+  checked: () => state.fontWeight === value,
   action: () => setFontWeight(value),
 }));
+const fontItems = () => fonts.map(font => ({ label: font.name, tooltip: font.note, checked: () => state.font === font.id, action: () => setFont(font.id) }));
 const sep = { separator: true };
 const clearItems = () => [
   { label: "Clear drawing", tooltip: "Erase the Drawing layer. Undo restores it.", action: () => clearContent("drawing") },
@@ -866,6 +831,7 @@ const menuGroups = [
           { label: "Display settings", action: () => openWindow("display") },
         ],
       },
+      { label: "Font", children: fontItems },
       { label: "Font weight", children: fontWeightItems },
       { label: "Display effects", children: () => displayEffectItems(state.display, value => guard(() => setDisplayEffects(value))) },
       { label: "Display settings", action: () => openWindow("display") },
@@ -1333,17 +1299,21 @@ function paintExtra(win, x, y, w, h) {
       Math.min(15, w - 10),
       () => setCharacterSize(Number(win.size)),
     );
-    ui.text(x, y + 6, "Font weight");
+    ui.text(x, y + 6, "Font");
+    let fontChoice;
+    fontChoice = button("font-family", fontById(state.font).name + "  ▾", x, y + 7, w,
+      () => popup("font-family", fontItems(), fontChoice));
+    ui.text(x, y + 9, "Font weight");
     let weightChoice;
     weightChoice = button(
       "font-weight",
       `${fontWeights[state.fontWeight]} (${state.fontWeight})  ▾`,
-      x, y + 7, w,
+      x, y + 10, w,
       () => popup("font-weight", fontWeightItems(), weightChoice),
     );
     ui.text(
       x,
-      y + 9,
+      y + 12,
       `Grid ${screen.cols} × ${screen.rows} cells`,
       theme.ink,
       theme.panel,
@@ -1351,7 +1321,7 @@ function paintExtra(win, x, y, w, h) {
     );
     ui.text(
       x,
-      y + 10,
+      y + 13,
       `Cell ${screen.cellWidth.toFixed(2)} × ${screen.cellHeight} px`,
       theme.ink,
       theme.panel,
@@ -1359,7 +1329,7 @@ function paintExtra(win, x, y, w, h) {
     );
     ui.text(
       x,
-      y + 11,
+      y + 14,
       `World zoom ${Math.round(camera.zoom * 100)}%`,
       theme.ink,
       theme.panel,
@@ -1367,16 +1337,15 @@ function paintExtra(win, x, y, w, h) {
     );
     ui.wrap(
       x,
-      y + 13,
-      "Size changes the cell count. Weight changes stroke thickness. World zoom and authored cells stay the same.",
+      y + 16,
+      screen.typographyStatus || fontById(state.font).note,
       w,
-      4,
+      2,
     );
     button("display-effects", "Display effects", x, y + 18, w, () => popup("display-effects", displayEffectItems(state.display, value => guard(() => setDisplayEffects(value))), ui.regions.find(r => r.id === "display-effects")));
     button("character-default", "Reset typography", x, y + 20, w, () => {
       win.size = "16";
-      setCharacterSize(16);
-      setFontWeight(300);
+      return setTypography(defaultTypography);
     });
   } else if (win.id === "art-import") {
     win.contentHeight = 25;
@@ -2748,8 +2717,16 @@ screen.onResize = () => {
   recalculatePointer();
   dirty = true;
 };
+screen.beforeTypographyChange = () => { endGesture(); scrollbars?.cancel(); menus.close(); tooltips.reset(); };
+screen.onTypographyChange = value => {
+  Object.assign(state, { font: value.font, characterSize: value.size, fontWeight: value.weight });
+  if (windows.has("display")) windows.get("display").size = String(value.size);
+  camera.setBounds(bounds()); recalculatePointer(); dirty = true;
+};
+screen.onTypographyCommit = () => render();
 await document.fonts.ready;
 camera.setBounds(bounds());
+let typographyRestored = false;
 try {
   const saved =
     localStorage.getItem("buffer-js-desktop-v4") ??
@@ -2758,12 +2735,14 @@ try {
     localStorage.getItem("buffer-js-desktop-v1");
   if (saved) {
     const original = JSON.parse(saved), upgraded = upgradePreferences(original, "playground");
-    importProject(upgraded);
+    const typography = restoredTypography(upgraded.state);
+    typographyRestored = !!await importProject({ ...upgraded, state: { ...upgraded.state, font: typography.font, fontWeight: typography.weight, characterSize: typography.size } });
     if (upgraded !== original) localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(project()));
   }
 } catch {
   message("Saved project could not be restored. Import a JSON copy.");
 }
+if (!typographyRestored) try { await screen.setTypography(defaultTypography); } catch (error) { message(error.message); }
 resize();
 render();
 raf = requestAnimationFrame(animate);
@@ -2854,6 +2833,8 @@ window.bufferDesktop = {
   setTool,
   selectSprite,
   setCharacterSize,
+  setFont,
+  setTypography,
   setFontWeight,
   setDisplayEffects,
   clearContent,

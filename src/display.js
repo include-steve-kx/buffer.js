@@ -41,7 +41,7 @@ export class DisplaySurface {
     delete this.stage.dataset.fisheye;
   }
   prepareLens() {
-    if (!(this.width > 0 && this.height > 0) || this.destroyed) return;
+    if (!(this.width > 0 && this.height > 0) || this.destroyed) { this.ready = Promise.resolve(false); return; }
     const token = ++this.request, map = buildLensMap(this.width, this.height, this.settings.fisheyeStrength);
     this.status = 'Preparing fisheye'; this.onChange();
     this.ready = new Promise(resolve => {

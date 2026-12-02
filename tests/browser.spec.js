@@ -138,11 +138,11 @@ test("font weight defaults to Light and can be changed in shared-grid Display se
   await page.reload();
   await page.waitForFunction(() => !!window.bufferDesktop);
   expect(await page.locator("#stage").evaluate((el) => getComputedStyle(el).fontWeight)).toBe("200");
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const d = window.bufferDesktop;
     d.state.paused = true;
     const legacy = d.project(); delete legacy.state.fontWeight;
-    d.importProject(legacy);
+    await d.importProject(legacy);
   });
   expect(await page.evaluate(() => window.bufferDesktop.state.fontWeight)).toBe(300);
   expect(await page.evaluate(() => {
@@ -1240,9 +1240,11 @@ test("character sizing keeps hit regions, source cells and centered margins cons
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const size of [10, 16, 20, 24]) {
-      const result = await page.evaluate((size) => {
+      const result = await page.evaluate(async (size) => {
         const d = bufferDesktop;
-        d.setCharacterSize(size);
+        await d.setCharacterSize(size);
+        await d.screen.display.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         d.state.paused = true;
         d.render();
         const r = document.querySelector("#stage").getBoundingClientRect(),

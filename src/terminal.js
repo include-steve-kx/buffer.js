@@ -1,20 +1,8 @@
 import { Buffer } from "./index.js";
 import { DisplaySurface } from "./display.js";
-
-export const fontWeights = Object.freeze({
-  100: "Thin",
-  200: "Extra light",
-  300: "Light",
-  400: "Regular",
-  500: "Medium",
-  600: "Semi bold",
-  700: "Bold",
-});
-const validateFontWeight = (value) => {
-  if (!Number.isInteger(value) || !Object.hasOwn(fontWeights, value))
-    throw new RangeError("Font weight must be from 100 to 700 in steps of 100.");
-  return value;
-};
+import { fonts, fontById, resolveTypography } from "./fonts.js";
+import { TypographyController, fontStack, prepareTypography, typographyStats } from "./typography.js";
+export { fontWeights } from "./fonts.js";
 
 /** One fixed-pitch HTML framebuffer for the scene and every visible control. */
 export class TerminalScreen {
@@ -22,17 +10,41 @@ export class TerminalScreen {
     element,
     {
       fontSize = 16,
+      font = "ibm-plex-mono",
       fontWeight = 300,
-      lineHeight = Math.round((fontSize * 17) / 13),
+      lineHeight,
       onResize = () => {},
       onDisplayChange = () => {},
       menuPadding = 0,
+      onTypographyChange = () => {},
+      beforeTypographyChange = () => {},
+      onTypographyCommit = () => {},
     } = {},
   ) {
     this.element = element;
+    const initial = resolveTypography({ font, size: fontSize, weight: fontWeight });
     this.fontSize = fontSize;
-    this.fontWeight = validateFontWeight(fontWeight);
-    this.cellHeight = lineHeight;
+    this.fontId = initial.font;
+    this.fontWeight = initial.weight;
+    this.cellHeight = lineHeight ?? Math.round(fontSize * fontById(font).lineRatio);
+    this.onTypographyChange = onTypographyChange; this.beforeTypographyChange = beforeTypographyChange;
+    this.onTypographyCommit = onTypographyCommit;
+    this.fonts = fonts; this.composing = false; this.compositionWaiters = new Set();
+    this.typographyController = new TypographyController({ initial: { font: this.fontId, size: fontSize, weight: fontWeight },
+      prepare: value => prepareTypography(value, element.ownerDocument),
+      beforeCommit: () => this.waitForComposition(),
+      commit: (value, metrics) => {
+        this.beforeTypographyChange(value);
+        this.fontId = value.font; this.fontSize = value.size; this.fontWeight = value.weight; this.cellHeight = metrics.height; this.fontMetrics = metrics;
+        element.style.fontFamily = fontStack(fontById(value.font));
+        this.measure(); typographyStats(element.ownerDocument).commits++;
+        this.onTypographyChange(value); this.onResize();
+      },
+    });
+    this.typographyReady = Promise.resolve(null);
+    this.compositionStart = () => { this.composing = true; };
+    this.compositionEnd = () => { this.composing = false; setTimeout(() => { for (const resolve of this.compositionWaiters) resolve(); this.compositionWaiters.clear(); }, 0); };
+    element.addEventListener("compositionstart", this.compositionStart, true); element.addEventListener("compositionend", this.compositionEnd, true);
     this.onResize = onResize;
     this.menuPadding = Math.max(0, Math.min(8, Number(menuPadding) || 0));
     this.display = new DisplaySurface(element, onDisplayChange);
@@ -60,33 +72,42 @@ export class TerminalScreen {
     this.display.ready = Promise.resolve().then(() => !this.display.destroyed && !this.display.activated ? this.display.configure({}) : false);
   }
   setCharacterSize(value) {
-    if (!Number.isInteger(value) || value < 10 || value > 24)
-      throw new RangeError(
-        "Character size must be an integer from 10 to 24 pixels.",
-      );
-    this.fontSize = value;
-    this.cellHeight = Math.round((value * 17) / 13);
-    this.measure();
+    return this.setTypography({ size: value });
   }
   refreshDpr() {
     if ((window.devicePixelRatio || 1) !== this.display.dpr) this.dprChanged();
   }
   setFontWeight(value) {
-    this.fontWeight = validateFontWeight(value);
-    this.measure();
+    return this.setTypography({ weight: value });
+  }
+  setTypography(patch) {
+    const previous = this.typographyController.current;
+    return this.typographyReady = this.typographyController.set(patch).then(result => {
+      if (result && result !== previous) this.onTypographyCommit(result);
+      return result;
+    });
+  }
+  get typography() { return this.typographyController.current; }
+  get typographyStats() { return { ...typographyStats(this.element.ownerDocument) }; }
+  get typographyStatus() { const t = this.typographyController; return t.pending ? "Loading " + fontById(t.requested.font).name : t.error; }
+  async waitForComposition() {
+    while (this.composing && !this.typographyController.disposed) await new Promise(resolve => this.compositionWaiters.add(resolve));
   }
   measure() {
     const el = this.element;
     el.style.fontSize = `${this.fontSize}px`;
     el.style.fontWeight = String(this.fontWeight);
     el.style.lineHeight = `${this.cellHeight}px`;
-    const probe = document.createElement("span");
-    probe.textContent = "M".repeat(100);
-    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
-    el.append(probe);
-    this.cellWidth = probe.getBoundingClientRect().width / 100;
+    if (this.fontMetrics) this.cellWidth = this.fontMetrics.width;
+    else {
+      const probe = document.createElement("span");
+      probe.textContent = "M".repeat(100);
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+      el.append(probe);
+      this.cellWidth = probe.getBoundingClientRect().width / 100;
+      probe.remove();
+    }
     this.buffer.cellAspect = this.cellWidth / this.cellHeight;
-    probe.remove();
     const r = el.getBoundingClientRect();
     this.cols = Math.max(1, Math.floor(r.width / this.cellWidth));
     this.menuInset = Math.min(this.menuPadding, Math.max(0, (r.height - this.cellHeight) / 2));
@@ -100,6 +121,7 @@ export class TerminalScreen {
     el.style.paddingTop = `${this.gapY}px`;
     this.display.layout(r.width, r.height, this.gapX, this.gapY, window.devicePixelRatio || 1);
     this.buffer.resize(this.cols, this.rows);
+    this.buffer.setCellWidth(this.cellWidth);
   }
   relative(clientX, clientY) {
     const r = this.element.getBoundingClientRect();
@@ -121,6 +143,8 @@ export class TerminalScreen {
     return { x: r.left + p.x, y: r.top + p.y };
   }
   dispose() {
+    this.typographyController.dispose(); for (const resolve of this.compositionWaiters) resolve(); this.compositionWaiters.clear();
+    this.element.removeEventListener("compositionstart", this.compositionStart, true); this.element.removeEventListener("compositionend", this.compositionEnd, true);
     this.observer.disconnect();
     this.dprQuery?.removeEventListener('change', this.dprChanged);
     this.buffer.dispose();

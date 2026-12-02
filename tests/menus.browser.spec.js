@@ -5,9 +5,10 @@ const ready = async (page, route='/computer.html', fisheye=false) => {
   await page.goto(route); await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
   await page.evaluate(async fisheye=>{const c=window.bufferComputer??window.bufferDesktop;if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);await c.setSetting('display',{fisheye});}else{c.state.paused=true;await c.setDisplayEffects({fisheye});}c.render();},fisheye);
 };
-const regionPoint=(page,id)=>page.evaluate(id=>{const c=window.bufferComputer??window.bufferDesktop;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(2,r.width/2),r.y+.5);},id);
+const regionPoint=(page,id)=>page.evaluate(async id=>{const c=window.bufferComputer??window.bufferDesktop;await new Promise(requestAnimationFrame);await c.screen.display.ready;await new Promise(requestAnimationFrame);c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(2,r.width/2),r.y+.5);},id);
 const click=async(page,id)=>{const p=await regionPoint(page,id);await page.mouse.click(p.x,p.y);};
 const hover=async(page,id)=>{const p=await regionPoint(page,id);await page.mouse.move(p.x,p.y);};
+const hoverItem=async(page,label)=>{const id=await page.evaluate(label=>{const c=window.bufferComputer??window.bufferDesktop;c.render();return c.ui.regions.find(r=>r.id.startsWith('menu-0-')&&r.label.trim().replace(/^\*\s*/,'')===label)?.id;},label);if(!id)throw Error('Missing menu '+label);await hover(page,id);};
 const stack=page=>page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).menus.stack.map(m=>({parent:m.parent,selected:m.selected,labels:m.items.map(i=>i.label)})));
 test.beforeEach(({page})=>{page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));});
 test.afterEach(({page})=>expect(page.errors).toEqual([]));
@@ -28,10 +29,10 @@ test('rapid top-menu switching and entering a new submenu before a frame never u
 
 test('hover replaces descendants, closes them on leaf/separator/disabled items, and reopens after leaving',async({page})=>{
  for(const route of ['/computer.html','/playroom.html','/']){
-  await ready(page,route,true);await click(page,'bar-View');const first=route==='/'?3:0;await hover(page,'menu-0-'+first);await expect.poll(async()=>(await stack(page)).length).toBe(2);
-  await hover(page,'menu-0-'+(route==='/'?4:1));await expect.poll(async()=>(await stack(page))[1]?.labels[0]).toBe(route==='/'?'Thin (100)':'10 px');
-  await hover(page,'menu-0-'+(route==='/'?5:2));await expect.poll(async()=>(await stack(page))[1]?.labels[0]).toBe(route==='/'?'Display effects enabled':'Thin (100)');
-  await hover(page,'menu-0-'+first);await expect.poll(async()=>(await stack(page))[1]?.labels[0]).toBe(route==='/'?'10 px':'Blue / white');
+  await ready(page,route,true);await click(page,'bar-View');
+  const branches=route==='/'?[['Character size','10 px'],['Font','IBM Plex Mono'],['Font weight','Thin (100)'],['Display effects','Display effects enabled']]:[['Theme','Blue / white'],['Font','IBM Plex Mono'],['Character size','10 px'],['Font weight','Thin (100)']];
+  for(const [label,child] of branches){await hoverItem(page,label);await expect.poll(async()=>(await stack(page)).length).toBe(2);await expect.poll(async()=>(await stack(page))[1]?.labels[0]).toBe(child);}
+  await hoverItem(page,branches[0][0]);await expect.poll(async()=>(await stack(page))[1]?.labels[0]).toBe(branches[0][1]);
   // Test the common menu core through an ordinary popup, including rows with
   // no actionable region. No menu actions are invoked by hovering them.
   await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;c.menus.open([{label:'Branch',children:[{label:'Child'}]},{separator:true},{label:'Disabled',disabled:true,children:[{label:'Forbidden'}]},{label:'Command'}],5,5);c.render();});

@@ -10,8 +10,9 @@ async function ready(page, route = "/computer.html") {
   });
 }
 const click = async (page, id) => {
-  const p = await page.evaluate(id => {
-    const c = window.bufferComputer ?? window.bufferDesktop; c.render();
+  const p = await page.evaluate(async id => {
+    const c = window.bufferComputer ?? window.bufferDesktop;
+    await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render();
     const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id);
     return c.screen.client(r.x + r.width / 2, r.y + Math.min(.5, r.height / 2));
   }, id);
@@ -22,6 +23,7 @@ async function menuLabel(page, label) {
   if (!id) throw Error("Missing menu " + label); await click(page, id);
 }
 async function openHelpMenu(page) {
+  await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).render());
   if (await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).ui.regions.some(r => r.id === "bar-Help"))) await click(page, "bar-Help");
   else { await click(page, "bar-more"); await menuLabel(page, "Help"); }
 }
@@ -73,7 +75,7 @@ test("all broad surfaces stay quiet while explicit buttons retain delayed toolti
     expect(await page.evaluate(() => ({ visible: bufferComputer.tooltips.visible, layout: bufferComputer.tooltips.layout }))).toEqual({ visible: false, layout: null });
     await page.evaluate(id => { bufferComputer.closeWindow(bufferComputer.manager.windows.find(w => w.id === id), true); bufferComputer.render(); }, id);
   }
-  const p = await page.evaluate(() => { const c = bufferComputer, r = c.ui.regions.find(r => r.id === "bar-Help"); return c.screen.client(r.x + r.width / 2, .5); });
+  const p = await page.evaluate(async () => { const c = bufferComputer; await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render(); const r = c.ui.regions.find(r => r.id === "bar-Help"); return c.screen.client(r.x + r.width / 2, .5); });
   await page.mouse.move(p.x, p.y); await expect.poll(() => page.evaluate(() => bufferComputer.tooltips.layout?.id)).toBe("bar-Help");
   expect(await page.locator("[title], [role=tooltip]").count()).toBe(0);
 });

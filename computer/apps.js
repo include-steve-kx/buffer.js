@@ -1,6 +1,7 @@
 import { effects } from "../src/effects.js";
 import { themes } from "../src/themes.js";
 import { fontWeights } from "../src/terminal.js";
+import { fonts, fontById } from "../src/fonts.js";
 import { parentPath, fileName, normalizePath } from "./filesystem.js";
 import { appIcons } from "./icons.js";
 import { iconText } from "./icon-raster.js";
@@ -186,8 +187,8 @@ function terminal(ctx, win, ui, r) {
 }
 function settings(ctx, win, ui, r) {
   return scrollPane(ui, win.id + "-settings-scroll", "Settings", r, { primary: true, horizontal: false,
-    measure: width => ({ width, height: 29 }), get: () => win.data.scroll ?? 0, set: (axis, value) => win.data.scroll = value,
-  }, (view, offset) => settingsBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: Math.max(view.height, 29) }));
+    measure: width => ({ width, height: 33 }), get: () => win.data.scroll ?? 0, set: (axis, value) => win.data.scroll = value,
+  }, (view, offset) => settingsBody(ctx, win, ui, { ...view, y: view.y - offset.y, height: Math.max(view.height, 33) }));
 }
 function settingsBody(ctx, win, ui, r) {
   const d = win.data;
@@ -196,8 +197,10 @@ function settingsBody(ctx, win, ui, r) {
   const button = (id, text, action, tooltip) => { ui.button(`${win.id}-${id}`, text, r.x, y++, r.width, action, { tooltip }); y++; };
   label("Appearance"); y++;
   button("theme", ctx.theme.name, () => ctx.menu(Object.entries(themes).map(([id, t]) => ({ label: t.name, checked: ctx.settings.theme === id, action: () => ctx.setSetting("theme", id) }))), "Choose an existing terminal palette.");
+  button("font", `Font: ${fontById(ctx.settings.font).name}`, () => ctx.menu(fonts.map(font => ({ label: font.name, checked: ctx.settings.font === font.id, tooltip: font.note, action: () => ctx.setSetting("font", font.id) }))), "Change the stage font. Cell count and window layout update together.");
   button("size", `Character size: ${ctx.settings.characterSize}px`, () => ctx.menu([10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: ctx.settings.characterSize === n, action: () => ctx.setSetting("characterSize", n) }))), "Actual character size changes cell count and reflows windows.");
-  button("weight", `Weight: ${fontWeights[ctx.settings.fontWeight]}`, () => ctx.menu(Object.entries(fontWeights).map(([n, name]) => ({ label: `${name} (${n})`, checked: ctx.settings.fontWeight === Number(n), action: () => ctx.setSetting("fontWeight", Number(n)) }))));
+  button("weight", `Weight: ${fontWeights[ctx.settings.fontWeight]}`, () => ctx.menu(fontById(ctx.settings.font).weights.map(n => ({ label: `${fontWeights[n]} (${n})`, checked: ctx.settings.fontWeight === n, action: () => ctx.setSetting("fontWeight", n) }))), fontById(ctx.settings.font).note);
+  label(ctx.screen.typographyStatus);
   button("display-effects", "Display effects", () => ctx.menu(ctx.displayMenu()), "LED dots, scan lines, fisheye and vignette. All controls remain characters.");
   button("motion", `Animation: ${ctx.settings.motion ? "On" : "Off"}`, () => ctx.setSetting("motion", !ctx.settings.motion), "System Reduce Motion is also respected.");
   button("minimize-style", `Minimize: ${ctx.settings.minimize}`, () => ctx.menu(["genie", "scale"].map(style => ({ label: style, checked: ctx.settings.minimize === style, action: () => ctx.setSetting("minimize", style) }))));

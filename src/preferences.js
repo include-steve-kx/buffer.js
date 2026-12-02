@@ -4,7 +4,7 @@ import { displayDefaults } from "./display-model.js";
 export const preferencesRevision = "playroom-2026-12-01";
 export const menuPaddingPx = 4;
 export const preferenceDefaults = Object.freeze({
-  theme: "blue", characterSize: 16, fontWeight: 300,
+  theme: "blue", font: "ibm-plex-mono", characterSize: 16, fontWeight: 300,
   motion: true, minimize: "genie", idleEnabled: true,
   idleSeconds: 15, countdownSeconds: 10, display: displayDefaults,
 });
@@ -16,6 +16,6 @@ export function defaultPreferences() {
 export function upgradePreferences(saved, page) {
   if (!saved || typeof saved !== "object" || saved.preferencesRevision === preferencesRevision) return saved;
   if (page === "computer") return { ...saved, preferencesRevision, settings: defaultPreferences() };
-  const { theme, characterSize, fontWeight, display } = defaultPreferences();
-  return { ...saved, preferencesRevision, state: { ...saved.state, theme, characterSize, fontWeight, display } };
+  const { theme, font, characterSize, fontWeight, display } = defaultPreferences();
+  return { ...saved, preferencesRevision, state: { ...saved.state, theme, font, characterSize, fontWeight, display } };
 }

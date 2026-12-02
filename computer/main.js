@@ -1,6 +1,7 @@
 import "../playground/style.css";
 import { Buffer, applyTheme, themes, sprites } from "../src/index.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
+import { fonts, fontById, defaultTypography, restoredTypography } from "../src/fonts.js";
 import { castWindowShadow, windowShadowOpacity } from "../src/shadows.js";
 import { desktopSearch, isSearchShortcut, searchShortcutLabel, menuRightLayout } from "./desktop-search.js";
 import { effectFrame, effects } from "../src/effects.js";
@@ -51,13 +52,14 @@ if (stored?.version === 1) {
   if (themes[s.theme]) settings.theme = s.theme;
   if (Number.isInteger(s.characterSize) && s.characterSize >= 10 && s.characterSize <= 24) settings.characterSize = s.characterSize;
   if (Number.isInteger(s.fontWeight) && Object.hasOwn(fontWeights, s.fontWeight)) settings.fontWeight = s.fontWeight;
+  const typography = restoredTypography(s); Object.assign(settings, { font: typography.font, characterSize: typography.size, fontWeight: typography.weight });
   if (["genie", "scale"].includes(s.minimize)) settings.minimize = s.minimize;
   for (const key of ["motion", "idleEnabled"]) if (typeof s[key] === "boolean") settings[key] = s[key];
   for (const [key, max] of [["idleSeconds", 3600], ["countdownSeconds", 1200]]) if (Number.isFinite(s[key]) && s[key] >= 1 && s[key] <= max) settings[key] = s[key];
 }
 let dirty = true, disposed = false, raf = 0, wakeTimer, saveTimer, theme = applyTheme(stage, settings.theme), pointer = null, lastClient = null, cursorVisible = false;
 let fieldEdit = null, lastInput = null, gesture = null, spaceHeld = false, dialog = null, notice = "", noticeUntil = 0, time = 0, lastNow = performance.now();
-let manager, jobs, fs, fontSerial = 0, composing = false, saverEffect = "starfield", requestedSaverEffect = null, previousIdle = "active", saverStart = 0;
+let manager, jobs, fs, composing = false, saverEffect = "starfield", requestedSaverEffect = null, previousIdle = "active", saverStart = 0;
 let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], drawCaret = null, modalSerial = 0, wakeGuardUntil = 0, suspendedInput = null;
 let dockHover = null, terminalFocus = null, clockOpen = false, hoverCreative = null;
 const dockMotion = new DockMotion();
@@ -72,7 +74,7 @@ if (stored?.pieces && typeof stored.pieces === "object") for (const [id, data] o
 function creativeSnapshotForRestore(id, data) { const d = createCreative(id, data); delete d.canvas; return d; }
 const cursor = new DesktopCursor(), mediaMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const idle = new IdleController({ idleSeconds: settings.idleSeconds, countdownSeconds: settings.countdownSeconds, enabled: settings.idleEnabled });
-const screen = new TerminalScreen(stage, { fontSize: settings.characterSize, fontWeight: settings.fontWeight, menuPadding: menuPaddingPx, onResize: () => resize(), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); changed(); } });
+const screen = new TerminalScreen(stage, { font: settings.font, fontSize: settings.characterSize, fontWeight: settings.fontWeight, menuPadding: menuPaddingPx, onResize: () => resize(), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); changed(); } });
 const buffer = screen.buffer, ui = new ComputerUI(buffer), menus = new GridMenus(() => changed(), { beforeOpen: () => { if (spaceHeld) spaceUsed = true; endGesture(); } }), tooltips = new GridTooltips();
 const editor = document.createElement("textarea"); editor.className = "terminal-input"; editor.spellcheck = false; editor.setAttribute("aria-label", "Edit selected field"); stage.append(editor);
 const semantics = document.createElement("div"); semantics.className = "terminal-accessibility"; semantics.setAttribute("role", "group"); semantics.setAttribute("aria-label", "Computer controls"); stage.append(semantics);
@@ -93,12 +95,9 @@ function resize() {
   endGesture(); screen.measure(); manager.setArea(workArea()); recalculatePointer(); tooltips.reset(); changed();
   if (dialog?.kind === "search" && (screen.cols < 25 || screen.rows < 21)) { stopEditing(); dialog = null; ui.focus = null; message("Enlarge the window to search."); }
 }
-async function measureFont() {
-  const serial = ++fontSerial;
-  await document.fonts.load(`${settings.fontWeight} ${settings.characterSize}px "IBM Plex Mono"`);
-  if (disposed || serial !== fontSerial) return;
-  screen.fontWeight = settings.fontWeight; screen.setCharacterSize(settings.characterSize); resize();
-}
+screen.beforeTypographyChange = () => { endGesture(); scrollbars?.cancel(); menus.close(); tooltips.reset(); };
+screen.onTypographyChange = value => { Object.assign(settings, { font: value.font, characterSize: value.size, fontWeight: value.weight }); changed(); };
+screen.onTypographyCommit = () => render();
 function serializeData(w) {
   const d = w.data;
   if (isCreative(w.app)) return creative.snapshot(w.app, d);
@@ -115,7 +114,7 @@ function serializeData(w) {
 function saveSession() {
   if (disposed || !manager) return;
   try {
-    const data = { version: 1, preferencesRevision, settings, folders: [...folderPositions], pieces: Object.fromEntries(retainedPieces), windows: manager.ordered().map(w => ({ app: w.app, title: w.title, bounds: w.bounds, restoreBounds: w.restoreBounds, maximized: w.maximized, minimized: w.minimized || w.transition?.to === 0, data: serializeData(w) })) };
+    const data = { version: 1, preferencesRevision, settings, folders: [...folderPositions], pieces: Object.fromEntries(retainedPieces), windows: manager.ordered().map(w => ({ app: w.app, title: w.title, bounds: w.bounds, preferredBounds: manager.preferred(w), restoreBounds: w.restoreBounds, preferredRestoreBounds: w.preferredRestoreBounds, maximized: w.maximized, minimized: w.minimized || w.transition?.to === 0, data: serializeData(w) })) };
     const serialized = JSON.stringify(data);
     if (serialized.length > 1_500_000) throw new Error("Session is large. Save drawings and close unused windows.");
     localStorage.setItem(storageKey, serialized);
@@ -364,10 +363,12 @@ async function applyIdle(win) {
   idle.configure({ idleSeconds: a, countdownSeconds: b, enabled: settings.idleEnabled }); settings.idleSeconds = a; settings.countdownSeconds = b; changed(); persist(); message("Screensaver timing saved.");
 }
 async function setSetting(key, value) {
+  if (["font", "characterSize", "fontWeight"].includes(key)) {
+    const pending = screen.setTypography({ [{ font: "font", characterSize: "size", fontWeight: "weight" }[key]]: value }); changed();
+    const result = await pending; if (result) { changed(); persist(); } return result;
+  }
   if (key === "display") value = displaySettings(value, settings.display);
   if (key === "theme" && !themes[value]) throw new Error("Unknown theme.");
-  if (key === "characterSize" && (!Number.isInteger(value) || value < 10 || value > 24)) throw new Error("Character size must be 10–24px.");
-  if (key === "fontWeight" && (!Number.isInteger(value) || !fontWeights[value])) throw new Error("Unsupported font weight.");
   if (["motion", "idleEnabled"].includes(key) && typeof value !== "boolean") throw new Error("This setting must be On or Off.");
   if (["idleSeconds", "countdownSeconds"].includes(key)) idle.configure({ [key]: value });
   if (key === "minimize" && !["genie", "scale"].includes(value)) throw new Error("Unknown minimize style.");
@@ -382,7 +383,6 @@ async function setSetting(key, value) {
       if (w.app === "program") for (const layer of w.data.layers.values()) for (const c of layer.values()) tint(c);
     }
   }
-  if (["characterSize", "fontWeight"].includes(key)) await measureFont();
   if (key === "motion") { manager.reducedMotion = !value || mediaMotion.matches; if (manager.reducedMotion) { for (const w of manager.windows) if (w.transition) w.transition.start = -Infinity; manager.tick(); launchEffects = []; } }
   if (key === "idleEnabled") idle.configure({ enabled: value });
   changed(); persist();
@@ -597,8 +597,9 @@ function menuGroups() {
     ] },
     { name: "View", items: [
       { label: "Theme", children: Object.entries(themes).map(([id, t]) => ({ label: t.name, checked: settings.theme === id, action: () => guard(() => setSetting("theme", id)) })) },
+      { label: "Font", children: fonts.map(font => ({ label: font.name, checked: settings.font === font.id, tooltip: font.note, action: () => guard(() => setSetting("font", font.id)) })) },
       { label: "Character size", children: [10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: settings.characterSize === n, action: () => guard(() => setSetting("characterSize", n)) })) },
-      { label: "Font weight", children: Object.entries(fontWeights).map(([n, name]) => ({ label: `${name} (${n})`, checked: settings.fontWeight === Number(n), action: () => guard(() => setSetting("fontWeight", Number(n))) })) },
+      { label: "Font weight", children: fontById(settings.font).weights.map(n => ({ label: `${fontWeights[n]} (${n})`, checked: settings.fontWeight === n, action: () => guard(() => setSetting("fontWeight", n)) })) },
       { label: "Display effects", children: () => ctx.displayMenu() },
       { separator: true },
       { label: "Zoom in", shortcut: "+", disabled: !viewportApps.includes(active?.app), action: () => changeZoom(active, viewportZoom(active) * 1.2) },
@@ -1262,7 +1263,8 @@ beforeStart: region => { endGesture(); stopEditing(); tooltips.dismiss(); if (re
 ui.invalidate = () => { changed(); persist(); };
 manager = new WindowManager(workArea(), { reducedMotion: !settings.motion || mediaMotion.matches });
 jobs = new ProgramJobs({ fs, palette: () => theme, command: programCommand, changed });
-await measureFont();
+try { await screen.setTypography({ font: settings.font, size: settings.characterSize, weight: settings.fontWeight }); }
+catch (error) { message(error.message); try { await screen.setTypography(defaultTypography); } catch { /* Keep a usable system-monospace display if all bundled files are unavailable. */ } }
 await screen.display.configure(settings.display);
 if (screen.display.status) message(screen.display.status);
 if (stored?.version === 1 && Array.isArray(stored.windows)) {
@@ -1271,6 +1273,9 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
     const win = openApp(entry.app, entry.data, { bounds: entry.bounds, animate: false, title: entry.title });
     win.maximized = !!entry.maximized; if (win.maximized) win.bounds = { ...workArea() };
     if (entry.restoreBounds && ["x", "y", "width", "height"].every(k => Number.isFinite(entry.restoreBounds[k]))) win.restoreBounds = manager.fit(entry.restoreBounds);
+    for (const key of ["preferredBounds", "preferredRestoreBounds"]) if (entry[key] && ["x", "y", "width", "height"].every(k => Number.isFinite(entry[key][k]) && Math.abs(entry[key][k]) <= 1e6) && entry[key].width > 0 && entry[key].height > 0) win[key] = { ...entry[key] };
+    if (!win.maximized) win.bounds = manager.fit(win.preferredBounds);
+    win.layoutBounds = { ...win.bounds }; if (win.restoreBounds) win.layoutRestoreBounds = { ...win.restoreBounds };
     win.minimized = !!entry.minimized; win.visibility = win.minimized ? 0 : 1;
   } catch {}
   for (const entry of Array.isArray(stored.folders) ? stored.folders : []) if (Array.isArray(entry) && ["Home", "Projects", "Examples"].includes(entry[0]) && Number.isFinite(entry[1]?.x) && Number.isFinite(entry[1]?.y)) folderPositions.set(entry[0], entry[1]);
