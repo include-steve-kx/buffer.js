@@ -1,0 +1,158 @@
+{
+  "label": "baseline",
+  "measuredAt": "2026-12-02T20:03:57.596Z",
+  "cpu": "Apple M1 Max",
+  "method": "Installed headless Chrome, production bundle, fresh context per route/viewport, DPR 1. Twelve warmups and 100 samples. CPU composition, DOM update and forced layout; excludes paint/presentation, input latency and FPS claims. Display effects, idle and motion disabled for measurement. Playground is a frozen XYZ scene; desktop scenes advance a paused XYZ clock by 1/60 second per sample. First selection timings include font validation/loading and display-layout settlement, with the default font already used at startup. Font families share the requested size; their differing cell counts are intentional.",
+  "cases": [
+    {
+      "route": "/",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 16.199999928474426,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.399999976158142,
+          "p95Ms": 2.600000023841858,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 473,
+          "measurementsDuringRendering": null
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 4,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.6000000238418579,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 220,
+          "measurementsDuringRendering": null
+        }
+      ]
+    },
+    {
+      "route": "/computer.html",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 11.299999952316284,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.9000000953674316,
+          "p95Ms": 3.5,
+          "samples": 100,
+          "medianLineWrites": 6,
+          "spans": 372,
+          "measurementsDuringRendering": null
+        }
+      ]
+    },
+    {
+      "route": "/computer.html",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 4,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.5,
+          "p95Ms": 0.7000000476837158,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 151,
+          "measurementsDuringRendering": null
+        }
+      ]
+    },
+    {
+      "route": "/playroom.html",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 15.799999952316284,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.8000000715255737,
+          "p95Ms": 3.5,
+          "samples": 100,
+          "medianLineWrites": 6,
+          "spans": 372,
+          "measurementsDuringRendering": null
+        }
+      ]
+    },
+    {
+      "route": "/playroom.html",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 4.200000047683716,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.40000009536743164,
+          "p95Ms": 0.6999999284744263,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 151,
+          "measurementsDuringRendering": null
+        }
+      ]
+    }
+  ]
+}

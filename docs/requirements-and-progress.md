@@ -46,6 +46,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Fix menu hover/descendant switching everywhere | Live menu models own hit testing; stale generations cannot activate actions. Root opening cancels captured gestures. [Root causes and checks](menu-display-validation.md) |
 | Reduce cursor lag with fisheye | Transform-based pointer placement removes avoidable layout writes; lens maps are reused. Measurements distinguish layout savings from physical latency. [Pointer evidence](menu-display-validation.md#pointer-performance-evidence) |
 | Shadows and larger top-menu click targets | Destination-composed, distance-fading shadows surround every edge, preserve underlying characters and respect window order; 4px vertical padding enlarges the actual menu hit region. [Shadow revision](window-shadows.md). [Details](desktop-navigation.md#menu-targets-and-window-shadows) |
+| Multiple font families and family-aware weights | Shared transactional typography, Plex/Iosevka/Turret Road, matched symbol metrics, retained documents/views/window preferences, safe loading and saved settings. [Typography and benchmarks](typography.md) |
 | Hover-only x/-/+/= controls and centered window names | Momentary controls do not retain inverted focus colors; captions center against the full frame and use a second header line when needed. Settings' duplicate minimize ID is fixed. [Header guide](window-headers.md) |
 
 ## References and remaining boundaries
@@ -139,3 +140,13 @@ The later [desktop refinement](desktop-refinement.md) supersedes the captionless
 | 30 | Terminal-effects documentation revision | Document selection, animation, rendering boundaries and production verification. |
 
 The effect implementation passes 99 unit checks, the production build and 39 focused production browser checks across Chrome, WebKit and Firefox. Eight original production captures cover the new scenes, opening phases and narrow layout; one is published with [provenance](images/SOURCES.md). [Behavior and reproduction](dynamic-effects.md#maze-and-popup-storm).
+
+## Follow-up: shared font families
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 31 | [`f8e1ba1`](https://github.com/include-steve-kx/buffer.js/commit/f8e1ba1) | Curated font profiles, compact Iosevka subsets, six Turret Road grid weights, matching symbol supplements, licenses and hashed coverage/advance manifests. IBM VGA is removed. |
+| 32 | [`d3cfcb0`](https://github.com/include-steve-kx/buffer.js/commit/d3cfcb0) | Shared asynchronous loading/measurement, selectors on all pages, persistence, IME/selection handling, preferred window bounds and exact style-run placement. |
+| 33 | Typography documentation revision | Interface/API guide, original captures, benchmark baselines/results and regression evidence. |
+
+The typography implementation passes 107 unit checks, the production build and a clean final 36-case font matrix across Chrome, WebKit and Firefox. Broader-run failures and their successful scoped rechecks are retained in the [verification report](typography.md#verification), alongside before/after measurements and 12 reviewed original captures. The system default Computer fixture remains at a 2.9ms CPU/DOM/layout median; font switches and ordinary rendering reuse cached metrics.
