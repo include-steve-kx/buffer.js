@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Buffer } from "../src/index.js";
+import { VirtualFileSystem, MemoryFiles, normalizePath } from "../computer/filesystem.js";
+import { Shell, tokenize } from "../computer/terminal/shell.js";
+import { IdleController } from "../computer/idle.js";
+import { WindowManager, compositeWindow } from "../computer/window-manager.js";
+import { createDrawing, drawingSnapshot, restoreDrawing } from "../computer/drawing.js";
+import { calculate, compileExpression, monthCells, dateKey, shiftMonth } from "../computer/utility-models.js";
+import { dockGeometry, appIcons } from "../computer/icons.js";
+import { audioUrl } from "../computer/media.js";
+import { sprites } from "../src/sprites.js";
+const disk = async () => { const fs = new VirtualFileSystem({ adapter: new MemoryFiles() }); await fs.ready; return fs; };
+
+test("calculator precedence, scientific functions and graph values follow independent numeric fixtures", () => {
+  for (const [expression, result] of [["2+3*4", "14"], ["2^3^2", "512"], ["-2^2", "-4"], ["2^-2", "0.25"], ["sqrt(9)+sin(pi/2)", "4"], ["min(2,max(3,4))", "2"], ["1e-3 + .999", "1"]]) assert.equal(calculate(expression), result);
+  const f = compileExpression("x^2-2*x+1"); for (const x of [-3, 0, 1, 4]) assert.equal(f(x), (x - 1) ** 2);
+  assert.ok(Math.abs(compileExpression("cos(x)")(Math.PI) + 1) < 1e-12);
+});
+test("arithmetic rejects host syntax, invalid domains and excessive expressions", () => {
+  for (const source of ["window.alert(1)", "constructor()", "sqrt(-1)", "1/0", "sin(", "2 3", "min(2)", "1e309", "x+1", "(".repeat(40) + "1" + ")".repeat(40)]) assert.throws(() => calculate(source));
+  assert.throws(() => compileExpression("1+".repeat(300)), /512/);
+});
+test("calendar handles leap years, Monday alignment and month rollover without losing selection", () => {
+  const leap = monthCells(2024, 1); assert.equal(leap.filter(Boolean).length, 29); assert.equal(leap[3], 1); assert.equal(leap[31], 29);
+  assert.equal(monthCells(2100, 1).filter(Boolean).length, 28);
+  const d = { year: 2024, month: 0, day: 31 }; shiftMonth(d, 1); assert.deepEqual(d, { year: 2024, month: 1, day: 29 });
+  shiftMonth(d, -2); assert.deepEqual(d, { year: 2023, month: 11, day: 29 }); assert.equal(dateKey(d.year, d.month, d.day), "2023-12-29");
+});
+test("all 47 sprites have deliberately compact silhouettes and Dock hover stays inside the viewport", () => {
+  assert.equal(sprites.length, 47);
+  for (const s of sprites) {
+    const old = s.originalArt.split("\n"), tiny = s.art.split("\n");
+    assert.ok(tiny.length <= Math.ceil(old.length / 2), s.id + " height");
+    assert.ok(Math.max(...tiny.map(l => l.length)) <= Math.ceil(Math.max(...old.map(l => l.length)) / 2), s.id + " width");
+    assert.match(s.art, /[^\s]/);
+  }
+  const apps = Object.keys(appIcons).map(id => ({ id }));
+  for (const cols of [25, 27, 40, 59, 150]) for (const hover of [null, ...Object.keys(appIcons)]) {
+    const d = dockGeometry(apps, cols, 40, 0, hover);
+    assert.ok(d.x >= 0 && d.x + d.width <= cols); assert.equal(d.height, d.slots.some(s => s.expanded) ? 6 : 4);
+    for (const slot of d.slots) assert.ok(slot.x >= d.x && slot.x + slot.width <= d.x + d.width);
+  }
+});
+test("online audio accepts direct HTTPS addresses and rejects active or unencrypted schemes", () => {
+  assert.equal(audioUrl("https://example.org/radio.mp3"), "https://example.org/radio.mp3");
+  for (const url of ["javascript:alert(1)", "data:audio/wav,abc", "file:///etc/passwd", "http://example.org/radio", "not a url"]) assert.throws(() => audioUrl(url));
+});
+
+test("virtual paths, folders and persisted files share one atomic store", async () => {
+  const adapter = new MemoryFiles(), fs = new VirtualFileSystem({ adapter }); await fs.ready;
+  assert.equal(normalizePath("../Projects/a.js", "/Home"), "/Projects/a.js");
+  assert.throws(() => normalizePath("../../host", "/Home"), /virtual root/);
+  await fs.mkdir("/Projects/sub"); await fs.write("/Projects/sub/a.txt", "hello"); await fs.write("/Projects/sub/a.txt", "!", { append: true });
+  assert.equal(fs.read("/Projects/sub/a.txt"), "hello!");
+  await fs.copy("/Projects/sub", "/Home/copied"); await fs.copy("/Home/copied", "/Home/moved", true);
+  assert.equal(fs.read("/Home/moved/a.txt"), "hello!"); assert.equal(fs.stat("/Home/copied"), undefined);
+  await assert.rejects(fs.remove("/Home/moved"), /not empty/);
+  const next = new VirtualFileSystem({ adapter }); await next.ready; assert.equal(next.read("/Home/moved/a.txt"), "hello!");
+});
+test("storage failures, invalid imports and concurrent writes preserve committed state", async () => {
+  const fs = await disk(), before = fs.snapshot();
+  assert.throws(() => fs.restore([["/oops/file", { type: "file", content: "bad" }]])); assert.deepEqual(fs.snapshot(), before);
+  const save = fs.adapter.save; fs.adapter.save = async () => { throw new Error("disk full"); };
+  await assert.rejects(fs.write("/Projects/failure.txt", "lost"), /disk full/); assert.equal(fs.stat("/Projects/failure.txt"), undefined);
+  fs.adapter.save = save;
+  await Promise.all([fs.write("/Projects/order.txt", "A"), fs.write("/Projects/order.txt", "B", { append: true }), fs.write("/Projects/order.txt", "C", { append: true })]);
+  assert.equal(fs.read("/Projects/order.txt"), "ABC");
+  await assert.rejects(fs.copy("/Projects", "/Projects/nested"), /different destination/);
+  await assert.rejects(fs.remove("/", true), /virtual root/);
+});
+test("shell quoting, redirection, errors and filesystem commands are real operations", async () => {
+  const fs = await disk(), sh = new Shell(fs);
+  await sh.execute('echo "hello world" > "/Projects/my file.txt"');
+  await sh.execute('echo again >> /Projects/my\\ file.txt');
+  assert.equal(fs.read("/Projects/my file.txt"), "hello world\nagain\n");
+  await sh.execute('cat "/Projects/my file.txt"'); assert.ok(sh.output.join("\n").includes("hello world"));
+  await sh.execute("cd /Projects"); await sh.execute("mkdir nested"); await sh.execute('cp "my file.txt" nested');
+  assert.equal(fs.read("/Projects/nested/my file.txt"), "hello world\nagain\n");
+  await sh.execute("rm -r nested"); assert.equal(fs.stat("/Projects/nested"), undefined);
+  assert.deepEqual(tokenize("echo 'a>b' > x"), [{ value: "echo" }, { value: "a>b" }, { redirect: ">" }, { value: "x" }]);
+  await sh.execute("echo a | cat"); assert.match(sh.output.at(-1), /not supported/);
+  await sh.execute("unknown"); assert.match(sh.output.at(-1), /Unknown command/);
+  await sh.execute("cat missing"); assert.match(sh.output.at(-1), /File not found/);
+  assert.throws(() => tokenize('echo "bad'), /Unclosed quote/);
+});
+test("shell dispatches program and app services and completes virtual paths", async () => {
+  const fs = await disk(), calls = [];
+  const sh = new Shell(fs, { run: p => { calls.push(["run", p]); return { id: "7" }; }, open: (p, cwd) => calls.push(["open", p, cwd]), kill: id => { calls.push(["kill", id]); return true; }, jobs: () => [{ id: "7", status: "running", path: "/Projects/hello.js" }] });
+  await sh.execute("run ../Projects/hello.js"); await sh.execute("open code"); await sh.execute("kill 7"); await sh.execute("ps");
+  assert.deepEqual(calls, [["run", "/Projects/hello.js"], ["open", "code", "/Home"], ["kill", "7"]]);
+  assert.equal(sh.complete("ru"), "run "); assert.equal(sh.complete("run /Projects/he"), "run /Projects/hello.js ");
+  await sh.execute("cd /Projects"); assert.equal(sh.complete("cat "), "cat hello.js ");
+});
+test("idle follows exact 15 + 10 deadlines, consumes wake and respects configuration", () => {
+  let now = 0; const idle = new IdleController({ now: () => now });
+  now = 14999; assert.equal(idle.tick(), "active"); now = 15000; assert.equal(idle.tick(), "warning"); assert.equal(idle.remaining(), 10);
+  now = 24999; assert.equal(idle.tick(), "warning"); now = 25000; assert.equal(idle.tick(), "saver");
+  assert.equal(idle.activity(), true); assert.equal(idle.state, "active"); assert.equal(idle.activity(), false);
+  now += 20000; assert.equal(idle.tick(now, true), "active"); now += 14999; assert.equal(idle.tick(), "active");
+  assert.throws(() => idle.configure({ idleSeconds: 0 }), /Idle delay/); assert.equal(idle.idleSeconds, 15);
+  idle.configure({ idleSeconds: 2, countdownSeconds: 3 }); now += 5000; assert.equal(idle.tick(), "saver");
+  idle.configure({ enabled: false }); now += 100000; assert.equal(idle.tick(), "active");
+});
+test("minimize reverses from current visibility and preserves data and restored bounds", () => {
+  let now = 0; const area = { x: 0, y: 2, width: 120, height: 35 }, manager = new WindowManager(area, { now: () => now });
+  const win = manager.create("code", { text: "saved" }, { animate: false, bounds: { x: 20, y: 4, width: 60, height: 20 } });
+  const bounds = { ...win.bounds }, dock = { x: 50, y: 38, width: 9, height: 4 };
+  manager.minimize(win, dock); now = 220; const value = manager.value(win); assert.ok(value > 0 && value < 1);
+  manager.restore(win, dock); assert.equal(manager.value(win), value); now = 1000; manager.tick(); assert.equal(win.visibility, 1); assert.equal(win.data.text, "saved");
+  manager.maximize(win); now = 1300; manager.tick(); assert.deepEqual(win.bounds, area); manager.maximize(win); now = 1600; manager.tick(); assert.deepEqual(win.bounds, bounds);
+  manager.minimize(win, dock); now = 2200; manager.tick(); assert.equal(win.minimized, true); assert.equal(manager.focused, null);
+  manager.restore(win, dock); now = 3000; manager.tick(); assert.equal(manager.active, win);
+  manager.setArea({ x: 0, y: 2, width: 28, height: 17 }); assert.ok(win.bounds.x >= 0 && win.bounds.x + win.bounds.width <= 28);
+});
+test("character transition is an identity when open, clips to work area and uses no DOM", () => {
+  const source = new Buffer(10, 5), output = new Buffer(20, 15);
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) source.set(x, y, String(y), "white", "blue");
+  const rect = { x: 2, y: 3, width: 10, height: 5 }, target = { x: 8, y: 12, width: 3, height: 2 };
+  compositeWindow(output, source, rect, target, 1, "genie");
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) assert.equal(output.get(x + 2, y + 3).c, String(y));
+  for (const v of [0, 0.2, 0.5, 0.8, 1]) { output.clearAll(); compositeWindow(output, source, rect, target, v, "genie", { x: 0, y: 2, width: 20, height: 9 }); for (let x = 0; x < 20; x++) assert.equal(output.get(x, 12).c, " "); }
+});
+
+test("drawing layers retain independent styles, visibility and snapshots without aliases", () => {
+  const d = createDrawing(); d.cells.set("-2,1", { c: "@", color: "#123456" });
+  d.layers.push({ name: "Foreground", visible: true, cells: new Map([["-2,1", { c: "#", backgroundColor: "#ffffff" }]]) });
+  d.activeLayer = "Foreground"; const snapshot = drawingSnapshot(d);
+  d.cells.set("-2,1", { c: "X" }); d.layers[0].visible = false;
+  restoreDrawing(d, snapshot); assert.equal(d.activeLayer, "Foreground"); assert.equal(d.cells.get("-2,1").c, "#"); assert.equal(d.layers[0].visible, true);
+  d.cells.clear(); assert.equal(snapshot.layers[1].cells.length, 1);
+  assert.throws(() => createDrawing({ cells: [["0,0", { c: "界" }]] }), /printable ASCII/);
+});
+test("program file batches commit together and reject invalid destinations atomically", async () => {
+  const fs = await disk();
+  await assert.rejects(fs.writeBatch([{ path: "/Projects/a.txt", text: "A" }, { path: "/missing/b.txt", text: "B" }]), /Invalid destination/);
+  assert.equal(fs.stat("/Projects/a.txt"), undefined);
+  await fs.writeBatch([{ path: "/Projects/a.txt", text: "A" }, { path: "/Projects/b.txt", text: "B" }]);
+  assert.equal(fs.read("/Projects/a.txt") + fs.read("/Projects/b.txt"), "AB");
+});
