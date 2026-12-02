@@ -1,113 +1,87 @@
-class Shape {
-    constructor(str, color = Pixel.emptyColor(), backgroundColor = Pixel.emptyBackgroundColor()) {
-        this.c = null; // shape content, a 2d array of Pixel's, [height, width]; height: top --> bottom, width: left --> right
-        this.width = null;
-        this.height = null;
-        this.center = new Vector2();
-        this.color = color;
-        this.backgroundColor = backgroundColor;
-
-        this.parseShape(str, color, backgroundColor);
-        this.computeCenter();
+(function (root) {
+  const Pixel = root.BufferJS.Pixel;
+  const vector = (x = 0, y = 0) =>
+    typeof Vector2 !== "undefined" ? new Vector2(x, y) : { x, y };
+  class Shape {
+    constructor(
+      str,
+      color = Pixel.emptyColor(),
+      backgroundColor = Pixel.emptyBackgroundColor(),
+    ) {
+      this.color = color;
+      this.backgroundColor = backgroundColor;
+      this.center = vector();
+      this.update(str, color, backgroundColor);
     }
-
-    parseShape(str, col, bgCol) {
-        let arr = str.split('\n');
-        this.width = arr[0].length;
-        this.height = arr.length;
-
-        this.c = new Array(this.height);
-        for (let i = 0; i < this.height; i++) {
-            this.c[i] = new Array(this.width);
-            for (let j = 0; j < this.width; j++) {
-                this.c[i][j] = new Pixel(arr[i][j], col, bgCol);
-            }
-        }
+    parseShape(str, color, backgroundColor) {
+      const lines = String(str)
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .map((line) => [...line]);
+      this.width = Math.max(0, ...lines.map((line) => line.length));
+      this.height = lines.length;
+      this.c = lines.map((line) =>
+        Array.from(
+          { length: this.width },
+          (_, i) => new Pixel(line[i] ?? " ", color, backgroundColor),
+        ),
+      );
     }
-
     update(str, color = this.color, backgroundColor = this.backgroundColor) {
-        this.parseShape(str, color, backgroundColor);
-        this.computeCenter();
+      this.color = color;
+      this.backgroundColor = backgroundColor;
+      this.parseShape(str, color, backgroundColor);
+      this.computeCenter();
     }
-
-    printShape() {
-        for (let i = 0; i < this.height; i++) {
-            let str = '';
-            for (let j = 0; j < this.width; j++) {
-                str += this.c[i][j].getContent();
-            }
-            console.log(str);
-        }
-    }
-
     computeCenter() {
-        this.center.x = Math.floor(this.width / 2);
-        this.center.y = Math.floor(this.height / 2);
+      this.center.x = Math.floor(this.width / 2);
+      this.center.y = Math.floor(this.height / 2);
     }
-
     get(x, y) {
-        if (x >= this.width || y >= this.height) { // just a safety net, is technically not supposed to trigger. If ever triggered, need to check why it's accessing out-of-bound values
-            return {
-                c: '?',
-                color: Pixel.emptyColor(),
-                backgroundColor: Pixel.emptyBackgroundColor(),
-            };
+      return (
+        this.c[y]?.[x]?.get() ?? {
+          c: " ",
+          color: this.color,
+          backgroundColor: this.backgroundColor,
         }
-        return this.c[y][x].get();
+      );
     }
-
     getContent(x, y) {
-        if (x >= this.width || y >= this.height) {
-            return '?';
-        }
-        return this.c[y][x].getContent();
+      return this.get(x, y).c;
     }
-
     getColor(x, y) {
-        if (x >= this.width || y >= this.height) {
-            return Pixel.emptyColor();
-        }
-        return this.c[y][x].getColor();
+      return this.get(x, y).color;
     }
-
     setColor(color) {
-        this.color = color;
-        for (let i = 0; i < this.height; i++) {
-            for (let j = 0; j < this.width; j++) {
-                this.c[i][j].setColor(color);
-            }
-        }
+      this.color = color;
+      for (const line of this.c) for (const p of line) p.color = color;
     }
-
     localToWorld(i, j, x, y) {
-        // when the shape center is at (x, y) in world space, what's the world space coords of (i, j) in local space
-        let px = i + x - this.center.x;
-        let py = j + y - this.center.y;
-        return new Vector2(px, py);
+      return vector(i + x - this.center.x, j + y - this.center.y);
     }
-
     worldToLocal(x, y, px, py) {
-        // when the shape center is at (x, y) in world space, what's the local space coords of (px, py) in world space
-        let i = px - x + this.center.x;
-        let j = py - y + this.center.y;
-        return new Vector2(i, j);
+      return vector(px - x + this.center.x, py - y + this.center.y);
     }
-
     setClick(cb) {
-        for (let i = 0; i < this.height; i++) {
-            for (let j = 0; j < this.width; j++) {
-                this.c[i][j].clickable = true;
-                this.c[i][j].clickCbs.push(cb);
-            }
+      for (const line of this.c)
+        for (const p of line) {
+          p.clickable = true;
+          p.clickCbs.push(cb);
         }
     }
-
     clearClick() {
-        for (let i = 0; i < this.height; i++) {
-            for (let j = 0; j < this.width; j++) {
-                this.c[i][j].clickable = false;
-                this.c[i][j].clickCbs = [];
-            }
+      for (const line of this.c)
+        for (const p of line) {
+          p.clickable = false;
+          p.clickCbs.length = 0;
         }
     }
-}
+    printShape() {
+      console.log(
+        this.c.map((line) => line.map((p) => p.c).join("")).join("\n"),
+      );
+    }
+  }
+  root.BufferJS.Shape = Shape;
+  if (typeof window !== "undefined") window.Shape = Shape;
+})(globalThis);
