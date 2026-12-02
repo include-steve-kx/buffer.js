@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import { cpSync } from "node:fs";
 export default defineConfig({
-  build: { rollupOptions: { input: { playground: "index.html" } } },
+  build: { rollupOptions: { input: { playground: "index.html", computer: "computer.html", playroom: "playroom.html" } } },
   plugins: [
     {
       name: "classic-assets",
