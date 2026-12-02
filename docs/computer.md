@@ -98,6 +98,8 @@ Run `npm run verify` for unit tests, production build and browser checks. `node 
 
 ## Draw overlays and desktop Search
 
-Draw keeps tools in a floating left dock and compact Save/Undo/Redo/Layers/Clear commands over the canvas at the top. Its top-right `[?]` opens navigation help; canvas hover no longer opens that help automatically. Small windows use More menus.
+Draw keeps tools in a floating left dock and compact Save/Undo/Redo/Layers/Clear commands over the canvas at the top. Help > Draw help opens its instructions from the top menu. Canvas and editor hover never opens instructional popups; button hints remain. Small windows use More menus.
 
 The top clock includes weekday, month/day and local time. Search opens through the adjacent button or Ctrl+Alt/Option+Shift+K, matching apps and virtual file/folder names/paths. Arrow keys select, Enter opens and Escape cancels while restoring interrupted editing. [Current layout, shortcuts, evidence and screenshots](desktop-refinement.md).
+
+The top **Help** menu follows the active app. Every app has a plain-text purpose and control guide, with separate Computer/Playroom interface help. Read longer help with wheel, touch, arrows or page controls; Close/Escape restores the previous editor and selection. See [contextual Help and hover behavior](contextual-help.md).

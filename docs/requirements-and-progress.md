@@ -108,3 +108,10 @@ The later [desktop refinement](desktop-refinement.md) supersedes the captionless
 | --- | --- | --- |
 | 20 | [`3f4a6e2`](https://github.com/include-steve-kx/buffer.js/commit/3f4a6e28ebbc6a4617229c38e1d85833589f16a5) | One large source per app, computed compact/intermediate icons, reversible hover and fixed captions/targets |
 | 21 | Dock-motion documentation revision | [Rendering, browser results, captures and measured cost](dock-motion.md) |
+
+## Follow-up: contextual Help and quiet canvases
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 22 | [`a182377`](https://github.com/include-steve-kx/buffer.js/commit/a18237709396afd175acb753274e883fe15d7cfd) | Top-menu app/interface Help, scrollable stage text, Draw button removal and shared button-only hover hints |
+| 23 | Contextual-Help documentation revision | [Behavior, root cause, screenshots and verification](contextual-help.md) |

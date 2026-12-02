@@ -40,3 +40,7 @@ The next source commits, `0f19429` and `8bc7a09`, add the all-around halo, Dock 
 ## Computed Dock magnification
 
 Source `3f4a6e28ebbc6a4617229c38e1d85833589f16a5` retains all 42 large icons and derives the other sizes at runtime. Its isolated committed checkout passes 80 unit tests and the production build. Of 378 scheduled browser cases, 361 passed initially and 14 were intentionally skipped. Three WebKit menu cases passed three subsequent clean repeats and also passed against the previous/current production builds, completing the 364 runnable cases with that initial intermittence recorded. Eighteen focused Dock production checks passed across all three engines, plus the three current production menu paths. [Exact scope, screenshots, detector findings and before/after CPU costs](dock-motion.md).
+
+## Contextual Help and quiet canvases
+
+Source `a18237709396afd175acb753274e883fe15d7cfd` adds app/interface Help and restricts hover help to explicit buttons. Its isolated committed checkout passes 85 unit tests and the production build; the bundles match the reviewed production preview. Thirty-six focused production checks pass across Chrome, WebKit and Firefox. The full matrix schedules 396 cases: 379 initial passes, 14 intentional skips and three WebKit scene-click/Dock-timing failures that pass three subsequent repeats per case against both previous/current production builds. This completes all 382 runnable cases with that intermittence recorded. Five original captures were inspected. [Behavior, root cause, evidence and limits](contextual-help.md).

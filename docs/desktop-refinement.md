@@ -26,7 +26,7 @@ The user's hover sentence ended after “need to be”; this implementation reta
 
 The canvas fills the window's content rectangle. Brush, Erase, Stamp, Text and Pan sit in a small left dock, with a brush-character field and a sprite picker below them. Save, Undo, Redo, Layers and Clear are compact buttons over the canvas at the top. Their inactive backgrounds retain the canvas beneath them rather than forming a full-width command bar. Small windows move remaining commands/tools into More menus.
 
-The top-right `[?]` opens drawing/navigation help. Resting on the canvas no longer starts the long wheel/pan tooltip. Individual controls retain concise tooltips. The bottom window frame keeps the existing zoom controls.
+This revision originally used a top-right `[?]` for drawing/navigation help. The later [contextual Help revision](contextual-help.md) moves those instructions into the top Help menu, removes that button, and restricts hover help to explicit buttons across all apps. The bottom window frame keeps the existing zoom controls.
 
 The canvas registers before its overlays, so controls and blank tool-dock cells consume their input. Mouse/touch strokes pause when they cross an overlay and begin a fresh segment on re-entry; they do not connect through hidden cells behind it. Undo still groups a stroke. Authored layers, brush, sprites and camera coordinates retain their existing models; the larger viewport changes only what is visible.
 
