@@ -8,12 +8,38 @@ Open **View > Display effects**. Computer also exposes the menu in **Settings > 
 | --- | --- | --- |
 | LED texture | Enabled, strength, RGB triad pitch | On, 12%, 5 framebuffer pixels |
 | Scan lines | Enabled, strength, band pitch | On, 8%, 8 framebuffer pixels |
+| Bloom | Enabled, strength, spread, brightness threshold | On, 25%, 2 framebuffer pixels, 50% threshold |
 | Vignette | Enabled, strength | On, 30% |
 | Fisheye | Enabled, strength | On, 8% |
 
-These defaults reproduce the user's active Chrome Playroom configuration, read before changing the implementation on December 1, 2026 (1676×963 CSS pixels, DPR 2). They apply to fresh sessions, omitted project fields and Reset display effects across all three routes. Explicit saved project/session settings remain authoritative.
+The LED, scanline, vignette and fisheye defaults reproduce the user's active Chrome Playroom configuration, read before changing the implementation on December 1, 2026 (1676×963 CSS pixels, DPR 2). Bloom's subtle initial values were added on December 2. They apply to fresh sessions, omitted project fields and Reset display effects across all three routes. Explicit saved project/session settings remain authoritative; older display records gain the missing bloom defaults without resetting their other choices.
 
-The master **Display effects enabled** switch bypasses all four without losing their individual settings. **Reset display effects** restores the table above; it does not change typography, theme, world zoom, authored cells or open documents. Strengths and pitches are validated. Presets are available up to 65% for the masks and 35% for fisheye. Stronger settings are visual experiments.
+The master **Display effects enabled** switch bypasses all five without losing their individual settings. **Reset display effects** restores the table above; it does not change typography, theme, world zoom, authored cells or open documents. Strengths and pitches are validated. Presets are available up to 65% for the masks and 35% for fisheye. Stronger settings are visual experiments.
+
+## Bloom controls
+
+Open **View > Display effects > Bloom**, or use the same submenu in Settings / Display settings.
+
+- **Enabled** turns the glow on or off without changing the other effects.
+- **Strength:** 0–150%. Higher values add more light; the original glyph image remains underneath.
+- **Spread (framebuffer px):** 1–16 physical pixels in the menu. Larger values make a wider halo. The renderer divides this by DPR; character size and canvas zoom do not change its physical scale.
+- **Brightness threshold:** 0–100%. Only source pixels above this linear-light brightness level contribute to the glow. Lower thresholds include more midtones. At 100%, no pixels contribute.
+
+The defaults are 25% strength, 2px spread and 50% threshold. Strong settings can wash out contrast, as with other display experiments. Bloom settings persist with each page's normal preferences/project. The controls, like the rest of the interface, remain characters in the shared stage.
+
+![Bloom controls in the shared character menus](images/bloom-controls.png)
+
+On small grids, open View through **»** when it does not fit in the top bar. Overlapping cascades open with a click/tap and show **< Back** in their header, so an automatically opened submenu cannot cover the next control. Adjacent wide-screen cascades still open on hover. **Arrow Left** returns to the parent; **Arrow Right** opens a selected branch.
+
+Bloom extracts a luminance-based mask from the already-warped source in linear RGB, multiplies it by the original source coverage, blurs the colored result, then adds that light to the original image in display sRGB. The final blend keeps the original DOM colors out of an 8-bit linear round trip, avoiding banded dark shadows. This is a practical display-space glow composite, rather than a claim of full HDR/photometric rendering. Source-alpha multiplication preserves antialiased glyph edges. Spread specifies the Gaussian standard deviation; most of the halo lies within about three times that value. The existing LED, scanline and vignette overlays follow the filtered image. The detached cursor remains outside the filter.
+
+Fisheye and bloom share one SVG filter. Lens primitives explicitly retain sRGB map sampling; bloom primitives use linear RGB. Changing bloom strength, spread or threshold updates attributes in place without encoding another lens image or rebuilding glyph DOM. Disabling bloom removes its blur path; disabling the master removes the complete filter. Strength 0, spread 0 through the API, or threshold 100% also remove the bloom path. There is no JavaScript image readback, second character layer, visible canvas or WebGL renderer.
+
+For slower hardware, turning bloom off removes its filtering cost. Lowering a nonzero strength changes its appearance, and does not guarantee a cheaper blur. The new benchmark keeps the other four effects fixed and compares bloom off/default/wide glow: `node tests/benchmark-bloom.mjs` against a production preview on port 5183. It records CPU/DOM/layout separately from observed animation-callback intervals; those intervals do not establish GPU time or physical display FPS.
+
+Primary references: [SVG color matrices](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feColorMatrix), [SVG compositing](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/feComposite), and [filter color spaces](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/color-interpolation-filters). These describe the filter operations used here; performance remains browser dependent.
+
+[Bloom verification, original renders and measured costs](bloom-validation.md).
 
 ## What remains HTML
 
@@ -57,6 +83,11 @@ await bufferComputer.setSetting("display", {
 });
 
 await bufferComputer.setSetting("display", { enabled: false });
+
+await bufferComputer.setSetting("display", {
+  enabled: true, bloom: true,
+  bloomStrength: 0.5, bloomRadius: 4, bloomThreshold: 0.25,
+});
 ```
 
 The core exports `DisplaySurface`, `displayDefaults` and `displaySettings`. A `TerminalScreen` owns `screen.display`; `configure(partial)` applies validated presentation settings, and `screen.display.ready` tracks the latest pending lens build. The public app APIs should be preferred when changing a running desktop so its saved settings stay synchronized. Computer and Playroom keep their existing separate session settings; project files for the playground include the display configuration and remain compatible with older projects that omit it.

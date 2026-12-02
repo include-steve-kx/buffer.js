@@ -43,6 +43,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Implement all 24 proposed creative apps | Each is an individual Launcher app with editable state, controls and project files. [Complete app/feature table](creative-apps.md#the-24-requested-apps) |
 | Aesthetic Computer inspiration and bonus experience outside Launcher | Independent Playroom opens all pieces plus Glyph Pads, Gesture Tape and Prompt Sketch; these adapt interaction ideas using native character models. [Creative guide](creative-apps.md) |
 | LED texture, scanlines, fisheye and vignette | Repeating RGB emitters, physical-pixel mask pitches, shared quantized lens/picking transform and a master bypass. [Display implementation](display-effects.md) |
+| Bloom as a shared display effect | Colored glow with Enable, Strength, physical-pixel Spread and Brightness threshold controls; original HTML source/picking and other saved effects remain intact. [Bloom controls](display-effects.md#bloom-controls), [verification and measured costs](bloom-validation.md) |
 | Adopt the live Playroom settings across pages | Shared blue/white, 16px Light, motion/genie/idle profile; LED 12%/5px, scanlines 8%/8px, vignette 30%, fisheye 8%, all on. Old automatic sessions migrate once while authored work survives. [`src/preferences.js`](../src/preferences.js) |
 | Fix menu hover/descendant switching everywhere | Live menu models own hit testing; stale generations cannot activate actions. Root opening cancels captured gestures. [Root causes and checks](menu-display-validation.md) |
 | Reduce cursor lag with fisheye | Transform-based pointer placement removes avoidable layout writes; lens maps are reused. Measurements distinguish layout savings from physical latency. [Pointer evidence](menu-display-validation.md#pointer-performance-evidence) |
@@ -161,3 +162,14 @@ The typography implementation passes 107 unit checks, the production build and a
 | 36 | Login documentation revision | Account controls, lifecycle/storage limits, original captures and complete verification evidence. |
 
 114 unit tests and the production build pass. The final focused 42-case production check passes across Chrome, WebKit and Firefox. The broader 513-case run and its three older WebKit fixture failures, plus the successful scoped rerun after timing adjustments, are recorded in the [login verification report](login.md#reproduce-verification).
+
+## Follow-up: shared display bloom
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 37 | [`a7a4ac7`](https://github.com/include-steve-kx/buffer.js/commit/a7a4ac7) | Bright-pass/blur/add display bloom, shared controls, physical spread, validation, map reuse and bypass. |
+| 38 | [`91c1903`](https://github.com/include-steve-kx/buffer.js/commit/91c1903) | Reachable compact cascades with Back, colored/pixel/DPR bloom checks and saved-profile coverage. |
+| 39 | [`8024a40`](https://github.com/include-steve-kx/buffer.js/commit/8024a40) | Preserve dark base colors in the final composite, with a dedicated pixel regression and native pointer-delivery synchronization. |
+| 40 | Bloom documentation revision | Controls, original production screenshots, source/verification details and nine benchmark cases. |
+
+117 unit tests and the production build pass, with 21 final bloom browser checks and a separate clean 15-case menu matrix across Chrome, WebKit and Firefox. The [verification report](bloom-validation.md) records broader-run scope, resolved fixture/visual findings and CPU/callback measurements without claiming GPU timings or display FPS.
