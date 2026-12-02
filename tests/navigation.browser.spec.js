@@ -1,7 +1,7 @@
 import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
-const routes = ["/", "/computer.html", "/playroom.html"];
+const routes = ["/", "/computer.html"];
 async function ready(page, route = "/computer.html") {
   await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => {
@@ -72,7 +72,7 @@ test("menu items include their top and bottom padding in hit and hover targets a
 });
 
 test("Effects, Draw and Graph share anchored wheel zoom, plain-wheel pan, keyboard controls and persistence on both desktops", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     for (const app of ["effects", "draw", "graph"]) {
       const id = await open(page, app), p = await canvasPoint(page, id); await page.mouse.move(p.x, p.y);
@@ -105,7 +105,7 @@ test("middle/Space dragging never paints or toggles pause; cancel and blur relea
 });
 
 test("synthetic two-finger pinch keeps its midpoint anchored, avoids accidental Draw taps and releases both pointers", async ({ page }) => {
-  await ready(page, "/playroom.html");
+  await ready(page, "/computer.html");
   for (const app of ["effects", "draw", "graph"]) {
     const id = await open(page, app);
     const result = await page.evaluate(id => {
@@ -144,7 +144,7 @@ test("wheel deltas use the event location and line/page units; menus and control
 });
 
 test("window shadows fall on lower windows, follow stacking order and leave shadow pixels clickable through", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const result = await page.evaluate(() => {
       const c = bufferComputer; for (const w of [...c.manager.windows]) c.closeWindow(w, true);

@@ -28,7 +28,7 @@ export const applications = [
   { id: "launcher", name: "Launcher", description: "Find and launch every application." },
   { id: "photobooth", name: "Photo Booth", description: "Live ASCII camera, nine effect previews, adjustments and saved photos." },
   ...creativeApps, ...bonusApps,
-  { id: "playroom", name: "Playroom", description: "A separate creative computer: find, play and edit 27 pieces.", launcher: false },
+  { id: "playroom", name: "Playroom", description: "Find, play and edit 27 creative pieces on this desktop.", launcher: false },
 ].map(app => ({ ...app, art: iconText(appIcons[app.id]), description: app.description ?? ({ files: "Browse and manage virtual files.", code: "Edit, save and run JavaScript.", terminal: "Run browser-only commands and programs.", draw: "Draw characters and stamp sprites on layers.", effects: `Play ${effects.length} text and software 3D effects.`, settings: "Theme, typography, animation and screensaver settings." })[app.id] }));
 
 function flow(ui, win, r) {

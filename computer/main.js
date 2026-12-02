@@ -37,13 +37,14 @@ import { defaultPreferences, preferencesRevision, upgradePreferences, menuPaddin
 import { WorldCamera } from "../src/camera2d.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportApps, restoreCamera, viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport } from "./viewports.js";
+import { computerSessionKey, loadComputerSession, restoredWindowLimit } from "./session.js";
 
 const stage = document.getElementById("stage"), events = new AbortController();
 const listen = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: events.signal });
-const playroomRoute = location.pathname.endsWith("/playroom.html");
-const storageKey = playroomRoute ? "buffer-playroom-session-v1" : "buffer-computer-session-v1";
-let stored;
-try { stored = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+const requestedApp = new URLSearchParams(location.search).get("app");
+const initialApp = applications.some(app => app.id === requestedApp) ? requestedApp : null;
+let stored, migratedSession = false;
+try { ({ stored, migrated: migratedSession } = loadComputerSession(localStorage, initialApp === "playroom")); } catch {}
 const upgradingPreferences = stored?.version === 1 && stored.preferencesRevision !== preferencesRevision;
 if (upgradingPreferences) stored = upgradePreferences(stored, "computer");
 const defaults = defaultPreferences();
@@ -127,7 +128,7 @@ function saveSession() {
     const data = { version: 1, preferencesRevision, settings, folders: [...folderPositions], pieces: Object.fromEntries(retainedPieces), windows: manager.ordered().map(w => ({ app: w.app, title: w.title, bounds: w.bounds, preferredBounds: manager.preferred(w), restoreBounds: w.restoreBounds, preferredRestoreBounds: w.preferredRestoreBounds, maximized: w.maximized, minimized: w.minimized || w.transition?.to === 0, data: serializeData(w) })) };
     const serialized = JSON.stringify(data);
     if (serialized.length > 1_500_000) throw new Error("Session is large. Save drawings and close unused windows.");
-    localStorage.setItem(storageKey, serialized);
+    localStorage.setItem(computerSessionKey, serialized);
   } catch (e) { message("Session could not be saved. " + e.message); }
 }
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSession, 450); }
@@ -282,7 +283,7 @@ function showHelp(title, text) {
   live.textContent = title + " help. " + text;
 }
 function showAppHelp(win = manager.active) {
-  const topic = win ? appHelp(win, applications) : interfaceHelp(playroomRoute);
+  const topic = win ? appHelp(win, applications) : interfaceHelp();
   showHelp(topic.title, topic.text);
 }
 function scrollHelp(delta) {
@@ -518,7 +519,7 @@ function paintFolders(now) {
   const hot = ui.focus === "desktop-playroom";
   appIcons.playroom[0].split("\n").forEach((line, i) => ui.text(x + 3, y + i, line, hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background));
   ui.text(x, y + 2, "Playroom", hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background);
-  ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltipAnchor: "button", tooltip: "Open the separate creative computer: 27 playable, editable pieces." });
+  ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltipAnchor: "button", tooltip: "Browse 27 playable, editable pieces and bonus apps." });
 }
 function renderWindow(win, now) {
   if (win.minimized && !win.transition) return;
@@ -653,8 +654,8 @@ function menuGroups() {
       { separator: true }, ...manager.ordered().map(w => ({ label: (w.minimized ? "_ " : "") + w.title, checked: w === active, action: () => { manager.restore(w, iconRect(dockApp(w)), settings.minimize); changed(); } })),
     ] },
     { name: "Help", items: [
-      { label: (active ? appHelp(active, applications).title : interfaceHelp(playroomRoute).title) + " help", action: () => showAppHelp(active) },
-      ...(active ? [{ label: (playroomRoute ? "Playroom" : "Computer") + " interface", action: () => { const topic = interfaceHelp(playroomRoute); showHelp(topic.title, topic.text); } }] : []),
+      { label: (active ? appHelp(active, applications).title : interfaceHelp().title) + " help", action: () => showAppHelp(active) },
+      ...(active ? [{ label: "Computer interface", action: () => { const topic = interfaceHelp(); showHelp(topic.title, topic.text); } }] : []),
     ] },
   ];
 }
@@ -1407,7 +1408,7 @@ catch (error) { message(error.message); try { await screen.setTypography(default
 await screen.display.configure(settings.display);
 if (screen.display.status) message(screen.display.status);
 if (stored?.version === 1 && Array.isArray(stored.windows)) {
-  for (const entry of stored.windows.slice(0, 18)) try {
+  for (const entry of stored.windows.slice(0, restoredWindowLimit)) try {
     if (!entry.bounds || !["x", "y", "width", "height"].every(k => Number.isFinite(entry.bounds[k])) || entry.bounds.width <= 0 || entry.bounds.height <= 0) continue;
     const win = openApp(entry.app, entry.data, { bounds: entry.bounds, animate: false, title: entry.title });
     win.maximized = !!entry.maximized; if (win.maximized) win.bounds = { ...workArea() };
@@ -1419,16 +1420,22 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
   } catch {}
   for (const entry of Array.isArray(stored.folders) ? stored.folders : []) if (Array.isArray(entry) && ["Home", "Projects", "Examples"].includes(entry[0]) && Number.isFinite(entry[1]?.x) && Number.isFinite(entry[1]?.y)) folderPositions.set(entry[0], entry[1]);
 } else {
-  if (playroomRoute) openApp("playroom", {}, { animate: false, bounds: { x: 1, y: 2, width: screen.cols - 2, height: Math.max(10, screen.rows - 7) } });
-  else { openApp("files", { path: "/" }, { bounds: screen.cols >= 90 ? { x: 23, y: 5, width: 72, height: 24 } : undefined, animate: false });
-  if (screen.cols >= 90) openApp("terminal", {}, { bounds: { x: 55, y: 20, width: 70, height: 16 }, animate: false }); }
+  if (!initialApp) {
+    openApp("files", { path: "/" }, { bounds: screen.cols >= 90 ? { x: 23, y: 5, width: 72, height: 24 } : undefined, animate: false });
+    if (screen.cols >= 90) openApp("terminal", {}, { bounds: { x: 55, y: 20, width: 70, height: 16 }, animate: false });
+  }
+}
+if (initialApp) {
+  const existing = manager.ordered().filter(win => win.app === initialApp).at(-1);
+  if (existing) { existing.minimized = false; existing.visibility = 1; manager.focus(existing); }
+  else openApp(initialApp, {}, { animate: false });
 }
 if (manager.active?.minimized) manager.nextFocus(manager.active);
 saverEffect = effects[Math.floor(Math.random() * effects.length)].id; saverStart = time;
 if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
-if (upgradingPreferences) saveSession();
+if (upgradingPreferences || migratedSession) saveSession();
 window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

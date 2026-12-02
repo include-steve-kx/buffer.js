@@ -28,7 +28,8 @@ test("every registered app and program has its own purpose and controls", () => 
     assert.equal(doc.id, app.id); assert.equal(doc.title, app.name); assert.ok(doc.text.startsWith(app.description)); assert.match(doc.text, /Controls\n\S/);
   }
   assert.equal(appHelp({ app: "program" }, apps).id, "program");
-  assert.notEqual(interfaceHelp().text, interfaceHelp(true).text);
+  assert.equal(interfaceHelp().title, "Computer");
+  assert.match(interfaceHelp().text, /Playroom.*editable character experiments/);
 });
 test("workspace help follows the current mode and explains every supported panel", () => {
   assert.match(workspaceHelp({ mode: "automata" }).text, /generation/);

@@ -39,14 +39,14 @@ async function lock(page) {
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("Settings changes the shared username and persists it across reload and Playroom", async ({ page }) => {
+test("Settings changes the shared username and persists it across reload", async ({ page }) => {
   await ready(page); const id = await settings(page);
   await edit(page, id, "username", "steve"); await save(page, id);
   expect(await page.evaluate(() => [bufferComputer.account.username, bufferComputer.account.hasPassword])).toEqual(["steve", false]);
   await page.reload(); await page.waitForFunction(() => window.bufferComputer?.login.state === "ready");
   expect(await page.evaluate(() => bufferComputer.login.username)).toBe("steve");
   expect(await page.evaluate(() => bufferComputer.ui.controls().some(r => r.id === "login-password"))).toBe(false);
-  await signIn(page); await ready(page, "/playroom.html");
+  await signIn(page); await ready(page, "/computer.html");
   expect(await page.evaluate(() => bufferComputer.account.username)).toBe("steve");
 });
 
@@ -64,7 +64,7 @@ test("password creation, masking, Show/Hide, verification, reload and removal wo
   expect(await page.evaluate(() => bufferComputer.account.hasPassword)).toBe(false);
   expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain("do not match");
   await edit(page, id, "confirmation", password);
-  const secrecy = await page.evaluate(() => { const c = bufferComputer; c.saveSession(); c.render(); return [c.buffer.text(), document.querySelector("#stage").textContent, localStorage.getItem("buffer-computer-session-v1")]; });
+  const secrecy = await page.evaluate(() => { const c = bufferComputer; c.saveSession(); c.render(); return [c.buffer.text(), document.querySelector("#stage").textContent, localStorage.getItem("buffer-computer-session-v2")]; });
   for (const value of secrecy) expect(value).not.toContain(password);
   await save(page, id); expect(await page.evaluate(() => bufferComputer.account.hasPassword)).toBe(true);
   const saved = await page.evaluate(() => localStorage.getItem("buffer-computer-account-v1"));
@@ -95,7 +95,7 @@ test("password creation, masking, Show/Hide, verification, reload and removal wo
 test("account updates in another page refresh an open login without losing desktop models", async ({ page, context }) => {
   await ready(page); const count = await page.evaluate(() => bufferComputer.manager.windows.length);
   await lock(page);
-  const other = await context.newPage(); await ready(other, "/playroom.html"); const id = await settings(other);
+  const other = await context.newPage(); await ready(other, "/computer.html"); const id = await settings(other);
   await edit(other, id, "username", "shared-admin"); await edit(other, id, "password", "shared-secret"); await edit(other, id, "confirmation", "shared-secret"); await save(other, id);
   await page.bringToFront(); await page.waitForFunction(() => bufferComputer.login.state === "ready" && bufferComputer.account.username === "shared-admin");
   expect(await page.evaluate(() => [bufferComputer.login.username, bufferComputer.manager.windows.length])).toEqual(["shared-admin", count]);

@@ -32,7 +32,7 @@ const state = (page, id) => page.evaluate(id => {
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(String(e))); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-for (const route of ["/computer.html", "/playroom.html"]) test(`${route} smoothly magnifies over fixed captions and settles`, async ({ page }) => {
+for (const route of ["/computer.html"]) test(`${route} smoothly magnifies over fixed captions and settles`, async ({ page }) => {
   await ready(page, route);
   const original = await state(page, "code"); expect(original.scale).toBe(.5); expect(original.caption.trim()).toBe("Code");
   await hover(page, "dock-code"); await page.clock.runFor(48);

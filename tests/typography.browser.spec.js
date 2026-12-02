@@ -2,7 +2,7 @@ import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
 
-const routes = ["/", "/computer.html", "/playroom.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
+const routes = ["/", "/computer.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
 async function settle(page) { await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; await c.screen.typographyReady; await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render(); }); }
 async function ready(page, route = "/computer.html") {
   await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
@@ -22,7 +22,7 @@ async function menu(page, label) {
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("all three pages switch fonts atomically, preserve models and keep centered picking aligned", async ({ page }) => {
+test("both pages switch fonts atomically, preserve models and keep centered picking aligned", async ({ page }) => {
   test.setTimeout(60000);
   for (const route of routes) {
     await ready(page, route);
@@ -130,7 +130,7 @@ test("composition defers reflow without losing text, focus or selection", async 
 });
 
 test("font persistence and temporary smaller grids retain preferred window bounds and unsaved content", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const before = await page.evaluate(() => { const c = bufferComputer, w = c.openApp("notebook", { text: "unsaved", dirty: true }, { animate: false, bounds: { x: 65, y: 7, width: 80, height: 30 } }); return { id: w.id, bounds: w.bounds }; });
     await page.setViewportSize({ width: 390, height: 844 }); await setFont(page, "turret-road"); await page.evaluate(() => bufferComputer.setSetting("characterSize", 24)); await settle(page);
@@ -144,7 +144,7 @@ test("font persistence and temporary smaller grids retain preferred window bound
 test("unknown saved fonts retain documents and invalid explicit project imports cannot partially mutate", async ({ page }) => {
   for (const route of routes) {
     await ready(page, route);
-    await page.evaluate(() => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { c.openApp("notebook", { text: "keep me", dirty: true }, { animate: false }); c.saveSession(); const key = location.pathname.includes("playroom") ? "buffer-playroom-session-v1" : "buffer-computer-session-v1", data = JSON.parse(localStorage.getItem(key)); data.settings.font = "future-font"; localStorage.setItem(key, JSON.stringify(data)); } else { c.layers.get("Drawing").set(1234, -23, "Z"); const data = c.project(); data.state.font = "future-font"; localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(data)); } });
+    await page.evaluate(() => { const c = window.bufferComputer ?? window.bufferDesktop; if (window.bufferComputer) { c.openApp("notebook", { text: "keep me", dirty: true }, { animate: false }); c.saveSession(); const key = "buffer-computer-session-v2", data = JSON.parse(localStorage.getItem(key)); data.settings.font = "future-font"; localStorage.setItem(key, JSON.stringify(data)); } else { c.layers.get("Drawing").set(1234, -23, "Z"); const data = c.project(); data.state.font = "future-font"; localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(data)); } });
     await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page); await settle(page);
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.typography.font)).toBe("ibm-plex-mono");
     expect(await page.evaluate(() => window.bufferComputer ? bufferComputer.manager.windows.some(w => w.data.text === "keep me") : bufferDesktop.layers.get("Drawing").get(1234, -23)?.c === "Z")).toBe(true);

@@ -12,11 +12,11 @@ const drag=async(page,id,a,b)=>{const p=await point(page,id,...a),q=await point(
 test.beforeEach(({page})=>{page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));});
 test.afterEach(({page})=>expect(page.errors).toEqual([]));
 
-test('Launcher contains Photo Booth and all 24 apps; separate Playroom launches its bonus pieces by prompt',async({page})=>{
+test('Launcher contains Photo Booth and all 24 apps; Playroom inside Computer launches its bonus pieces by prompt',async({page})=>{
   await ready(page);expect(await page.evaluate(()=>bufferComputer.applications.filter(a=>a.launcher!==false).length)).toBe(38);
   const id=await open(page,'launcher');await edit(page,id+'-search','photo booth');await page.keyboard.press('Escape');await click(page,id+'-launch-photobooth');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('photobooth');
   expect(await page.evaluate(()=>bufferComputer.photoCameras.values().next().value.mode)).toBe('off');
-  await ready(page,'/playroom.html');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('playroom');const room=await page.evaluate(()=>bufferComputer.manager.active.id);await edit(page,room+'-prompt','glyph pads');await page.keyboard.press('Enter');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('pads');
+  await ready(page);await open(page,'playroom');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('playroom');const room=await page.evaluate(()=>bufferComputer.manager.active.id);await edit(page,room+'-prompt','glyph pads');await page.keyboard.press('Enter');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('pads');
 });
 test('ASCII Photo Booth has nine live preview effects, adjustments and real captures on the shared disk',async({page})=>{
   await ready(page);const id=await open(page,'photobooth');await click(page,id+'-demo');await expect.poll(()=>page.evaluate(id=>!!bufferComputer.photoCameras.get(id).sample,id)).toBe(true);

@@ -19,9 +19,9 @@ const controls = {
   playroom: "Choose a category or type a piece name to filter. Select a piece to read about it; Open launches it. Surprise opens a random piece in the category. Each piece has its own controls and Help menu entry.",
   program: "This window is the output of a JavaScript program. Its source determines how clicks and keys behave. Stop ends its timers and input; Run starts the saved source again. Edit the source in Code to change the program.",
 };
-export function interfaceHelp(playroom = false) {
-  return { id: playroom ? "playroom-interface" : "computer", title: playroom ? "Playroom" : "Computer",
-    text: (playroom ? "A collection of editable character experiments. Browse pieces, open them as apps and save their projects on the shared virtual disk." : "A text-based desktop with app windows, folders and a shared virtual disk. Open apps from the Dock or Launcher, and files from desktop folders.") +
+export function interfaceHelp() {
+  return { id: "computer", title: "Computer",
+    text: "A text-based desktop with app windows, folders and a shared virtual disk. Open apps from the Dock or Launcher, and files from desktop folders. Playroom opens a collection of editable character experiments, including three bonus pieces, within this desktop." +
       "\n\nControls\nClick a Dock icon to open or restore its app. Names stay below the icons; hover enlarges them. Double-click folders to open them. Drag a window title to move it or its lower-right corner to resize. x closes; - minimizes; + maximizes; = restores. Right-click a Dock icon for its windows.\n\nTab/Shift+Tab moves between controls; Enter activates. F10 opens the menus; Escape closes menus or dialogs. Alt/Option+Enter toggles fullscreen. The clock opens a calendar; Search finds apps and files (Ctrl+Alt/Option+Shift+K).\n\nHelp follows the active app. Choose an app's Help entry for its purpose and controls. View changes the whole display; Settings controls idle dimming, screensavers and Account. Startup and screensaver wake show Sign in over the screensaver; Enter or the arrow opens the desktop. The default account is admin without a password, so its password field is hidden.\n\nScrolling\n" + scrollbarHelp };
 }
 export function appHelp(win, applications) {

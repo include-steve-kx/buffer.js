@@ -44,7 +44,7 @@ test("10 PRINT and Virus attack are selectable in the playground and survive sav
 });
 
 test("both desktop Effects apps pause the new scenes and preview them fullscreen without creating windows", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const win = await page.evaluate(() => { const c = bufferComputer, w = c.openApp("effects", {}, { animate: false, bounds: { x: 18, y: 5, width: 85, height: 30 } }); c.render(); return w.id; });
     for (const [id, name] of presets) {

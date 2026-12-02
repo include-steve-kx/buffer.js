@@ -1,6 +1,6 @@
 # Display effects
 
-Implemented 2026-12-01 for the graphics playground (`/`), Computer (`/computer.html`) and standalone Playroom (`/playroom.html`). The original `/classic.html` example keeps its original renderer.
+Implemented 2026-12-01 for the graphics playground (`/`) and Computer (`/computer.html`). Playroom now runs as an app inside Computer; its old page redirects to that same display. The original `/classic.html` example keeps its original renderer.
 
 Open **View > Display effects**. Computer also exposes the menu in **Settings > Display effects**; the playground has the same button in its **Display settings** window. Menus, switches and numeric choices are drawn in the shared character grid.
 

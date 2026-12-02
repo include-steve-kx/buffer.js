@@ -19,7 +19,7 @@ test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
 test("classic arrows, page clicks, keys and range semantics work on every interface", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html", "/"]) {
+  for (const route of ["/computer.html", "/"]) {
     await ready(page, route);
     const owner = route === "/" ? "code" : await open(page);
     if (route === "/") await page.evaluate(() => { bufferDesktop.openWindow("code"); bufferDesktop.windows.get("code").h = 12; bufferDesktop.render(); });

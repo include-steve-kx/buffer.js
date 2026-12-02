@@ -12,7 +12,7 @@ test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
 test("window controls hover without latching colors after maximize, restore, minimize or refocus", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const id = await page.evaluate(() => { const c = bufferComputer; for (const w of [...c.manager.windows]) c.closeWindow(w, true); const w = c.openApp("settings", {}, { animate: false }); c.render(); return w.id; });
     for (const control of ["close", "minimize", "maximize"]) {
@@ -39,7 +39,7 @@ test("window controls hover without latching colors after maximize, restore, min
 });
 
 test("keyboard focus remains visible without reversing window control colors", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html", "/"]) {
+  for (const route of ["/computer.html", "/"]) {
     await ready(page, route); let id;
     if (route === "/") id = "close-controls";
     else id = await page.evaluate(() => { const c = bufferComputer; for (const w of [...c.manager.windows]) c.closeWindow(w, true); const w = c.openApp("settings", {}, { animate: false }); c.render(); return w.id + "-maximize"; });
@@ -52,7 +52,7 @@ test("keyboard focus remains visible without reversing window control colors", a
 });
 
 test("titles stay centered in the whole frame, remain clear of controls at narrow sizes, and still drag", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html", "/"]) for (const profile of [{ width: 1440, height: 960, size: 16 }, { width: 576, height: 808, size: 16 }, { width: 390, height: 844, size: 24 }]) {
+  for (const route of ["/computer.html", "/"]) for (const profile of [{ width: 1440, height: 960, size: 16 }, { width: 576, height: 808, size: 16 }, { width: 390, height: 844, size: 24 }]) {
     await page.setViewportSize({ width: profile.width, height: profile.height }); await ready(page, route);
     const result = await page.evaluate(async ({ route, size }) => {
       const c = window.bufferComputer ?? window.bufferDesktop;

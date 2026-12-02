@@ -18,13 +18,13 @@ async function click(page, id) {
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("Computer and Playroom start at a shared-grid login and Enter/arrow reveal the preserved interface", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
-    await arrive(page, route, true);
+test("Computer starts at a shared-grid login and Enter/arrow reveal the preserved interface", async ({ page }) => {
+  for (const submit of ["Enter", "arrow"]) {
+    await arrive(page, "/computer.html", true);
     expect(await page.evaluate(() => ({ user: bufferComputer.login.username, password: bufferComputer.login.password, controls: bufferComputer.ui.controls().map(r => r.id) }))).toEqual({ user: "admin", password: "", controls: ["login-username", "login-submit"] });
     expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain("Sign in");
     expect(await page.evaluate(() => ({ width: bufferComputer.login.surface.width, effect: bufferComputer.screensaverEffect, dock: bufferComputer.ui.regions.some(r => r.id.startsWith("dock-")) }))).toMatchObject({ width: 32, effect: expect.any(String), dock: false });
-    if (route === "/computer.html") await page.keyboard.press("Enter"); else await click(page, "login-submit");
+    if (submit === "Enter") await page.keyboard.press("Enter"); else await click(page, "login-submit");
     expect(await page.evaluate(() => bufferComputer.login.state)).toBe("closing");
     await page.waitForFunction(() => !bufferComputer.login.active);
     expect(await page.evaluate(() => bufferComputer.ui.controls().some(r => r.id.startsWith("dock-")))).toBe(true);

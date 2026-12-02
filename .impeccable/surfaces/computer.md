@@ -2,6 +2,8 @@
 
 Mode: Operate, with existing character effects as application content and screensavers.
 
+SINGLE COMPUTER PAGE (2026-12-02): User consolidates Computer and standalone Playroom. Keep `/computer.html` as the only computer application entry, with Playroom's creative browser and all 27 pieces inside it. Redirect the old URL rather than loading a second stage. Merge old windows/preferences once into one workspace, retaining both old records as backups. Preserve the virtual disk, account, Launcher, bonus apps, character UI, typography and display settings. Route/migration checks replace repeated page-wide test loops; no new visual world is requested.
+
 BLOOM (2026-12-02): Add shared display bloom to all three routes, with Enable, Strength, Spread in framebuffer pixels and Brightness threshold controls in the existing character menus. Start with a subtle 25% strength, 2px spread and 50% threshold. Preserve the other captured display defaults and saved preferences. Reuse the SVG display pipeline, retain sharp source glyphs, extract bright source colors and add their blurred light after fisheye. Avoid duplicate glyph DOM, canvas text, WebGL or changes to picking. The master switch and zero-contribution settings must bypass bloom, and control edits must reuse the lens map. Verify real pixels, fractional DPR, lifecycle and performance.
 
 COMPACT CASCADES (2026-12-02): Bloom verification exposed an inherited small-grid menu overlap: hover could open an unrelated child over the next parent command. Overlapping children now open explicitly by click/tap/key and provide a shared-grid Back header. Preserve adjacent wide-screen hover, keyboard navigation, live ownership/picking and shadows. This keeps the new controls reachable through the existing overflow bar.

@@ -44,7 +44,7 @@ test("Help follows every registered app, program windows and both desktop interf
     await page.keyboard.press("Escape"); await page.evaluate(id => { bufferComputer.closeWindow(bufferComputer.manager.windows.find(w => w.id === id), true); bufferComputer.render(); }, id);
   }
   await openHelpMenu(page); await menuLabel(page, "Computer help"); expect(await page.evaluate(() => bufferComputer.dialog.text)).toContain("text-based desktop");
-  await ready(page, "/playroom.html"); await openHelpMenu(page); await menuLabel(page, "Playroom help"); expect(await page.evaluate(() => bufferComputer.dialog.text)).toContain("editable character experiments");
+  await ready(page); await open(page, "playroom"); await openHelpMenu(page); await menuLabel(page, "Playroom help"); expect(await page.evaluate(() => bufferComputer.dialog.text)).toContain("27 creative pieces");
 });
 
 test("playground Help follows Effects and Automata, with explicit panel help and full scrolling", async ({ page }) => {
@@ -82,7 +82,7 @@ test("all broad surfaces stay quiet while explicit buttons retain delayed toolti
 });
 
 test("narrow Help pages, wheel and resize never change the underlying canvas", async ({ page }) => {
-  for (const route of ["/computer.html", "/playroom.html"]) {
+  for (const route of ["/computer.html"]) {
     await page.setViewportSize({ width: 390, height: 844 }); await ready(page, route);
     await page.evaluate(() => bufferComputer.setSetting("characterSize", 24)); const id = await open(page, "draw");
     expect(await page.evaluate(id => bufferComputer.ui.regions.some(r => r.id === id + "-help"), id)).toBe(false);

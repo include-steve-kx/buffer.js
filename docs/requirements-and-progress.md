@@ -7,13 +7,14 @@ December 2, 2026. This page maps the accumulated buffer.js requests to the imple
 | Page | Purpose |
 | --- | --- |
 | [`/`](../index.html) | Dynamic text, software 3D, layered drawing, sprites and a separate automata mode |
-| [`/computer.html`](../computer.html) | Simulated computer with shared files, windows, applications and browser-only programs |
-| [`/playroom.html`](../playroom.html) | Independent creative-app launcher, including three bonus pieces |
+| [`/computer.html`](../computer.html) | Simulated computer with shared files, windows, applications, browser-only programs and the Playroom creative browser |
 | [`/classic.html`](../classic.html) | Preserved original software 3D example |
 
 Visible scenes, window contents, menus, tooltips, controls and selection marks are HTML character runs in the shared stage. Adjacent matching styles are grouped; unchanged lines are retained. The detached pointer uses small licensed pixel images. Hidden input/accessibility helpers support native typing and IME. Photo Booth samples camera input offscreen, and fisheye generates a static displacement lookup; neither draws visible text through canvas or WebGL.
 
 The earlier Three.js full-screen shader lab is a separate project. Its bottom-left coordinates, glyph atlases and CRT shader pipeline are not claims about this HTML repository. Here the original buffer.js top-left X/Y convention is preserved. [Stage architecture](shared-stage.md).
+
+Computer and standalone Playroom were consolidated on December 2, 2026. The old Playroom URL only redirects; its creative apps remain inside Computer. [Session migration and entry details](computer.md).
 
 ## Request coverage
 
@@ -41,7 +42,7 @@ The earlier Three.js full-screen shader lab is a separate project. Its bottom-le
 | Utilities, top-right calendar/clock and Launcher | Calculator, Graph, Calendar, Notebook, Music and Clock, with a calendar popover; curated radio, station search, HTTPS media and local audio. [Apps and sources](computer-app-research.md) |
 | ASCII Photo Booth with an effect grid | Nine live character effects, adjustments, captures and explicit camera lifecycle; no RGB camera preview in the visible UI. [`computer/photo-booth.js`](../computer/photo-booth.js) |
 | Implement all 24 proposed creative apps | Each is an individual Launcher app with editable state, controls and project files. [Complete app/feature table](creative-apps.md#the-24-requested-apps) |
-| Aesthetic Computer inspiration and bonus experience outside Launcher | Independent Playroom opens all pieces plus Glyph Pads, Gesture Tape and Prompt Sketch; these adapt interaction ideas using native character models. [Creative guide](creative-apps.md) |
+| Aesthetic Computer inspiration and bonus experience outside Launcher | Playroom inside Computer opens all pieces plus Glyph Pads, Gesture Tape and Prompt Sketch; these adapt interaction ideas using native character models. [Creative guide](creative-apps.md) |
 | LED texture, scanlines, fisheye and vignette | Repeating RGB emitters, physical-pixel mask pitches, shared quantized lens/picking transform and a master bypass. [Display implementation](display-effects.md) |
 | Bloom as a shared display effect | Colored glow with Enable, Strength, physical-pixel Spread and Brightness threshold controls; original HTML source/picking and other saved effects remain intact. [Bloom controls](display-effects.md#bloom-controls), [verification and measured costs](bloom-validation.md) |
 | Adopt the live Playroom settings across pages | Shared blue/white, 16px Light, motion/genie/idle profile; LED 12%/5px, scanlines 8%/8px, vignette 30%, fisheye 8%, all on. Old automatic sessions migrate once while authored work survives. [`src/preferences.js`](../src/preferences.js) |

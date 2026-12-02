@@ -1,6 +1,10 @@
 # Computer
 
-Open **http://127.0.0.1:5180/computer.html** with `npm run dev`. The graphics playground remains at `/`; the original software 3D example remains at `/classic.html`. The production build also includes the independent `/playroom.html` entry.
+Open **http://127.0.0.1:5180/computer.html** with `npm run dev`. This is the single computer page; Playroom is an app inside it. The graphics playground remains at `/`; the original software 3D example remains at `/classic.html`.
+
+The former `/playroom.html` URL redirects to `/computer.html?app=playroom`, preserving other query parameters and bookmarks. Production also emits a small static redirect for hosts without server-side routing; it contains no second stage or app runtime. `?app=<app-id>` can open another registered app in the same desktop.
+
+Old Computer and Playroom sessions merge once into one saved workspace. Different unsaved window contents survive; identical cross-page windows are not duplicated. Computer preferences win when entering Computer, and Playroom preferences win when first entering through its old link. Later visits use the unified preferences. Retained piece states and folder positions merge with that same priority; both original records remain untouched as backups. Up to 36 windows restore, replacing the previous 18-window bound so two prior workspaces can fit. The virtual disk and account were already shared and are unchanged.
 
 The computer renders its folders, Dock, windows, menus, controls, editor, Terminal, launch particles, dimming and screensaver into one HTML character Buffer. Its visible exception is one detached HTML cursor image with a continuous pixel position. No visible canvas, WebGL, iframe application UI or native terminal renderer is used. Photo Booth samples camera input offscreen; its entire visible output is text.
 

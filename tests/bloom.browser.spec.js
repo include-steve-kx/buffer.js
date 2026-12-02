@@ -58,8 +58,8 @@ async function samples(page, png, points) {
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(e.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("all three interfaces expose live bloom controls, save them and restore complete defaults", async ({ page }) => {
-  for (const route of ["/", "/computer.html", "/playroom.html"]) {
+test("both interfaces expose live bloom controls, save them and restore complete defaults", async ({ page }) => {
+  for (const route of ["/", "/computer.html"]) {
     await ready(page, route);
     await bloomMenu(page, "Strength", "50%");
     await bloomMenu(page, "Spread (framebuffer px)", "4 px");
@@ -165,7 +165,7 @@ test("pending lens work survives bloom edits and resizing, zero-size hosts and d
 
 test("coarse narrow grids reach bloom controls through overflowing top menus on all pages", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/", "/computer.html", "/playroom.html"]) {
+  for (const route of ["/", "/computer.html"]) {
     await ready(page, route);
     await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; await (c.setCharacterSize ? c.setCharacterSize(24) : c.setSetting("characterSize", 24)); c.render(); });
     await bloomMenu(page, "Spread (framebuffer px)", "12 px");
@@ -176,13 +176,13 @@ test("coarse narrow grids reach bloom controls through overflowing top menus on 
 });
 
 test("older saved display profiles gain bloom defaults while retaining the other display choices", async ({ page }) => {
-  for (const route of ["/", "/computer.html", "/playroom.html"]) {
+  for (const route of ["/", "/computer.html"]) {
     await ready(page, route); await apply(page, { led: false, scanlinePitch: 12, bloom: false, bloomStrength: 1 });
     const saved = await page.evaluate(() => {
       const c = window.bufferComputer ?? window.bufferDesktop;
       let key, data, settings;
       if (window.bufferComputer) {
-        c.saveSession(); key = location.pathname.endsWith("playroom.html") ? "buffer-playroom-session-v1" : "buffer-computer-session-v1";
+        c.saveSession(); key = "buffer-computer-session-v2";
         data = JSON.parse(localStorage.getItem(key)); settings = data.settings.display;
       } else { key = "buffer-js-desktop-v4"; data = c.project(); settings = data.state.display; }
       for (const name of ["bloom", "bloomStrength", "bloomRadius", "bloomThreshold"]) delete settings[name];

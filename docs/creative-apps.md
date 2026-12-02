@@ -1,8 +1,8 @@
 # Photo Booth and Playroom
 
-Implemented 2026-11-30. Start `npm run dev`, then open [Computer](http://127.0.0.1:5180/computer.html) or the independent [Playroom](http://127.0.0.1:5180/playroom.html).
+Implemented 2026-11-30; consolidated into one computer page on 2026-12-02. Start `npm run dev`, then open [Computer](http://127.0.0.1:5180/computer.html).
 
-The Launcher now contains **38 apps**: the earlier 13, Photo Booth and the 24 requested experiments. Playroom is a separate app, available through its desktop icon and Computer menu, and directly at `/playroom.html`. Its browser lists the 24 experiments plus three additional pieces. Playroom and the three bonus pieces deliberately do not appear in Launcher. The registry has 42 apps altogether; the Dock retains its original seven pins and adds running apps temporarily.
+The Launcher contains **38 apps**: the earlier 13, Photo Booth and the 24 requested experiments. Playroom is a creative browser app inside Computer, available through its desktop icon and Computer menu. Its browser lists the 24 experiments plus three additional pieces. Playroom and the three bonus pieces deliberately do not appear in Launcher. The registry has 42 apps altogether; the Dock retains its original seven pins and adds running apps temporarily. The old `/playroom.html` URL redirects to Computer with Playroom open, sharing one saved desktop. [Migration details](computer.md).
 
 Every visible app, preview, drawing, menu and control is composed into the same HTML character `#stage`. The existing detached image pointer remains the only visible exception. There are no visible video, canvas, iframe or native form controls. All character colors come from the existing theme.
 
