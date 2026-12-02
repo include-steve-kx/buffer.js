@@ -75,7 +75,10 @@ export class DisplaySurface {
         // original coverage instead of becoming opaque in the bright pass.
         this.nodes.bright = svgNode('feComposite', { in: input, in2: 'bright-mask', operator: 'in', result: 'bright', ...linear });
         this.nodes.blur = svgNode('feGaussianBlur', { in: 'bright', result: 'glow', ...linear });
-        this.nodes.add = svgNode('feComposite', { in: input, in2: 'glow', operator: 'arithmetic', k1: 0, k2: 1, k4: 0, ...linear });
+        // Preserve the original DOM colors in the final display-space add.
+        // Round-tripping the base through 8-bit linear filter buffers can turn
+        // dark, softly shaded colors into visible rectangular bands.
+        this.nodes.add = svgNode('feComposite', { in: input, in2: 'glow', operator: 'arithmetic', k1: 0, k2: 1, k4: 0, 'color-interpolation-filters': 'sRGB' });
         this.filter.append(this.nodes.cutoff, this.nodes.bright, this.nodes.blur, this.nodes.add);
       }
     }

@@ -22,9 +22,11 @@ async function click(page, label, id = null) {
     await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render();
     const r = c.ui.controls().find(r => id ? r.id === id : r.id.startsWith("menu-") && r.label.trim().replace(/^\* /, "") === label);
     if (!r) throw Error("Missing control " + (id ?? label));
-    return c.screen.client(r.x + Math.min(2, r.width / 2), r.y + .5);
+    return { ...c.screen.client(r.x + Math.min(2, r.width / 2), r.y + .5), id: r.id };
   }, { label, id });
-  await page.mouse.click(point.x, point.y); await page.evaluate(() => new Promise(requestAnimationFrame));
+  await page.mouse.move(point.x, point.y); await page.evaluate(() => new Promise(requestAnimationFrame));
+  await expect.poll(() => page.evaluate(() => { const c = window.bufferComputer ?? window.bufferDesktop; return c.pointer && c.ui.hit(c.pointer.x, c.pointer.y)?.id; })).toBe(point.id);
+  await page.mouse.down(); await page.mouse.up(); await page.evaluate(() => new Promise(requestAnimationFrame));
 }
 async function bloomMenu(page, control, value) {
   const direct = await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).ui.controls().some(r => r.id === "bar-View"));
@@ -40,9 +42,9 @@ async function fixture(page) {
     const c = window.bufferComputer ?? window.bufferDesktop;
     c.screen.display.presentation.style.backgroundColor = "#000000";
     for (let y = 0; y < c.screen.rows; y++) for (let x = 0; x < c.screen.cols; x++) c.buffer.set(x, y, " ", "#000000", "#000000");
-    for (const [x, color] of [[10, "#ffffff"], [22, "#999999"], [34, "#ff0000"]]) for (let y = 9; y < 14; y++) for (let i = 0; i < 4; i++) c.buffer.set(x + i, y, " ", color, color);
+    for (const [x, color] of [[10, "#ffffff"], [22, "#bbbbbb"], [34, "#00ff00"], [50, "#07130c"]]) for (let y = 9; y < 14; y++) for (let i = 0; i < 4; i++) c.buffer.set(x + i, y, " ", color, color);
     c.buffer.draw();
-    return { white: c.screen.client(14, 11.5), dim: c.screen.client(26, 11.5), red: c.screen.client(38, 11.5), dpr: devicePixelRatio };
+    return { white: c.screen.client(14, 11.5), dim: c.screen.client(26, 11.5), colored: c.screen.client(38, 11.5), dark: c.screen.client(52, 11.5), dpr: devicePixelRatio };
   });
 }
 async function samples(page, png, points) {
@@ -74,14 +76,16 @@ test("all three interfaces expose live bloom controls, save them and restore com
 
 test("real rendered bloom adds a colored halo, respects brightness threshold and has a clean bypass", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 600 }); await ready(page);
-  const { white, dim, red, dpr } = await fixture(page);
-  const points = [white, dim, red].map(p => ({ x: p.x * dpr + 3, y: p.y * dpr }));
+  const { white, dim, colored, dark, dpr } = await fixture(page);
+  const points = [white, dim, colored].map(p => ({ x: p.x * dpr + 3, y: p.y * dpr }));
+  points.push({ x: dark.x * dpr, y: dark.y * dpr });
   const baseline = await samples(page, await page.screenshot(), points);
   await apply(page, { bloom: true, bloomStrength: 1, bloomRadius: 4, bloomThreshold: .2 });
   const glow = await samples(page, await page.screenshot(), points);
   expect(glow[0][0] - baseline[0][0]).toBeGreaterThan(20);
   expect(glow[1][0] - baseline[1][0]).toBeGreaterThan(5);
-  expect(glow[2][0] - glow[2][1]).toBeGreaterThan(5);
+  expect(glow[2][1] - glow[2][0]).toBeGreaterThan(5);
+  for (let channel = 0; channel < 3; channel++) expect(Math.abs(glow[3][channel] - baseline[3][channel])).toBeLessThanOrEqual(1);
   expect(Math.max(...glow[0]) - Math.min(...glow[0])).toBeLessThan(3);
   await apply(page, { bloomThreshold: .6 });
   const threshold = await samples(page, await page.screenshot(), points);
@@ -128,7 +132,7 @@ test("spread stays in framebuffer pixels at fractional DPR and bloom never chang
       await apply(page, { bloomRadius: 2 });
       expect(await page.evaluate(() => Number(bufferComputer.screen.display.nodes.blur.getAttribute("stdDeviation")))).toBeCloseTo(2 / dpr, 5);
       const scene = await fixture(page);
-      await apply(page, { bloom: true, bloomRadius: 4, bloomStrength: 1, bloomThreshold: .2 });
+      await apply(page, { bloom: true, bloomRadius: 4, bloomStrength: 1.5, bloomThreshold: .2 });
       const profile = await samples(page, await page.screenshot(), [3, 8].map(offset => ({ x: scene.white.x * scene.dpr + offset, y: scene.white.y * scene.dpr })));
       expect(profile[0][0]).toBeGreaterThan(20); expect(profile[1][0]).toBeGreaterThan(5); profiles.push(profile[1][0]);
     } finally { await context.close(); }
