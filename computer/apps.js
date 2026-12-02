@@ -1,5 +1,4 @@
 import { effects } from "../src/effects.js";
-import { sprites } from "../src/sprites.js";
 import { themes } from "../src/themes.js";
 import { fontWeights } from "../src/terminal.js";
 import { parentPath, fileName, normalizePath } from "./filesystem.js";
@@ -8,6 +7,7 @@ import { renderUtility } from "./utility-apps.js";
 import { creativeApps, bonusApps, isCreative } from "./creative/catalog.js";
 import { renderCreative, renderPlayroom } from "./creative/apps.js";
 import { renderPhoto } from "./photo-booth.js";
+import { renderDrawing } from "./drawing-ui.js";
 
 export const applications = [
   { id: "files", name: "Files", art: " .--.    \n |  |___ \n |      |\n |______|" },
@@ -53,7 +53,7 @@ export function renderApplication(ctx, win, ui, r) {
   if (win.app === "terminal") return terminal(ctx, win, ui, r);
   if (win.app === "settings") return settings(ctx, win, ui, r);
   if (win.app === "effects") return effect(ctx, win, ui, r);
-  if (win.app === "draw") return drawing(ctx, win, ui, r);
+  if (win.app === "draw") return renderDrawing(ctx, win, ui, r);
   if (win.app === "program") return program(ctx, win, ui, r);
   return renderUtility(ctx, win, ui, r);
 }
@@ -166,28 +166,6 @@ function effect(ctx, win, ui, r) {
   d.canvas = { x: r.x, y, width: r.width, height };
   ctx.paintEffect(ui.buffer, d.canvas, choice.id, d.paused ? d.frozen ?? 0 : ctx.time - d.epoch, d.camera);
   ui.region(`${win.id}-canvas`, "Effect viewport", r.x, y, r.width, height, () => {}, { viewport: win, cursor: "grab", tooltip: "Wheel pans; Ctrl/Command+wheel or pinch zooms. Space+drag or middle-drag pans. +/- zoom; Home centers." });
-}
-function drawing(ctx, win, ui, r) {
-  const d = win.data, tools = flow(ui, win, r);
-  for (const [id, label] of [["brush", "B"], ["erase", "E"], ["stamp", "S"], ["text", "T"], ["pan", "Pan"]]) tools.button("tool-" + id, label, () => { d.tool = id; ctx.changed(); }, { active: d.tool === id, tooltip: ({ brush: "Draw with the brush character.", erase: "Erase cells.", stamp: "Place the selected sprite.", text: "Click a cell and type text.", pan: "Drag to pan this document." })[id] });
-  tools.button("save", "Save", () => ctx.saveDrawing(win));
-  tools.button("undo", "Undo", () => ctx.undoDrawing(win), { disabled: !d.undo?.length });
-  tools.button("layers", "Layers", () => ctx.menu(ctx.drawingMenu(win)), { tooltip: "Add, select, hide, clear or delete drawing layers." });
-  tools.button("clear", "Clear", () => { ctx.rememberDrawing(win); d.cells.clear(); ctx.changed(); });
-  let y = tools.bottom;
-  field(ui, `${win.id}-brush`, "Brush character", d.brush, r.x, y, Math.min(7, r.width), v => { const c = [...v][0] ?? "#"; if (!/^[\x20-\x7e]$/.test(c)) throw new Error("Use a printable ASCII brush character."); d.brush = c; ctx.changed(); }, { tooltip: "The first character becomes the drawing brush." });
-  if (r.width > 25) ui.button(`${win.id}-sprite`, sprites.find(s => s.id === d.sprite)?.name ?? "Sprite", r.x + 8, y, r.width - 8, () => ctx.menu(sprites.map(s => ({ label: s.name, action: () => { d.sprite = s.id; d.tool = "stamp"; ctx.changed(); } }))), { tooltip: "Choose a multi-cell sprite to stamp." });
-  else ui.button(`${win.id}-sprite`, "Sprites", r.x + 8, y, r.width - 8, () => ctx.menu(sprites.map(s => ({ label: s.name, action: () => { d.sprite = s.id; d.tool = "stamp"; ctx.changed(); } }))));
-  y += 2;
-  const canvas = { x: r.x, y, width: r.width, height: Math.max(1, r.y + r.height - y - 1) }; d.canvas = canvas;
-  for (let sy = 0; sy < canvas.height; sy++) for (let sx = 0; sx < canvas.width; sx++) {
-    const x = Math.floor(d.camera.x + sx / d.camera.zoom), cy = Math.floor(d.camera.y + sy / d.camera.zoom);
-    let cell;
-    for (const layer of d.layers) if (layer.visible) { const c = layer.cells.get(x + "," + cy); if (c) cell = { ...cell, ...c }; }
-    ui.buffer.set(canvas.x + sx, canvas.y + sy, cell?.c ?? " ", cell?.color ?? ctx.theme.foreground, cell?.backgroundColor ?? ctx.theme.background);
-  }
-  ui.region(`${win.id}-canvas`, "Drawing", canvas.x, canvas.y, canvas.width, canvas.height, null, { drawing: win, viewport: win, cursor: d.tool === "erase" ? "eraser" : d.tool === "pan" ? "grab" : d.tool === "text" ? "text" : d.tool === "stamp" ? "crosshair" : "pencil", tooltip: "Wheel pans; Ctrl/Command+wheel or pinch zooms. Space+drag or middle-drag pans. +/- zoom; Home centers." });
-  ui.text(r.x, r.y + r.height - 1, `${Math.round(d.camera.zoom * 100)}%  ${d.activeLayer}`, undefined, undefined, r.width);
 }
 function program(ctx, win, ui, r) {
   ui.fill(r.x, r.y, r.width, r.height, " ", ctx.theme.foreground, ctx.theme.background);

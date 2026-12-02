@@ -2,6 +2,7 @@ import "../playground/style.css";
 import { Buffer, applyTheme, themes, sprites } from "../src/index.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
 import { castWindowShadow, windowShadowOpacity } from "../src/shadows.js";
+import { desktopSearch, isSearchShortcut, searchShortcutLabel, menuRightLayout } from "./desktop-search.js";
 import { effectFrame, effects } from "../src/effects.js";
 import { ComputerUI } from "./text-ui.js";
 import { GridMenus } from "../playground/menus.js";
@@ -82,6 +83,7 @@ function recalculatePointer() { pointer = lastClient ? screen.point(lastClient.x
 function resize() {
   if (!manager) return;
   endGesture(); screen.measure(); manager.setArea(workArea()); recalculatePointer(); tooltips.reset(); changed();
+  if (dialog?.kind === "search" && (screen.cols < 25 || screen.rows < 21)) { stopEditing(); dialog = null; ui.focus = null; message("Enlarge the window to search."); }
 }
 async function measureFont() {
   const serial = ++fontSerial;
@@ -115,7 +117,7 @@ function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSession
 function dockApp(win) { return win.app === "program" ? win.data.launcher ?? "code" : win.app; }
 function iconRect(app) {
   const dock = dockLayout(), slot = dock.slots.find(s => s.app.id === app);
-  return slot ? { x: slot.x, y: slot.y, width: slot.width, height: slot.height } : { x: dock.x + 2, y: screen.rows - 3, width: 4, height: 2 };
+  return slot ? { x: slot.x, y: slot.y, width: slot.width, height: slot.iconHeight } : { x: dock.x + 2, y: screen.rows - 4, width: 4, height: 2 };
 }
 function dockApps() { const ids = [...new Set([...pinnedApps, ...manager.windows.map(dockApp)])]; return ids.map(id => applications.find(a => a.id === id)).filter(Boolean); }
 function dockLayout() {
@@ -218,7 +220,39 @@ function dismissDialog(current = dialog) {
   stopEditing(); dialog = null; render();
   const controls = ui.controls();
   ui.focus = controls.find(r => r.id === current.returnFocus)?.id ?? controls.find(r => r.win === manager.active)?.id ?? controls[0]?.id ?? null;
-  stage.focus({ preventScroll: true }); changed();
+  const previousInput = current.returnInput && ui.regions.find(r => r.input && r.id === current.returnInput.id);
+  if (previousInput) { activateInput(previousInput); editor.setSelectionRange(current.returnInput.start, current.returnInput.end); updateSelection(); }
+  else stage.focus({ preventScroll: true });
+  changed();
+}
+const searchActions = [
+  { id: "fullscreen", name: "Toggle fullscreen", description: "Enter or leave fullscreen." },
+  { id: "screensaver", name: "Start screensaver", description: "Play a dynamic effect until wake." },
+];
+function refreshSearch() {
+  if (dialog?.kind !== "search") return;
+  const previous = dialog.results?.[dialog.selected]?.key;
+  dialog.results = desktopSearch(dialog.value, applications, fs.entries, searchActions);
+  const index = dialog.results.findIndex(result => result.key === previous);
+  dialog.selected = index >= 0 ? index : Math.max(0, Math.min(dialog.selected ?? 0, dialog.results.length - 1));
+}
+function openSearch() {
+  if (composing || dialog && dialog.kind !== "search") return;
+  if (dialog?.kind === "search") { dismissDialog(); return; }
+  if (screen.cols < 25 || screen.rows < 21) { message("Enlarge the window to search."); return; }
+  const returnInput = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd } : null;
+  endGesture(); drawCaret = null;
+  showDialog({ kind: "search", title: "Search", label: "Search apps and files", value: "", selected: 0, returnInput, apply: async () => {
+    refreshSearch(); const current = dialog, result = current.results[current.selected];
+    if (!result) throw new Error("No matching apps or files.");
+    if (result.app) activateApp(result.app);
+    else if (result.path) await openPath(result.path);
+    else if (result.action === "fullscreen") await fullscreen();
+    else if (result.action === "screensaver") { current.returnInput = null; dismissDialog(current); startSaver(); return; }
+    current.returnInput = null; current.returnFocus = null;
+  } });
+  refreshSearch(); render();
+  const input = ui.regions.find(r => r.id === "dialog-value"); if (input) activateInput(input);
 }
 function prompt(title, label, value, apply) { showDialog({ title, label, value: String(value), apply }); }
 function confirm(title, text, apply) { showDialog({ title, text, apply }); }
@@ -229,6 +263,7 @@ async function submitDialog() {
   try { await current.apply(current.value); dismissDialog(current); persist(); }
   catch (e) { current.error = e.message; }
   current.busy = false; changed();
+  if (dialog === current && current.kind === "search") { render(); const input = ui.regions.find(r => r.id === "dialog-value"); if (input) activateInput(input); }
 }
 function download(name, text) {
   const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -376,7 +411,7 @@ const ctx = {
   get manager() { return manager; }, screen, creative, photoCamera, startCamera, capturePhoto,
   displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value))),
   applications, music, activateApp, openNote, findInNote, focusInput, traceGraph, openExternal, openAudio: () => { audioInput.value = ""; audioInput.click(); },
-  changed, persist, menu, prompt, confirm, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
+  changed, persist, menu, prompt, confirm, showHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
 };
 function photoCamera(win) { if (!photoCameras.has(win.id)) photoCameras.set(win.id, new PhotoCamera(changed)); return photoCameras.get(win.id); }
 async function startCamera(win) {
@@ -423,6 +458,7 @@ function renderWindow(win, now) {
   if (!win.surface) win.surface = new Buffer(w, h);
   else win.surface.resize(w, h);
   const local = win.surface; local.clearAll();
+  local.cellAspect = buffer.cellAspect;
   const rect = manager.rect(win, now), x = Math.round(rect.x), y = Math.round(rect.y), full = !win.transition;
   const p = pointer && full ? { x: pointer.x - x, y: pointer.y - y } : null;
   const view = new ComputerUI(local); view.begin(theme, p); view.focus = ui.focus; view.keyboardFocus = ui.keyboardFocus; view.edit = ui.edit;
@@ -481,13 +517,15 @@ function paintDock(now) {
     ui.button("dock-prev", "<", dock.x + 1, screen.rows - 3, 3, () => { dockHover = null; dockPage = (dockPage + dock.pages - 1) % dock.pages; changed(); }, { tooltip: "Previous applications." });
     ui.button("dock-next", ">", dock.x + dock.width - 4, screen.rows - 3, 3, () => { dockHover = null; dockPage = (dockPage + 1) % dock.pages; changed(); }, { tooltip: "More applications." });
   }
-  dock.slots.forEach(({ app, x, y, width, height, expanded }) => {
+  dock.slots.forEach(({ app, x, y, width, height, iconHeight, captionY, expanded }) => {
     const active = manager.active && dockApp(manager.active) === app.id;
     let jump = 0;
     for (const fx of launchEffects) if (fx.app === app.id && !fx.folder) jump = -Math.round(Math.abs(Math.sin((now - fx.start) / 50)) * Math.max(0, 1 - (now - fx.start) / 450));
     const bg = active ? theme.selected : theme.panel, fg = active ? theme.panel : theme.ink;
-    ui.fill(x, y + jump, width, height, " ", fg, bg);
+    ui.fill(x, y + jump, width, iconHeight, " ", fg, bg);
     appIcons[app.id][expanded ? 1 : 0].split("\n").forEach((line, j) => ui.text(x + Math.max(0, Math.floor((width - line.length) / 2)), y + j + jump, line, fg, bg, width));
+    const caption = app.name.length <= width ? app.name : app.name.slice(0, width - 3) + "...";
+    ui.text(x, captionY, caption.padStart(Math.floor((width + caption.length) / 2)).padEnd(width), fg, bg, width);
     const wins = manager.windows.filter(w => dockApp(w) === app.id), minimized = wins.filter(w => w.minimized || w.transition?.to === 0).length;
     if (wins.length) ui.text(x + Math.floor(width / 2), screen.rows - 1, minimized ? "_" : "*", theme.ink, theme.panel);
     ui.region(`dock-${app.id}`, app.name, x, y, width, height, () => activateApp(app.id), { appId: app.id, tooltip: `${app.name}: ${app.description} Right-click for windows.`, expanded });
@@ -500,6 +538,7 @@ function menuGroups() {
   const focusEditor = () => { if (!editRegion) return false; activateInput(editRegion); editor.setSelectionRange(editable.start, editable.end); updateSelection(); return true; };
   return [
     { name: "Computer", items: [
+      { label: "Search", action: openSearch, tooltip: "Search apps and files. " + searchShortcutLabel },
       { label: "Launcher", action: () => activateApp("launcher") },
       { label: "Playroom", action: () => activateApp("playroom") },
       { label: "Applications", children: applications.filter(a => a.launcher !== false).map(app => ({ label: app.name, action: () => activateApp(app.id) })) },
@@ -547,15 +586,16 @@ function menuGroups() {
 }
 function paintMenuBar() {
   ui.fill(0, 0, screen.cols, 1);
-  const groups = menuGroups(), clockX = Math.max(0, screen.cols - 9); let x = 0;
+  const groups = menuGroups(), right = menuRightLayout(screen.cols); let x = 0;
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i], width = g.name.length + 2;
-    if (x + width > clockX - 3) { const start=x,id='bar-more',open=()=>menu(menuGroups().slice(i).map(g=>({label:g.name,children:g.items})),start,1,id);ui.button(id, ">", start, 0, 3, () => menus.stack[0]?.parent===id?menus.close():open(), { bare: true, tooltip: "More application menus.",menuRoot:{id,open} }); break; }
+    if (x + width > right.menuEnd - 3) { const start=x,id='bar-more',open=()=>menu(menuGroups().slice(i).map(g=>({label:g.name,children:g.items})),start,1,id);ui.button(id, ">", start, 0, 3, () => menus.stack[0]?.parent===id?menus.close():open(), { bare: true, tooltip: "More application menus.",menuRoot:{id,open} }); break; }
     const start = x;
     const id=`bar-${g.name}`,open=()=>menu(menuGroups().find(group=>group.name===g.name).items,start,1,id);
     ui.button(id, g.name, start, 0, width, () => menus.stack[0]?.parent===id?menus.close():open(), { bare: true, tooltip: `Open ${g.name} menu.`, menuRoot:{id,open} }); x += width;
   }
-  ui.button("bar-clock", new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), clockX, 0, 9, () => { stopEditing(); menus.close(); clockOpen = !clockOpen; ui.focus = clockOpen ? "clock-popup-today" : "bar-clock"; changed(); }, { bare: true, tooltip: "Show the calendar and clock." });
+  ui.button("bar-clock", right.clock.text, right.clock.x, 0, right.clock.width, () => { stopEditing(); menus.close(); clockOpen = !clockOpen; if (clockOpen) { const now = new Date(); Object.assign(clockMonth, { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() }); } ui.focus = clockOpen ? "clock-popup-today" : "bar-clock"; changed(); }, { bare: true, tooltip: "Show the calendar and clock." });
+  ui.button("bar-search", right.search.width > 3 ? "Search" : "/", right.search.x, 0, right.search.width, openSearch, { tooltip: "Search apps and files. " + searchShortcutLabel, description: "Search apps and files" });
 }
 function paintClockPopup() {
   const width = Math.min(35, screen.cols - 2), height = Math.min(24, screen.rows - 2), x = screen.cols - width - 1, y = 1;
@@ -568,6 +608,7 @@ function paintClockPopup() {
   ui.clip = clip;
 }
 function paintDialog() {
+  if (dialog.kind === "search") { paintSearch(); return; }
   const d = dialog, width = Math.min(62, screen.cols - 2), height = d.details ? Math.min(screen.rows - 2, Math.max(11, Math.ceil((d.text ?? "").length / Math.max(1, width - 4)) + 7)) : d.label ? 12 : 11, x = Math.max(0, Math.floor((screen.cols - width) / 2)), y = Math.max(1, Math.floor((screen.rows - height) / 2));
   ui.regions = [];
   ui.region("modal-backdrop", "Dialog", 0, 0, screen.cols, screen.rows, null, { block: true });
@@ -590,6 +631,25 @@ function paintDialog() {
     ui.button("dialog-ok", d.busy ? "Saving" : "OK", x + 2, yy, Math.max(7, Math.floor((width - 5) / 2)), () => guard(submitDialog), { disabled: d.busy });
     ui.button("dialog-cancel", "Cancel", x + Math.floor(width / 2) + 1, yy, Math.max(7, Math.floor((width - 5) / 2)), () => dismissDialog(d), { disabled: d.busy });
   }
+}
+function paintSearch() {
+  const d = dialog, width = Math.min(72, screen.cols - 2), height = Math.max(8, Math.min(19, screen.rows - 3));
+  const x = Math.max(0, Math.floor((screen.cols - width) / 2)), y = Math.max(1, Math.min(5, Math.floor((screen.rows - height) / 3)));
+  ui.regions = [];
+  ui.region("modal-backdrop", "Search backdrop", 0, 0, screen.cols, screen.rows, null, { block: true });
+  ui.box(x, y, width, height, "Search");
+  ui.region("dialog-search-surface", "Search", x, y, width, height, null, { block: true });
+  ui.button("dialog-search-close", "x", x + width - 4, y, 3, () => dismissDialog(d), { hoverOnly: true, tooltip: "Close search (Escape)." });
+  const input = ui.input("dialog-value", "Search apps and files", d.value, x + 2, y + 2, width - 4, value => { d.value = value.slice(0, 128); d.error = ""; d.selected = 0; refreshSearch(); changed(); });
+  if (input) Object.assign(input, { submit: submitDialog, dialogId: d.id, disabled: d.busy });
+  const count = Math.max(1, Math.floor((height - 7) / 2)), offset = Math.max(0, Math.min(d.selected - count + 1, d.results.length - count));
+  if (!d.results.length) ui.wrap(x + 2, y + 5, "No matching apps or files", width - 4, 2);
+  d.results.slice(offset, offset + count).forEach((result, i) => {
+    const index = offset + i, yy = y + 4 + i * 2, active = index === d.selected;
+    ui.button("dialog-result-" + index, result.title + "  / " + result.kind, x + 2, yy, width - 4, () => { d.selected = index; guard(submitDialog); }, { bare: true, active, tooltip: result.detail });
+    ui.text(x + 3, yy + 1, result.detail, theme.ink, theme.panel, width - 6);
+  });
+  ui.text(x + 2, y + height - 2, d.error || searchShortcutLabel, theme.ink, theme.panel, width - 4);
 }
 function paintSparks(now) {
   launchEffects = launchEffects.filter(f => now - f.start < 720);
@@ -776,8 +836,9 @@ listen(stage, "pointerdown", e => {
     }
     return;
   }
-  if (clockOpen && !r?.id.startsWith("clock-popup-") && r?.id !== "bar-clock") { clockOpen = false; changed(); return; }
+  if (clockOpen && !r?.id.startsWith("clock-popup-") && r?.id !== "bar-clock" && r?.id !== "bar-search") { clockOpen = false; changed(); return; }
   if (menus.opened && !menus.contains(pointer.x, pointer.y) && !r?.id.startsWith("bar-")) { menus.close(); changed(); return; }
+  if (dialog?.kind === "search" && r?.id === "modal-backdrop") { dismissDialog(); return; }
   if (dialog && !r?.id.startsWith("dialog-")) return;
   if (r?.win) manager.focus(r.win);
   const double = !!lastClick && lastClick.id === r?.id && performance.now() - lastClick.at < 360;
@@ -839,14 +900,20 @@ listen(stage, "pointermove", e => {
         if (win.data.tool === "text") { g.kind = "view-pan"; g.moved = true; restoreView(win, g.view); panViewport(win, dx, dy); }
         else { rememberDrawing(win); drawAt(win, g.last); g.started = true; }
       }
-      if (g.started && win.data.tool !== "stamp" && pointer && ui.hit(pointer.x, pointer.y)?.drawing === win) {
-        const to = drawingPoint(win, pointer); if (to) { guard(() => drawLine(win, g.last, to)); g.last = to; }
+      if (g.started && win.data.tool !== "stamp") {
+        const to = pointer && ui.hit(pointer.x, pointer.y)?.drawing === win ? drawingPoint(win, pointer) : null;
+        if (to) { guard(() => g.last ? drawLine(win, g.last, to) : drawAt(win, to)); g.last = to; }
+        else g.last = null;
       }
     }
     else if (gesture.kind === "touch-scroll") { const delta = p.fy - gesture.y; if (Math.abs(delta) > 0.4) gesture.moved = true; if (gesture.moved) gesture.win.data.scroll = Math.max(0, Math.round(gesture.scroll + (gesture.win.app === "terminal" ? 1 : -1) * delta)); }
     else if (gesture.kind === "selection") { const to = selectionIndex(gesture.region, p); editor.setSelectionRange(Math.min(gesture.anchor, to), Math.max(gesture.anchor, to)); updateSelection(); }
     else if (gesture.kind === "creative") guard(() => creative.pointer(gesture.win, "move", creativePoint(gesture.win, p)));
-    else if (gesture.kind === "draw" && pointer && ui.hit(pointer.x, pointer.y)?.drawing === gesture.win) { const to = drawingPoint(gesture.win, pointer); if (to) { guard(() => drawLine(gesture.win, gesture.last, to)); gesture.last = to; } }
+    else if (gesture.kind === "draw") {
+      const to = pointer && ui.hit(pointer.x, pointer.y)?.drawing === gesture.win ? drawingPoint(gesture.win, pointer) : null;
+      if (to) { guard(() => gesture.last ? drawLine(gesture.win, gesture.last, to) : drawAt(gesture.win, to)); gesture.last = to; }
+      else gesture.last = null;
+    }
     changed(); return;
   }
   const creativeRegion = pointer ? ui.hit(pointer.x, pointer.y) : null;
@@ -893,6 +960,10 @@ listen(stage, "contextmenu", e => {
 listen(stage, "wheel", e => {
   e.preventDefault(); if (wake(e)) return; tooltips.dismiss();
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer();
+  if (dialog?.kind === "search") {
+    if (pointer && ui.hit(pointer.x, pointer.y)?.id.startsWith("dialog-")) { dialog.selected = clamp(dialog.selected + Math.sign(e.deltaY), 0, Math.max(0, dialog.results.length - 1)); changed(); }
+    return;
+  }
   if (!pointer || dialog || clockOpen || gesture) return;
   const delta = wheelPixels(e, stage.clientHeight);
   const r = ui.hit(pointer.x, pointer.y), win = r?.win;
@@ -910,13 +981,30 @@ listen(stage, "keydown", e => {
   if (wake(e)) return;
   tooltips.dismiss(); changed();
   const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, active = manager.active;
+  if (isSearchShortcut(e)) { e.preventDefault(); openSearch(); return; }
   if (dialog) {
+    if (dialog.kind === "search" && (composing || e.isComposing)) return;
     if (dialog.busy) { e.preventDefault(); return; }
+    if (dialog.kind === "search" && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) {
+      e.preventDefault(); const step = e.key.startsWith("Page") ? 6 : 1, direction = e.key.endsWith("Up") ? -1 : 1;
+      dialog.selected = clamp(dialog.selected + direction * step, 0, Math.max(0, dialog.results.length - 1));
+      if (dialog.results.length && e.target !== editor) ui.focus = "dialog-result-" + dialog.selected;
+      return;
+    }
+    if (dialog.kind === "search" && e.key === "Enter") {
+      e.preventDefault(); if (mod || e.altKey) return;
+      const focused = ui.controls().find(r => r.id === ui.focus);
+      if (focused?.action) guard(focused.action);
+      else if (dialog.results.length) guard(submitDialog);
+      return;
+    }
     if (e.key === "Escape") { e.preventDefault(); dismissDialog(); return; }
     if (e.key === "Tab") {
       e.preventDefault(); const controls = ui.controls(), i = controls.findIndex(r => r.id === ui.focus);
       const next = controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];
-      stopEditing(); ui.focus = next?.id; if (next?.input) activateInput(next); return;
+      stopEditing(); ui.focus = next?.id;
+      if (dialog.kind === "search" && next?.id.startsWith("dialog-result-")) dialog.selected = Number(next.id.slice("dialog-result-".length));
+      if (next?.input) activateInput(next); return;
     }
     if (e.key === "Enter") {
       e.preventDefault(); if (mod || e.altKey) return;
@@ -1049,6 +1137,7 @@ function animate(now) {
 function dispose() { if (disposed) return; saveSession(); disposed = true; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); screen.dispose(); cursor.dispose(); editor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
+  refreshSearch();
   for (const w of manager?.windows ?? []) {
     if (change?.type === "move" && (w.data.path === change.from || w.data.path?.startsWith(change.from + "/"))) w.data.path = change.to + w.data.path.slice(change.from.length);
     if (change?.type === "move" && (w.data.sourcePath === change.from || w.data.sourcePath?.startsWith(change.from + "/"))) w.data.sourcePath = change.to + w.data.sourcePath.slice(change.from.length);
@@ -1086,6 +1175,6 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
 if (manager.active?.minimized) manager.nextFocus(manager.active);
 render();
 if (upgradingPreferences) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, menus, tooltips, cursor, openApp, openPath, activateApp, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

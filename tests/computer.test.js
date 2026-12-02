@@ -10,7 +10,51 @@ import { calculate, compileExpression, monthCells, dateKey, shiftMonth } from ".
 import { dockGeometry, appIcons } from "../computer/icons.js";
 import { audioUrl } from "../computer/media.js";
 import { sprites } from "../src/sprites.js";
+import { desktopSearch, isSearchShortcut, menuDateTime, menuRightLayout } from "../computer/desktop-search.js";
+import { drawingLayout } from "../computer/drawing-ui.js";
 const disk = async () => { const fs = new VirtualFileSystem({ adapter: new MemoryFiles() }); await fs.ready; return fs; };
+
+test("desktop search ranks exact apps/files, matches multiple words and bounds results without mutating files", () => {
+  const apps = [{ id: "draw", name: "Draw", description: "Paint characters" }, { id: "notebook", name: "Notebook", description: "Write notes" }];
+  const entries = new Map([["/Home", { type: "dir" }], ["/Home/Draft note.txt", { type: "file", content: "private document" }]]);
+  const before = structuredClone([...entries]);
+  assert.equal(desktopSearch("draw", apps, entries)[0].app, "draw");
+  assert.equal(desktopSearch("draft note", apps, entries)[0].path, "/Home/Draft note.txt");
+  assert.equal(desktopSearch("paint", apps, entries)[0].app, "draw");
+  assert.deepEqual(desktopSearch("private document", apps, entries), []); // Names/paths, not document contents.
+  assert.deepEqual(desktopSearch("no match", apps, entries), []);
+  assert.equal(desktopSearch("fullscreen", apps, entries, [{ id: "fullscreen", name: "Toggle fullscreen" }])[0].action, "fullscreen");
+  assert.equal(desktopSearch("", Array.from({ length: 150 }, (_, i) => ({ id: "app" + i, name: "App " + i })), []).length, 100);
+  assert.deepEqual([...entries], before);
+});
+test("search shortcut keeps common commands, repeat, IME and AltGraph combinations separate", () => {
+  const event = { ctrlKey: true, altKey: true, shiftKey: true, code: "KeyK", key: "K" };
+  assert.equal(isSearchShortcut(event), true);
+  assert.equal(isSearchShortcut({ ...event, key: "" }), true); // Physical key survives Option text.
+  for (const change of [{ ctrlKey: false }, { altKey: false }, { shiftKey: false }, { metaKey: true }, { repeat: true }, { isComposing: true }, { getModifierState: () => true }]) assert.equal(isSearchShortcut({ ...event, ...change }), false);
+  assert.equal(isSearchShortcut({ ctrlKey: true, key: "k" }), false);
+  assert.equal(isSearchShortcut({ metaKey: true, code: "Space", key: " " }), false);
+});
+test("menu date includes weekday, month/day/time and reserves separate search/overflow targets", () => {
+  const date = new Date(2026, 11, 2, 9, 5);
+  assert.deepEqual(menuDateTime(date), { full: "Wed Dec 2 09:05", compact: "Wed 12/2 09:05", time: "09:05" });
+  for (const cols of [25, 27, 40, 59, 150]) {
+    const layout = menuRightLayout(cols, new Date(2026, 11, 31, 23, 59));
+    assert.ok(layout.menuEnd >= 3); assert.ok(layout.clock.x >= layout.menuEnd);
+    assert.ok(layout.clock.x + layout.clock.width <= layout.search.x); assert.equal(layout.search.x + layout.search.width, cols);
+    assert.match(layout.clock.text, /^Thu Dec 31 23:59$/);
+  }
+});
+test("Draw overlays retain a full canvas, bounded left tools and compact top commands at small sizes", () => {
+  for (const width of [23, 27, 50, 100]) for (const height of [7, 10, 15, 22, 40]) {
+    const r = { x: 1, y: 2, width, height }, layout = drawingLayout(r);
+    assert.deepEqual(layout.canvas, r); assert.equal(layout.help.x + layout.help.width, r.x + width);
+    assert.ok(layout.dock.x + layout.dock.width < r.x + width); assert.ok(layout.dock.y + layout.dock.height <= r.y + height);
+    for (const command of layout.commands) { assert.equal(command.y, r.y); assert.ok(command.x + command.width < layout.help.x); }
+    if (layout.more) assert.ok(layout.more.x + layout.more.width < layout.help.x);
+    if (layout.completeTools) assert.equal(layout.toolCount, 5);
+  }
+});
 
 test("calculator precedence, scientific functions and graph values follow independent numeric fixtures", () => {
   for (const [expression, result] of [["2+3*4", "14"], ["2^3^2", "512"], ["-2^2", "-4"], ["2^-2", "0.25"], ["sqrt(9)+sin(pi/2)", "4"], ["min(2,max(3,4))", "2"], ["1e-3 + .999", "1"]]) assert.equal(calculate(expression), result);
@@ -38,7 +82,7 @@ test("all 47 sprites have deliberately compact silhouettes and Dock hover stays 
   const apps = Object.keys(appIcons).map(id => ({ id }));
   for (const cols of [25, 27, 40, 59, 150]) for (const hover of [null, ...Object.keys(appIcons)]) {
     const d = dockGeometry(apps, cols, 40, 0, hover);
-    assert.ok(d.x >= 0 && d.x + d.width <= cols); assert.equal(d.height, d.slots.some(s => s.expanded) ? 6 : 4);
+    assert.ok(d.x >= 0 && d.x + d.width <= cols); assert.equal(d.height, d.slots.some(s => s.expanded) ? 7 : 5);
     for (const slot of d.slots) assert.ok(slot.x >= d.x && slot.x + slot.width <= d.x + d.width);
   }
 });

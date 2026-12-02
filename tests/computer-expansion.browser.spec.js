@@ -1,19 +1,21 @@
 import { test, expect } from "@playwright/test";
 const ready = async page => { await page.goto("/computer.html"); await page.waitForFunction(() => window.bufferComputer); await page.evaluate(async () => { await bufferComputer.setSetting("motion", false); await bufferComputer.setSetting("idleEnabled", false); }); };
 const open = (page, app, data = {}) => page.evaluate(({ app, data }) => { const w = bufferComputer.openApp(app, data, { animate: false }); bufferComputer.render(); return w.id; }, { app, data });
-const point = (page, id) => page.evaluate(id => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + Math.min(1.5, r.width / 2), r.y + 0.5); }, id);
+const point = (page, id) => page.evaluate(id => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id); if (!r) throw Error("Missing " + id); return c.screen.client(r.x + (r.drawing ? r.width * .6 : Math.min(1.5, r.width / 2)), r.y + (r.drawing ? r.height * .6 : .5)); }, id);
 const click = async (page, id) => { const p = await point(page, id); await page.mouse.click(p.x, p.y); await page.waitForTimeout(35); };
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(String(e))); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test("compact unlabelled Dock magnifies a stable target and overlays windows that extend underneath", async ({ page }) => {
+test("captioned Dock magnifies a stable target and overlays windows that extend underneath", async ({ page }) => {
   await ready(page); await page.mouse.move(0, 0);
   const initial = await page.evaluate(() => { const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === "dock-surface"); return { ...r, text: c.buffer.text().split("\n").slice(-4).join("\n") }; });
-  expect(initial.height).toBe(4); expect(initial.width).toBeLessThan(50); expect(initial.text).not.toMatch(/Files|Code|Terminal|Settings/);
+  expect(initial.height).toBe(5); expect(initial.width).toBeLessThan(80); expect(initial.text).toMatch(/Files/); expect(initial.text).toMatch(/Terminal/);
   const p = await point(page, "dock-code"); await page.mouse.move(p.x, p.y);
-  await expect.poll(() => page.evaluate(() => bufferComputer.ui.regions.find(r => r.id === "dock-code")?.height)).toBe(4);
+  await expect.poll(() => page.evaluate(() => bufferComputer.ui.regions.find(r => r.id === "dock-code")?.height)).toBe(5);
   expect(await page.evaluate(() => { const c = bufferComputer; return c.ui.hit(c.pointer.x, c.pointer.y).appId; })).toBe("code");
-  await page.mouse.click(p.x, p.y); expect(await page.evaluate(() => bufferComputer.manager.active.app)).toBe("code");
+  const caption = await page.evaluate(() => { const c = bufferComputer, r = c.ui.regions.find(r => r.id === "dock-code"); return c.screen.client(r.x + r.width / 2, r.y + r.height - .5); });
+  await page.mouse.move(caption.x, caption.y); await expect.poll(() => page.evaluate(() => bufferComputer.ui.regions.find(r => r.id === "dock-code")?.height)).toBe(5);
+  await page.mouse.click(caption.x, caption.y); expect(await page.evaluate(() => bufferComputer.manager.active.app)).toBe("code");
   await page.mouse.move(0, 0);
   const id = await page.evaluate(() => { const c = bufferComputer; const w = c.openApp("draw", {}, { animate: false, bounds: { x: 35, y: c.screen.rows - 10, width: 70, height: 10 } }); c.render(); return w.id; });
   expect(await page.evaluate(id => { const c = bufferComputer, w = c.manager.windows.find(w => w.id === id); return w.bounds.y + w.bounds.height; }, id)).toBe(45);

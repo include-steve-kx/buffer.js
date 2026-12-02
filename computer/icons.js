@@ -23,12 +23,12 @@ for (const app of allCreativeApps) {
 }
 export const pinnedApps = ["launcher", "files", "code", "terminal", "draw", "effects", "settings"];
 export function dockGeometry(apps, cols, rows, page = 0, hovered = null) {
-  const capacity = Math.max(1, Math.floor((cols - 12) / 6)), pages = Math.ceil(apps.length / capacity);
+  const capacity = Math.max(1, Math.floor((cols - 9) / 9)), pages = Math.ceil(apps.length / capacity);
   page = Math.max(0, Math.min(page, pages - 1));
   const items = apps.slice(page * capacity, (page + 1) * capacity), nav = pages > 1 ? 6 : 0;
-  const hot = items.some(a => a.id === hovered), width = Math.min(cols, items.length * 6 + 2 + nav + (hot ? 4 : 0));
-  const x = Math.floor((cols - width) / 2), height = hot ? 6 : 4, y = rows - height;
+  const hot = items.some(a => a.id === hovered), width = Math.min(cols, items.length * 9 + 2 + nav + (hot ? 1 : 0));
+  const x = Math.floor((cols - width) / 2), height = hot ? 7 : 5, y = rows - height;
   let next = x + 1 + (nav ? 3 : 0);
-  const slots = items.map(app => { const expanded = app.id === hovered, slot = { app, x: next, y: rows - (expanded ? 5 : 3), width: expanded ? 9 : 5, height: expanded ? 4 : 2, expanded }; next += expanded ? 10 : 6; return slot; });
+  const slots = items.map(app => { const expanded = app.id === hovered, iconHeight = expanded ? 4 : 2, slot = { app, x: next, y: rows - iconHeight - 2, width: expanded ? 9 : 8, height: iconHeight + 1, iconHeight, captionY: rows - 2, expanded }; next += expanded ? 10 : 9; return slot; });
   return { x, y, width, height, items, slots, page, pages, capacity };
 }

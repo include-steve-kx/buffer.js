@@ -7,7 +7,7 @@ const ready = async (page, { motion = false, idle = false } = {}) => {
 const region = (page, id) => page.evaluate(id => {
   const c = bufferComputer; c.render(); const r = c.ui.regions.find(r => r.id === id);
   if (!r) throw new Error("Missing computer control: " + id);
-  return c.screen.client(r.x + Math.min(2, r.width / 2), r.y + 0.5);
+  return c.screen.client(r.x + (r.drawing ? r.width * .6 : Math.min(1.5, r.width / 2)), r.y + (r.drawing ? r.height * .6 : .5));
 }, id);
 const click = async (page, id) => { const p = await region(page, id); await page.mouse.click(p.x, p.y); await page.waitForTimeout(45); };
 const open = (page, app, data = {}) => page.evaluate(({ app, data }) => { const w = bufferComputer.openApp(app, data, { animate: false }); bufferComputer.render(); return w.id; }, { app, data });
