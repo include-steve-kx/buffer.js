@@ -1,6 +1,7 @@
 import { calculate, compileExpression, monthCells, dateKey, shiftMonth } from "./utility-models.js";
 import { radioPresets } from "./media.js";
 import { appIcons } from "./icons.js";
+import { iconText } from "./icon-raster.js";
 import { viewportZoom, setViewportZoom, centerViewport } from "./viewports.js";
 
 function toolbar(ui, win, r) {
@@ -108,7 +109,7 @@ function launcher(ctx, win, ui, r) {
     const hot = ui.focus === id || ui.pointer && ui.pointer.x >= x && ui.pointer.x < x + 13 && ui.pointer.y >= y && ui.pointer.y < y + 4;
     const fg = hot ? ctx.theme.panel : ctx.theme.ink, bg = hot ? ctx.theme.selected : ctx.theme.panel;
     ui.fill(x, y, 13, 4, " ", fg, bg);
-    appIcons[app.id][0].split("\n").forEach((line, j) => ui.text(x + Math.floor((13 - line.length) / 2), y + j, line, fg, bg));
+    iconText(appIcons[app.id]).split("\n").forEach((line, j) => ui.text(x + Math.floor((13 - line.length) / 2), y + j, line, fg, bg));
     ui.text(x, y + 3, app.name.slice(0, 13).padEnd(13), fg, bg);
     ui.region(id, app.name, x, y, 13, 4, () => ctx.activateApp(app.id), { tooltip: app.description });
   });

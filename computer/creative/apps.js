@@ -1,3 +1,4 @@
+import { iconText } from "../icon-raster.js";
 import { creativeById, allCreativeApps, creativeCategories } from "./catalog.js";
 import { createCreative, creativeSnapshot, projectDocument, clone, parseProject, key, clamp } from "./models.js";
 import { runtime, stepCreative, creativePointer, creativeKey } from "./simulation.js";
@@ -127,7 +128,7 @@ export function renderPlayroom(ctx, win, ui, r) {
   if (wide) {
     const app = allCreativeApps.find(a => a.id === d.selected) ?? apps[0], x = body.x + listWidth + 2, width = body.width - listWidth - 2;
     ui.fill(x - 1, body.y + 2, width + 1, body.height - 2);
-    if (app) { app.icon.split("\n").forEach((line, i) => v.text(x + 1, body.y + 3 + i, line, "foreground", true)); v.text(x, body.y + 6, app.name, "foreground", true, width); ui.wrap(x, body.y + 8, app.description + " " + app.help, width, Math.max(0, body.height - 8)); }
+    if (app) { iconText(app.icon).split("\n").forEach((line, i) => v.text(x + 1, body.y + 3 + i, line, "foreground", true)); v.text(x, body.y + 6, app.name, "foreground", true, width); ui.wrap(x, body.y + 8, app.description + " " + app.help, width, Math.max(0, body.height - 8)); }
   }
   if (!apps.length) v.text(body.x + 1, body.y + 3, "No pieces match. Clear the search.", "foreground", false, body.width - 2);
   const yy = r.y + r.height - 1;

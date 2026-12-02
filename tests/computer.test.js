@@ -8,6 +8,8 @@ import { WindowManager, compositeWindow } from "../computer/window-manager.js";
 import { createDrawing, drawingSnapshot, restoreDrawing } from "../computer/drawing.js";
 import { calculate, compileExpression, monthCells, dateKey, shiftMonth } from "../computer/utility-models.js";
 import { dockGeometry, appIcons } from "../computer/icons.js";
+import { DockMotion } from "../computer/dock-motion.js";
+import { rasterIcon, iconText, iconColor } from "../computer/icon-raster.js";
 import { audioUrl } from "../computer/media.js";
 import { sprites } from "../src/sprites.js";
 import { desktopSearch, isSearchShortcut, menuDateTime, menuRightLayout } from "../computer/desktop-search.js";
@@ -84,6 +86,64 @@ test("all 47 sprites have deliberately compact silhouettes and Dock hover stays 
     const d = dockGeometry(apps, cols, 40, 0, hover);
     assert.ok(d.x >= 0 && d.x + d.width <= cols); assert.equal(d.height, d.slots.some(s => s.expanded) ? 7 : 5);
     for (const slot of d.slots) assert.ok(slot.x >= d.x && slot.x + slot.width <= d.x + d.width);
+  }
+});
+test("all app icons have one large source and survive computed half-size sampling", () => {
+  assert.equal(Object.keys(appIcons).length, 42);
+  for (const [id, art] of Object.entries(appIcons)) {
+    assert.equal(typeof art, "string", id);
+    assert.equal(art.split("\n").length, 4, id);
+    // At 1:1 the original characters and their positions must be unchanged.
+    assert.equal(iconText(art, 1), art.split("\n").map(l => l.trimEnd()).join("\n"), id);
+    const small = iconText(art, .5).split("\n");
+    assert.equal(small.length, 2); assert.match(small.join(""), /\S/, id);
+    assert.ok(Math.max(...small.map(l => l.length)) <= Math.ceil(Math.max(...art.split("\n").map(l => l.length)) / 2), id);
+  }
+});
+test("fractional icon sampling blends edge coverage and retains ragged whitespace and glyphs", () => {
+  const r = rasterIcon("A ", 1, .25, .5);
+  assert.equal(r.width, 2); assert.equal(r.height, 1);
+  const a = r.cells.filter(s => s.c === "A");
+  assert.equal(a.length, 4);
+  assert.deepEqual(a.map(s => s.coverage), [.375, .125, .375, .125]);
+  assert.equal(a.reduce((sum, s) => sum + s.coverage, 0), 1);
+  assert.ok(r.cells.every(s => s.backgroundCoverage >= 0 && s.backgroundCoverage <= 1));
+  assert.equal(iconText("A\n B", 1), "A\n B");
+  assert.equal(iconText("    \n    "), "");
+  assert.equal(iconColor("#000000", "#ffffff", .5), "#808080");
+  for (const scale of [0, -1, NaN, Infinity, 1.1]) assert.throws(() => rasterIcon("X", scale));
+});
+test("Dock motion is time-based, reversible and settles without continuing work", () => {
+  const m = new DockMotion(), ids = ["files", "code"];
+  m.tick("files", ids, 0); assert.equal(m.get("files"), 0); assert.equal(m.active, true);
+  m.tick("files", ids, 55); assert.equal(m.get("files"), 1 - .75 ** 3);
+  const at55 = m.get("files"); m.tick("code", ids, 55); assert.equal(m.get("files"), at55);
+  m.tick("code", ids, 100); assert.ok(m.get("files") < at55); assert.ok(m.get("code") > 0);
+  const at100 = m.get("files"); m.tick("files", ids, 100); assert.equal(m.get("files"), at100);
+  m.tick("files", ids, 500); assert.equal(m.get("files"), 1); assert.equal(m.get("code"), 0); assert.equal(m.active, false);
+  m.tick(null, ids, 500); m.tick(null, ids, 580); assert.equal(m.get("files"), .125);
+  m.tick(null, ids, 660); assert.equal(m.get("files"), 0); assert.equal(m.active, false);
+  const other = new DockMotion(); other.tick("files", ids, 0); other.tick("files", ids, 55);
+  assert.equal(other.get("files"), at55); // no dependence on number of frames
+  m.tick("code", ids, 700, true); assert.equal(m.get("code"), 1); assert.equal(m.active, false);
+  m.tick("code", ["files"], 800); assert.equal(m.get("code"), 0);
+  m.reset(); assert.equal(m.entries.size, 0); assert.equal(m.active, false);
+});
+test("Dock caption centers and horizontal click targets stay fixed throughout magnification and paging", () => {
+  const apps = Object.keys(appIcons).map(id => ({ id }));
+  assert.equal(dockGeometry(apps, 150, 40, 0, null, new Map([["code", .5]])).slots.find(s => s.app.id === "files").progress, 0);
+  for (const cols of [25, 27, 40, 59, 150]) {
+    const initial = dockGeometry(apps, cols, 40);
+    for (let page = 0; page < initial.pages; page++) for (const progress of [0, .1, .5, .9, 1]) {
+      const rest = dockGeometry(apps, cols, 40, page), values = new Map(rest.items.map(a => [a.id, progress]));
+      const moving = dockGeometry(apps, cols, 40, page, null, values);
+      assert.equal(moving.x, rest.x); assert.equal(moving.width, rest.width);
+      moving.slots.forEach((s, i) => {
+        assert.equal(s.x, rest.slots[i].x); assert.equal(s.width, rest.slots[i].width); assert.equal(s.captionY, rest.slots[i].captionY);
+        assert.ok(s.y >= moving.y && s.y + s.height <= 40);
+        assert.ok(s.x >= moving.x && s.x + s.width <= moving.x + moving.width);
+      });
+    }
   }
 });
 test("online audio accepts direct HTTPS addresses and rejects active or unencrypted schemes", () => {

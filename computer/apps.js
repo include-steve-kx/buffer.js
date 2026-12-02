@@ -3,6 +3,7 @@ import { themes } from "../src/themes.js";
 import { fontWeights } from "../src/terminal.js";
 import { parentPath, fileName, normalizePath } from "./filesystem.js";
 import { appIcons } from "./icons.js";
+import { iconText } from "./icon-raster.js";
 import { renderUtility } from "./utility-apps.js";
 import { creativeApps, bonusApps, isCreative } from "./creative/catalog.js";
 import { renderCreative, renderPlayroom } from "./creative/apps.js";
@@ -10,12 +11,12 @@ import { renderPhoto } from "./photo-booth.js";
 import { renderDrawing } from "./drawing-ui.js";
 
 export const applications = [
-  { id: "files", name: "Files", art: " .--.    \n |  |___ \n |      |\n |______|" },
-  { id: "code", name: "Code", art: " .------.\n | {  } |\n |  ;   |\n '------'" },
-  { id: "terminal", name: "Terminal", art: " .------.\n | >_   |\n |      |\n '------'" },
-  { id: "draw", name: "Draw", art: "     / / \n   / /   \n /_/     \n '       " },
-  { id: "effects", name: "Effects", art: "   .*.   \n .* @ *. \n  * . *  \n   '*'   " },
-  { id: "settings", name: "Settings", art: " .-----. \n |--o--| \n |-o---| \n '-----' " },
+  { id: "files", name: "Files" },
+  { id: "code", name: "Code" },
+  { id: "terminal", name: "Terminal" },
+  { id: "draw", name: "Draw" },
+  { id: "effects", name: "Effects" },
+  { id: "settings", name: "Settings" },
   { id: "calculator", name: "Calculator", description: "Arithmetic, scientific functions and calculation history." },
   { id: "graph", name: "Graph", description: "Plot expressions, zoom and inspect coordinates." },
   { id: "calendar", name: "Calendar", description: "Browse months and open notes for a date." },
@@ -26,7 +27,7 @@ export const applications = [
   { id: "photobooth", name: "Photo Booth", description: "Live ASCII camera, nine effect previews, adjustments and saved photos." },
   ...creativeApps, ...bonusApps,
   { id: "playroom", name: "Playroom", description: "A separate creative computer: find, play and edit 27 pieces.", launcher: false },
-].map(app => ({ ...app, art: appIcons[app.id][0], description: app.description ?? ({ files: "Browse and manage virtual files.", code: "Edit, save and run JavaScript.", terminal: "Run browser-only commands and programs.", draw: "Draw characters and stamp sprites on layers.", effects: "Play 17 text and software 3D effects.", settings: "Theme, typography, animation and screensaver settings." })[app.id] }));
+].map(app => ({ ...app, art: iconText(appIcons[app.id]), description: app.description ?? ({ files: "Browse and manage virtual files.", code: "Edit, save and run JavaScript.", terminal: "Run browser-only commands and programs.", draw: "Draw characters and stamp sprites on layers.", effects: "Play 17 text and software 3D effects.", settings: "Theme, typography, animation and screensaver settings." })[app.id] }));
 
 function flow(ui, win, r) {
   let x = r.x, y = r.y;

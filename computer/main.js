@@ -16,6 +16,8 @@ import { Shell } from "./terminal/shell.js";
 import { applications, renderApplication } from "./apps.js";
 import { createDrawing, drawingSnapshot, drawingLayers, restoreDrawing } from "./drawing.js";
 import { appIcons, pinnedApps, dockGeometry } from "./icons.js";
+import { DockMotion } from "./dock-motion.js";
+import { paintIcon, iconColor } from "./icon-raster.js";
 import { MusicPlayer } from "./media.js";
 import { paintCalendar, evaluateCalculator } from "./utility-apps.js";
 import { isCreative, allCreativeApps } from "./creative/catalog.js";
@@ -54,6 +56,7 @@ let fieldEdit = null, lastInput = null, gesture = null, spaceHeld = false, dialo
 let manager, jobs, fs, fontSerial = 0, composing = false, saverEffect = "starfield", previousIdle = "active", saverStart = 0;
 let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], drawCaret = null, modalSerial = 0, wakeGuardUntil = 0, suspendedInput = null;
 let dockHover = null, terminalFocus = null, clockOpen = false, hoverCreative = null;
+const dockMotion = new DockMotion();
 let spaceUsed = false;
 const navigationTouches = new Map();
 const today = new Date(), clockMonth = { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
@@ -121,7 +124,7 @@ function iconRect(app) {
 }
 function dockApps() { const ids = [...new Set([...pinnedApps, ...manager.windows.map(dockApp)])]; return ids.map(id => applications.find(a => a.id === id)).filter(Boolean); }
 function dockLayout() {
-  const dock = dockGeometry(dockApps(), screen.cols, screen.rows, dockPage, dockHover); dockPage = dock.page; return dock;
+  const dock = dockGeometry(dockApps(), screen.cols, screen.rows, dockPage, dockHover, dockMotion); dockPage = dock.page; return dock;
 }
 function revealDock(app) { const list = dockApps(), index = list.findIndex(a => a.id === app); if (index >= 0) dockPage = Math.floor(index / dockGeometry(list, screen.cols, screen.rows).capacity); }
 function defaultsFor(app, data = {}) {
@@ -514,21 +517,24 @@ function paintDock(now) {
   const dock = dockLayout(); ui.box(dock.x, dock.y, dock.width, dock.height);
   ui.region("dock-surface", "Dock", dock.x, dock.y, dock.width, dock.height, null, { block: true });
   if (dock.pages > 1) {
-    ui.button("dock-prev", "<", dock.x + 1, screen.rows - 3, 3, () => { dockHover = null; dockPage = (dockPage + dock.pages - 1) % dock.pages; changed(); }, { tooltip: "Previous applications." });
-    ui.button("dock-next", ">", dock.x + dock.width - 4, screen.rows - 3, 3, () => { dockHover = null; dockPage = (dockPage + 1) % dock.pages; changed(); }, { tooltip: "More applications." });
+    ui.button("dock-prev", "<", dock.x + 1, screen.rows - 3, 3, () => { dockHover = null; dockMotion.reset(); dockPage = (dockPage + dock.pages - 1) % dock.pages; changed(); }, { tooltip: "Previous applications." });
+    ui.button("dock-next", ">", dock.x + dock.width - 4, screen.rows - 3, 3, () => { dockHover = null; dockMotion.reset(); dockPage = (dockPage + 1) % dock.pages; changed(); }, { tooltip: "More applications." });
   }
-  dock.slots.forEach(({ app, x, y, width, height, iconHeight, captionY, expanded }) => {
+  dock.slots.forEach(({ app, x, y, width, height, iconHeight, captionY, expanded, progress, scale }) => {
     const active = manager.active && dockApp(manager.active) === app.id;
     let jump = 0;
     for (const fx of launchEffects) if (fx.app === app.id && !fx.folder) jump = -Math.round(Math.abs(Math.sin((now - fx.start) / 50)) * Math.max(0, 1 - (now - fx.start) / 450));
     const bg = active ? theme.selected : theme.panel, fg = active ? theme.panel : theme.ink;
-    ui.fill(x, y + jump, width, iconHeight, " ", fg, bg);
-    appIcons[app.id][expanded ? 1 : 0].split("\n").forEach((line, j) => ui.text(x + Math.max(0, Math.floor((width - line.length) / 2)), y + j + jump, line, fg, bg, width));
+    const iconTop = captionY - 4 * scale + jump;
+    for (let py = Math.floor(iconTop); py < captionY + jump; py++) {
+      ui.fill(x, py, width, 1, " ", fg, iconColor(theme.panel, bg, Math.min(1, py + 1 - iconTop)));
+    }
+    paintIcon(ui, appIcons[app.id], scale, x + (9 - 9 * scale) / 2, iconTop, fg, bg, { width: 9, height: 4 });
     const caption = app.name.length <= width ? app.name : app.name.slice(0, width - 3) + "...";
     ui.text(x, captionY, caption.padStart(Math.floor((width + caption.length) / 2)).padEnd(width), fg, bg, width);
     const wins = manager.windows.filter(w => dockApp(w) === app.id), minimized = wins.filter(w => w.minimized || w.transition?.to === 0).length;
     if (wins.length) ui.text(x + Math.floor(width / 2), screen.rows - 1, minimized ? "_" : "*", theme.ink, theme.panel);
-    ui.region(`dock-${app.id}`, app.name, x, y, width, height, () => activateApp(app.id), { appId: app.id, tooltip: `${app.name}: ${app.description} Right-click for windows.`, expanded });
+    ui.region(`dock-${app.id}`, app.name, x, y + jump, width, height - jump, () => activateApp(app.id), { appId: app.id, tooltip: `${app.name}: ${app.description} Right-click for windows.`, expanded, progress, scale });
   });
 }
 function menuGroups() {
@@ -666,6 +672,7 @@ function render(now = performance.now()) {
   if (disposed || !manager) return;
   manager.tick(now);
   idle.tick(now, !!gesture || composing);
+  dockMotion.tick(idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || idle.state !== "active");
   if (idle.state !== previousIdle) {
     if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd };
     if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = candidates[Math.floor(Math.random() * candidates.length)].id; saverStart = time; stopEditing(); menus.close(); }
@@ -700,6 +707,10 @@ function render(now = performance.now()) {
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
   ui.describe(semantics, stage, r => { if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false;
+  // Resize, paging, window changes and overlays can change the target even when
+  // the physical pointer hasn't moved. Reconcile against this frame's regions.
+  const nextDockHover = !gesture && cursorVisible ? region?.appId ?? null : null;
+  if (dockHover !== nextDockHover) { dockHover = nextDockHover; changed(); }
   if (terminalFocus && manager.active?.id !== terminalFocus) terminalFocus = null;
   if (terminalFocus && idle.state === "active" && !dialog && !menus.opened && !clockOpen) {
     const r = ui.regions.find(r => r.id === terminalFocus + "-command");
@@ -975,7 +986,7 @@ listen(stage, "wheel", e => {
   } else if (win && scrollingApps.includes(win.app)) scrollWindow(win, Math.sign(delta.y) * 3);
   changed(); persist();
 }, { passive: false });
-listen(window, "blur", () => { spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; cursorVisible = false; tooltips.dismiss(); changed(); });
+listen(window, "blur", () => { spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; dockHover = null; cursorVisible = false; tooltips.dismiss(); changed(); });
 listen(stage, "keydown", e => {
   if (e.key === "Tab") ui.keyboardFocus = true;
   if (wake(e)) return;
@@ -1096,7 +1107,7 @@ listen(stage, "paste", e => {
   changed(); persist();
 });
 for (const type of ["fullscreenchange", "webkitfullscreenchange"]) listen(document, type, resize);
-listen(document, "visibilitychange", () => { lastNow = performance.now(); if (document.hidden) suspendCreativeMedia(); else if (idle.state !== "saver") idle.activity(); changed(); });
+listen(document, "visibilitychange", () => { lastNow = performance.now(); if (document.hidden) { dockHover = null; dockMotion.reset(); suspendCreativeMedia(); } else if (idle.state !== "saver") idle.activity(); changed(); });
 listen(window, "pagehide", saveSession);
 listen(mediaMotion, "change", () => { manager.reducedMotion = !settings.motion || mediaMotion.matches; changed(); });
 function animate(now) {
@@ -1121,11 +1132,11 @@ function animate(now) {
     if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
     if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!fieldEdit || idle.state !== "active" || !!dialog)) dirty = true;
     const dynamic = idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
-    if (manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
+    if (dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) dirty = true;
     if (dirty) render(now);
   }
   if (document.hidden) return;
-  const continuous = manager.animating || launchEffects.length || idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
+  const continuous = dockMotion.active || manager.animating || launchEffects.length || idle.state === "saver" || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
   if (!raf && continuous) raf = requestAnimationFrame(animate);
   else if (!raf) {
     let wait = 1000 - Date.now() % 1000;
@@ -1175,6 +1186,6 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
 if (manager.active?.minimized) manager.nextFocus(manager.active);
 render();
 if (upgradingPreferences) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);
