@@ -424,17 +424,16 @@ function renderWindow(win, now) {
   const local = win.surface; local.clearAll();
   const rect = manager.rect(win, now), x = Math.round(rect.x), y = Math.round(rect.y), full = !win.transition;
   const p = pointer && full ? { x: pointer.x - x, y: pointer.y - y } : null;
-  const view = new ComputerUI(local); view.begin(theme, p); view.focus = ui.focus; view.edit = ui.edit;
+  const view = new ComputerUI(local); view.begin(theme, p); view.focus = ui.focus; view.keyboardFocus = ui.keyboardFocus; view.edit = ui.edit;
   view.box(0, 0, w, h);
   view.region(`${win.id}-surface`, win.title, 0, 0, w, h, null, { block: true });
   view.clip = { x: 1, y: 2, width: w - 2, height: h - 3 };
   renderApplication(ctx, win, view, view.clip); view.clip = null;
-  view.fill(1, 0, Math.max(0, w - 2), 1, " ", theme.panel, manager.active === win ? theme.selected : theme.ink);
-  view.text(12, 0, (win.data.dirty ? "* " : "") + win.title, theme.panel, manager.active === win ? theme.selected : theme.ink, Math.max(0, w - 15));
-  view.region(`${win.id}-title`, "Move " + win.title, 1, 0, w - 2, 1, null, { dragWindow: win, tooltip: "Drag to move. Double-click to maximize or restore.", open: () => { manager.maximize(win); changed(); } });
-  view.button(`${win.id}-close`, "x", 1, 0, 3, () => closeWindow(win), { tooltip: "Close this window." });
-  view.button(`${win.id}-minimize`, "-", 5, 0, 3, () => { stopEditing(); manager.minimize(win, iconRect(dockApp(win)), settings.minimize); changed(); persist(); }, { tooltip: "Minimize to the Dock. The document stays open." });
-  view.button(`${win.id}-maximize`, win.maximized ? "=" : "+", 9, 0, 3, () => { stopEditing(); manager.maximize(win); changed(); persist(); }, { tooltip: "Maximize within the desktop, or restore the previous size." });
+  const title = view.titleBar(0, 0, w, (win.data.dirty ? "* " : "") + win.title, { leftInset: 13, background: manager.active === win ? theme.selected : theme.ink });
+  view.region(`${win.id}-title`, "Move " + win.title, 1, 0, w - 2, title.height, null, { dragWindow: win, tooltip: win.title + ". Drag to move. Double-click to maximize or restore.", open: () => { manager.maximize(win); changed(); } });
+  view.button(`${win.id}-close`, "x", 1, 0, 3, () => closeWindow(win), { hoverOnly: true, tooltip: "Close this window." });
+  view.button(`${win.id}-minimize`, "-", 5, 0, 3, () => { stopEditing(); manager.minimize(win, iconRect(dockApp(win)), settings.minimize); changed(); persist(); }, { hoverOnly: true, tooltip: "Minimize to the Dock. The document stays open." });
+  view.button(`${win.id}-maximize`, win.maximized ? "=" : "+", 9, 0, 3, () => { stopEditing(); manager.maximize(win); changed(); persist(); }, { hoverOnly: true, tooltip: "Maximize within the desktop, or restore the previous size." });
   view.text(w - 2, h - 1, "◢");
   if (scrollingApps.includes(win.app)) {
     view.button(`${win.id}-scroll-up`, "^", 1, h - 1, 3, () => scrollWindow(win, -3), { tooltip: "Scroll up. Page Up also works." });
@@ -758,6 +757,7 @@ function wake(event) {
   return consumed;
 }
 listen(stage, "pointerdown", e => {
+  ui.keyboardFocus = false;
   if (e.target === editor || e.target === fileInput) return;
   if (wake(e)) return;
   if (performance.now() < wakeGuardUntil) { e.preventDefault(); return; }
@@ -906,6 +906,7 @@ listen(stage, "wheel", e => {
 }, { passive: false });
 listen(window, "blur", () => { spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; cursorVisible = false; tooltips.dismiss(); changed(); });
 listen(stage, "keydown", e => {
+  if (e.key === "Tab") ui.keyboardFocus = true;
   if (wake(e)) return;
   tooltips.dismiss(); changed();
   const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey, active = manager.active;

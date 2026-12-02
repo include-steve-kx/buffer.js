@@ -1019,12 +1019,13 @@ function drawWindow(win, paint) {
   const { x, y, width: w, height: h } = rect;
   if (win.id === "controls") win.contentHeight = state.mode === "effects" ? 33 : 44;
   windowRects.push(rect);
-  ui.box(x, y, w, h, win.title);
+  ui.box(x, y, w, h);
+  const title = ui.titleBar(x, y, w, win.title, { rightInset: 6 });
   ui.region("surface-" + win.id, win.title, x, y, w, h, null, {
     block: true,
     window: win,
   });
-  ui.region("window-" + win.id, win.title, x + 1, y, w - 2, 1, null, {
+  ui.region("window-" + win.id, win.title, x + 1, y, w - 2, title.height, null, {
     dragWindow: win,
   });
   ui.button(
@@ -1039,7 +1040,7 @@ function drawWindow(win, paint) {
       persist();
       dirty = true;
     },
-    { bare: true },
+    { bare: true, hoverOnly: true },
   );
   let top = y + 2;
   if (win.id === "controls") {
@@ -2269,6 +2270,7 @@ function pinch() {
   }
 }
 listen(stage, "pointerdown", (e) => {
+  ui.keyboardFocus = false;
   menus.input=e.pointerType==='touch'?'touch':'pointer';
   if (e.target === editor) return;
   tooltips.dismiss();
@@ -2584,6 +2586,7 @@ listen(window, "blur", () => {
   dirty = true;
 });
 listen(stage, "keydown", (e) => {
+  if (e.key === "Tab") ui.keyboardFocus = true;
   tooltips.dismiss();
   dirty = true;
   if (e.altKey && e.key === "Enter") {

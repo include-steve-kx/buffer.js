@@ -13,6 +13,7 @@ export class TextUI {
     this.buffer = buffer;
     this.regions = [];
     this.focus = null;
+    this.keyboardFocus = false;
   }
   begin(theme, pointer) {
     this.theme = theme;
@@ -180,10 +181,18 @@ export class TextUI {
       this.text(x, y + j, "│");
       this.text(x + w - 1, y + j, "│");
     }
-    if (title) {
-      this.fill(x + 1, y, w - 2, 1, " ", this.theme.panel, this.theme.selected);
-      this.text(x + 2, y, title, this.theme.panel, this.theme.selected, w - 8);
-    }
+    if (title) this.titleBar(x, y, w, title);
+  }
+  titleBar(x, y, w, title, { leftInset = 1, rightInset = 1, background = this.theme.selected } = {}) {
+    const chars = [...String(title)], interior = Math.max(0, w - 2);
+    // Preserve the full-window center. The existing blank header row lets
+    // narrow frames keep readable titles without moving or covering controls.
+    const height = chars.length > Math.max(0, w - 2 * Math.max(leftInset, rightInset)) ? 2 : 1;
+    const label = chars.length <= interior ? chars.join("") : interior > 3 ? chars.slice(0, interior - 3).join("") + "..." : chars.slice(0, interior).join("");
+    this.fill(x + 1, y, interior, height, " ", this.theme.panel, background);
+    const titleX = x + Math.floor((w - [...label].length) / 2), titleY = y + height - 1;
+    this.text(titleX, titleY, label, this.theme.panel, background, interior);
+    return { x: titleX, y: titleY, width: [...label].length, height };
   }
   button(id, label, x, y, w, action, options = {}) {
     const hot =
@@ -193,7 +202,7 @@ export class TextUI {
       this.pointer.x < x + w &&
       this.pointer.y < y + (options.height ?? 1);
     const active =
-      !options.disabled && (hot || !options.menu && this.focus === id || options.active);
+      !options.disabled && (hot || !options.hoverOnly && (!options.menu && this.focus === id || options.active));
     const fg = options.disabled
       ? this.theme.ink
       : active
@@ -203,13 +212,17 @@ export class TextUI {
     const content = [...String(label).trim()]
       .slice(0, Math.max(0, w - 2))
       .join("");
-    const str = options.bare
+    let str = options.bare
       ? String(label)
       : "[" +
         content
           .padStart(Math.floor((w - 2 + content.length) / 2))
           .padEnd(w - 2) +
         "]";
+    // Momentary window controls never latch their colors after activation.
+    // Keyboard focus uses braces instead of reversing foreground/background.
+    if (options.hoverOnly && this.keyboardFocus && this.focus === id && !hot)
+      str = str.replace("[", "{").replace("]", "}");
     if (options.overlay && !active) this.overlayText(x, y, str.padEnd(w), w);
     else {
       this.fill(x, y, w, options.height ?? 1, " ", fg, bg);
