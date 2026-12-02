@@ -1,0 +1,22 @@
+{
+  "name": "buffer-js",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Declarative, layered HTML character graphics and experiments",
+  "exports": "./src/index.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
+    "test": "node --test tests/core.test.js tests/display.test.js",
+    "benchmark": "node tests/benchmark.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.2.5",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "quickjs-emscripten-core": "0.32.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "vite": "^8.4.0"
+  }
+}
