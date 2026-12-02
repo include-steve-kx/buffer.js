@@ -1,0 +1,19 @@
+import { displayDefaults } from '../src/display-model.js';
+export function displayEffectItems(settings, apply) {
+  const choose = (key, values, unit = '') => values.map(n => ({ label: unit === '%' ? Math.round(n * 100) + '%' : n + unit, checked: settings[key] === n, action: () => apply({ [key]: n }) }));
+  const effect = (label, toggle, strength, pitch) => ({ label, checked: settings[toggle], children: [
+    { label: 'Enabled', checked: settings[toggle], action: () => apply({ [toggle]: !settings[toggle] }) },
+    { label: 'Strength', children: choose(strength, strength === 'fisheyeStrength' ? [0.08, 0.12, 0.18, 0.25, 0.35] : [0, 0.08, 0.12, 0.14, 0.18, 0.3, 0.45, 0.65], '%') },
+    ...(pitch ? [{ label: 'Pitch (framebuffer px)', children: choose(pitch, [2, 3, 4, 5, 6, 8, 12, 16], ' px') }] : []),
+  ] });
+  return [
+    { label: 'Display effects enabled', checked: settings.enabled, action: () => apply({ enabled: !settings.enabled }) },
+    { separator: true },
+    effect('LED texture', 'led', 'ledStrength', 'ledPitch'),
+    effect('Scan lines', 'scanlines', 'scanlineStrength', 'scanlinePitch'),
+    effect('Vignette', 'vignette', 'vignetteStrength'),
+    { ...effect('Fisheye', 'fisheye', 'fisheyeStrength'), tooltip: 'Warps the character display. Pointer picking follows the same map; the outer edge stays reachable.' },
+    { separator: true },
+    { label: 'Reset display effects', action: () => apply({ ...displayDefaults }) },
+  ];
+}

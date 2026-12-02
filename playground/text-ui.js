@@ -1,0 +1,365 @@
+// These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
+const luminance = (color) => {
+  const hex = /^#([\da-f]{6})$/i.exec(color ?? "");
+  if (!hex) return null;
+  return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+    const channel = parseInt(hex[1].slice(i * 2, i * 2 + 2), 16) / 255;
+    return sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  }, 0);
+};
+const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+export class TextUI {
+  constructor(buffer) {
+    this.buffer = buffer;
+    this.regions = [];
+    this.focus = null;
+  }
+  begin(theme, pointer) {
+    this.theme = theme;
+    this.pointer = pointer;
+    this.regions = [];
+    this.clip = null;
+  }
+  contains(x, y) {
+    const c = this.clip;
+    return (
+      x >= 0 &&
+      y >= 0 &&
+      x < this.buffer.width &&
+      y < this.buffer.height &&
+      (!c || (x >= c.x && y >= c.y && x < c.x + c.width && y < c.y + c.height))
+    );
+  }
+  text(
+    x,
+    y,
+    value,
+    fg = this.theme.ink,
+    bg = this.theme.panel,
+    width = Infinity,
+  ) {
+    x = Math.round(x);
+    y = Math.round(y);
+    [...String(value)].slice(0, Math.max(0, width)).forEach((c, i) => {
+      if (this.contains(x + i, y)) this.buffer.set(x + i, y, c, fg, bg);
+    });
+  }
+  fill(x, y, w, h, c = " ", fg = this.theme.ink, bg = this.theme.panel) {
+    for (let j = 0; j < h; j++)
+      this.text(x, y + j, c.repeat(Math.max(0, w)), fg, bg, w);
+  }
+  // Keep the scene's background: status text has no enclosing bar or surface.
+  overlayText(x, y, value, width = Infinity) {
+    [...String(value)].slice(0, Math.max(0, width)).forEach((c, i) => {
+      if (!this.contains(x + i, y)) return;
+      const bg = this.buffer.get(x + i, y)?.backgroundColor ?? this.theme.background;
+      const light = luminance(bg), preferred = luminance(this.theme.foreground);
+      const fg = light === null || contrast(light, preferred) >= 4.5
+        ? this.theme.foreground
+        : contrast(light, 0) > contrast(light, 1) ? "#000000" : "#ffffff";
+      this.buffer.set(x + i, y, c, fg, bg);
+    });
+  }
+  wrap(x, y, value, w, h) {
+    let j = 0;
+    for (const line of String(value).split("\n")) {
+      const words = line.split(" ");
+      let out = "";
+      for (const word of words) {
+        if (out.length && out.length + word.length + 1 > w) {
+          if (j < h) this.text(x, y + j++, out);
+          out = "";
+        }
+        out += (out ? " " : "") + word;
+      }
+      while (out.length > w) {
+        if (j < h) this.text(x, y + j++, out.slice(0, w));
+        out = out.slice(w);
+      }
+      if (j < h) this.text(x, y + j++, out);
+    }
+  }
+  region(id, label, x, y, width, height, action, options = {}) {
+    const c = this.clip;
+    const left = Math.max(0, x, c?.x ?? 0),
+      top = Math.max(0, y, c?.y ?? 0);
+    const right = Math.min(
+        this.buffer.width,
+        x + width,
+        c ? c.x + c.width : Infinity,
+      ),
+      bottom = Math.min(
+        this.buffer.height,
+        y + height,
+        c ? c.y + c.height : Infinity,
+      );
+    if (right <= left || bottom <= top) return null;
+    const r = {
+      id,
+      label,
+      x: left,
+      y: top,
+      width: right - left,
+      height: bottom - top,
+      action,
+      ...options,
+    };
+    this.regions.push(r);
+    return r;
+  }
+  hit(x, y) {
+    return [...this.regions]
+      .reverse()
+      .find(
+        (r) => x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height,
+      );
+  }
+  controls() {
+    return this.regions.filter(
+      (r) =>
+        !r.disabled &&
+        (r.action || r.input || r.drag) &&
+        this.hit(r.x + Math.min(r.width / 2, 2), r.y + 0.5) === r,
+    );
+  }
+  describe(root, stage, activate) {
+    const controls = this.controls();
+    const key = JSON.stringify(
+      controls.map((r) => [
+        r.id,
+        r.label,
+        r.value,
+        r.active,
+        r.checked,
+        r.current,
+        r.tooltip,
+      ]),
+    );
+    if (key !== this.descriptionKey) {
+      this.descriptionKey = key;
+      root.replaceChildren(
+        ...controls.map((r) => {
+          const el = document.createElement("span");
+          el.id = "grid-control-" + r.id.replace(/[^a-z0-9-]/gi, "-");
+          el.setAttribute(
+            "role",
+            r.input ? "textbox" : r.drag ? "slider" : "button",
+          );
+          el.setAttribute("aria-label", r.description ?? r.label);
+          if (r.tooltip) el.setAttribute("aria-description", r.tooltip);
+          if (r.active !== undefined)
+            el.setAttribute("aria-pressed", String(!!r.active));
+          if (r.input) {
+            el.setAttribute("aria-multiline", String(r.multiline));
+            el.textContent = r.value;
+          }
+          if (r.drag) {
+            el.setAttribute("aria-valuemin", r.min);
+            el.setAttribute("aria-valuemax", r.max);
+            el.setAttribute("aria-valuenow", r.current);
+          }
+          el.addEventListener("click", () => activate?.(r));
+          return el;
+        }),
+      );
+    }
+    const focused = controls.find((r) => r.id === this.focus);
+    if (focused)
+      stage.setAttribute(
+        "aria-activedescendant",
+        "grid-control-" + focused.id.replace(/[^a-z0-9-]/gi, "-"),
+      );
+    else stage.removeAttribute("aria-activedescendant");
+  }
+  box(x, y, w, h, title = "") {
+    this.fill(x + 1, y + 1, w, h, " ", this.theme.ink, this.theme.ink);
+    this.fill(x, y, w, h);
+    this.text(x, y, "┌" + "─".repeat(w - 2) + "┐");
+    this.text(x, y + h - 1, "└" + "─".repeat(w - 2) + "┘");
+    for (let j = 1; j < h - 1; j++) {
+      this.text(x, y + j, "│");
+      this.text(x + w - 1, y + j, "│");
+    }
+    if (title) {
+      this.fill(x + 1, y, w - 2, 1, " ", this.theme.panel, this.theme.selected);
+      this.text(x + 2, y, title, this.theme.panel, this.theme.selected, w - 8);
+    }
+  }
+  button(id, label, x, y, w, action, options = {}) {
+    const hot =
+      !options.menu && this.pointer &&
+      this.pointer.x >= x &&
+      this.pointer.y >= y &&
+      this.pointer.x < x + w &&
+      this.pointer.y < y + (options.height ?? 1);
+    const active =
+      !options.disabled && (hot || !options.menu && this.focus === id || options.active);
+    const fg = options.disabled
+      ? this.theme.ink
+      : active
+        ? this.theme.panel
+        : this.theme.ink;
+    const bg = active ? this.theme.selected : this.theme.panel;
+    const content = [...String(label).trim()]
+      .slice(0, Math.max(0, w - 2))
+      .join("");
+    const str = options.bare
+      ? String(label)
+      : "[" +
+        content
+          .padStart(Math.floor((w - 2 + content.length) / 2))
+          .padEnd(w - 2) +
+        "]";
+    if (options.overlay && !active) this.overlayText(x, y, str.padEnd(w), w);
+    else {
+      this.fill(x, y, w, options.height ?? 1, " ", fg, bg);
+      this.text(x, y, str.padEnd(w), fg, bg, w);
+    }
+    return this.region(
+      id,
+      label,
+      x,
+      y,
+      w,
+      options.height ?? 1,
+      action,
+      options,
+    );
+  }
+  input(id, label, value, x, y, w, onInput, options = {}) {
+    const focused = this.focus === id;
+    const h = options.multiline ? (options.height ?? 3) : 1;
+    this.fill(x, y, w, h);
+    const lines = String(value).split("\n");
+    const caretLine =
+      focused && this.edit?.id === id
+        ? String(value).slice(0, this.edit.start).split("\n").length - 1
+        : 0;
+    const firstLine = Math.max(0, caretLine - h + 1);
+    let index = lines.slice(0, firstLine).reduce((n, s) => n + s.length + 1, 0);
+    for (let j = 0; j < h; j++) {
+      const s = lines[j + firstLine] ?? "";
+      const caret =
+        focused &&
+        this.edit?.id === id &&
+        this.edit.start >= index &&
+        this.edit.start <= index + s.length
+          ? this.edit.start - index
+          : null;
+      const offset = caret === null ? 0 : Math.max(0, caret - w + 3);
+      this.text(
+        x,
+        y + j,
+        "│" +
+          s
+            .slice(offset)
+            .slice(0, w - 2)
+            .padEnd(w - 2) +
+          "│",
+        this.theme.ink,
+        focused ? this.theme.accent : this.theme.panel,
+        w,
+      );
+      if (focused && this.edit?.id === id)
+        for (let i = 0; i < w - 2; i++) {
+          const at = index + offset + i;
+          const selected = at >= this.edit.start && at < this.edit.end;
+          const isCaret =
+            this.edit.start === this.edit.end &&
+            caret !== null &&
+            offset + i === caret;
+          if (selected || isCaret)
+            this.text(
+              x + 1 + i,
+              y + j,
+              s[offset + i] ?? " ",
+              this.theme.panel,
+              this.theme.selected,
+            );
+        }
+      index += s.length + 1;
+    }
+    return this.region(id, label, x, y, w, h, null, {
+      input: true,
+      value: String(value),
+      onInput,
+      multiline: !!options.multiline,
+    });
+  }
+  slider(id, label, value, min, max, x, y, w, onInput) {
+    const n = Math.max(1, w - 2),
+      pos = Math.round(((value - min) / (max - min)) * (n - 1));
+    const focused = this.focus === id;
+    this.text(
+      x,
+      y,
+      "[" + "─".repeat(pos) + "■" + "─".repeat(n - pos - 1) + "]",
+      focused ? this.theme.panel : this.theme.ink,
+      focused ? this.theme.selected : this.theme.panel,
+      w,
+    );
+    const set = (px) =>
+      onInput(
+        Math.max(
+          min,
+          Math.min(max, min + ((px - x - 1) / (n - 1)) * (max - min)),
+        ),
+      );
+    return this.region(id, label, x, y, w, 1, null, {
+      min,
+      max,
+      current: value,
+      drag: set,
+      adjust: (d) =>
+        onInput(Math.max(min, Math.min(max, value + (d * (max - min)) / 29))),
+    });
+  }
+}
+
+// Filled arrow: two vertical bitmap samples per character. The tip is (0,0).
+// Colors are opaque black / white, independent of the terminal's current theme.
+export const arrowBitmap = ["W     ", "WBW   ", "WBBBW ", "WWBW  "];
+const quadrants = [
+  " ",
+  "▘",
+  "▝",
+  "▀",
+  "▖",
+  "▌",
+  "▞",
+  "▛",
+  "▗",
+  "▚",
+  "▐",
+  "▜",
+  "▄",
+  "▙",
+  "▟",
+  "█",
+];
+export function paintCursor(buffer, x, y) {
+  for (let j = 0; j < 4; j += 2)
+    for (let i = 0; i < 6; i += 2) {
+      const old = buffer.get(x + i / 2, y + j / 2);
+      if (!old) continue;
+      const parts = [
+        arrowBitmap[j][i],
+        arrowBitmap[j][i + 1],
+        arrowBitmap[j + 1][i],
+        arrowBitmap[j + 1][i + 1],
+      ];
+      if (parts.every((c) => c === " ")) continue;
+      if (i === 0 && j === 0) {
+        buffer.set(x, y, "◣", "#000000", old.backgroundColor);
+        continue;
+      }
+      const black = parts.includes("B"),
+        color = black ? "#000000" : "#ffffff";
+      const bg = black && parts.includes("W") ? "#ffffff" : old.backgroundColor;
+      const mask = parts.reduce(
+        (m, c, k) => m | ((c === (black ? "B" : "W") ? 1 : 0) << k),
+        0,
+      );
+      buffer.set(x + i / 2, y + j / 2, quadrants[mask], color, bg);
+    }
+}
