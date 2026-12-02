@@ -1,6 +1,7 @@
 import "../playground/style.css";
 import { Buffer, applyTheme, themes, sprites } from "../src/index.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
+import { castWindowShadow, windowShadowOpacity } from "../src/shadows.js";
 import { effectFrame, effects } from "../src/effects.js";
 import { ComputerUI } from "./text-ui.js";
 import { GridMenus } from "../playground/menus.js";
@@ -462,15 +463,14 @@ function renderWindow(win, now) {
   view.region(`${win.id}-resize`, "Resize " + win.title, w - 3, h - 1, 3, 1, null, { resizeWindow: win, tooltip: "Drag this corner to resize the window." });
   if (full) {
     // Cast depth into the destination: the local buffer ends at its frame.
-    ui.fill(x + w, y + 1, 1, h, " ", theme.ink, theme.ink);
-    ui.fill(x + 1, y + h, w, 1, " ", theme.ink, theme.ink);
+    castWindowShadow(buffer, { x, y, width: w, height: h }, workArea());
     for (let sy = 0; sy < h; sy++) for (let sx = 0; sx < w; sx++) {
       const c = local.get(sx, sy); buffer.set(x + sx, y + sy, c.c, c.color, c.backgroundColor);
     }
     for (const r of view.regions) ui.region(r.id, r.label, x + r.x, y + r.y, r.width, r.height, r.action, { ...r, x: x + r.x, y: y + r.y, win, localX: r.x, localY: r.y });
   } else {
     const visibility = manager.value(win, now), source = win.source ?? iconRect(dockApp(win));
-    compositeWindow(buffer, local, rect, source, visibility, win.transition.style ?? "scale", workArea(), theme.ink);
+    compositeWindow(buffer, local, rect, source, visibility, win.transition.style ?? "scale", workArea(), windowShadowOpacity);
     ui.region(`${win.id}-transition`, "Opening " + win.title, x, y, w, h, null, { block: true });
   }
 }

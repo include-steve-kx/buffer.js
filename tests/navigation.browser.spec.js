@@ -147,14 +147,51 @@ test("window shadows fall on lower windows, follow stacking order and leave shad
     await ready(page, route);
     const result = await page.evaluate(() => {
       const c = bufferComputer; for (const w of [...c.manager.windows]) c.closeWindow(w, true);
-      const rear = c.openApp("notebook", { text: "Rear" }, { animate: false, bounds: { x: 12, y: 4, width: 75, height: 30 } });
+      const rear = c.openApp("notebook", { text: ("R".repeat(80) + "\n").repeat(35) }, { animate: false, bounds: { x: 12, y: 4, width: 75, height: 30 } }); c.render();
+      const beforeRight = c.buffer.get(72, 13), beforeBottom = c.buffer.get(27, 28);
       const front = c.openApp("notebook", { text: "Front" }, { animate: false, bounds: { x: 22, y: 8, width: 50, height: 20 } }); c.render();
       const theme = c.ui.theme, p = { x: front.bounds.x + front.bounds.width, y: front.bounds.y + 5 };
-      const right = c.buffer.get(p.x, p.y).backgroundColor, bottom = c.buffer.get(front.bounds.x + 5, front.bounds.y + front.bounds.height).backgroundColor, hit = c.ui.hit(p.x, p.y)?.win?.id;
+      const right = c.buffer.get(p.x, p.y), bottom = c.buffer.get(front.bounds.x + 5, front.bounds.y + front.bounds.height), hit = c.ui.hit(p.x, p.y)?.win?.id;
       c.manager.focus(rear); c.render();
-      return { right, bottom, ink: theme.ink, hit, rear: rear.id, raised: c.buffer.get(p.x, p.y).backgroundColor, panel: theme.panel };
+      return { right, bottom, beforeRight, beforeBottom, hit, rear: rear.id, raised: c.buffer.get(p.x, p.y).backgroundColor, panel: theme.panel };
     });
-    expect(result.right).toBe(result.ink); expect(result.bottom).toBe(result.ink); expect(result.hit).toBe(result.rear); expect(result.raised).toBe(result.panel);
+    const dim = color => "#" + color.slice(1).match(/../g).map(channel => Math.round(parseInt(channel, 16) * .7).toString(16).padStart(2, "0")).join("");
+    for (const [cell, before] of [[result.right, result.beforeRight], [result.bottom, result.beforeBottom]]) {
+      expect(cell.c).toBe("R"); expect(cell.c).toBe(before.c);
+      expect(cell.color).toBe(dim(before.color)); expect(cell.backgroundColor).toBe(dim(before.backgroundColor));
+    }
+    expect(result.hit).toBe(result.rear); expect(result.raised).toBe(result.panel);
+  }
+});
+
+test("shared panel shadows retain characters and multiply authored CSS colors without changing alpha", async ({ page }) => {
+  for (const route of routes) {
+    await ready(page, route);
+    const result = await page.evaluate(() => {
+      const c = window.bufferComputer ?? window.bufferDesktop;
+      window.requestAnimationFrame = () => 0;
+      for (let y = 6; y < 14; y++) for (let x = 8; x < 24; x++) c.buffer.set(x, y, "Q", "rgba(200, 100, 50, .5)", "hsl(120 100% 50%)");
+      c.ui.box(10, 7, 8, 4); c.buffer.draw();
+      const row = document.querySelector('[data-buffer-y="9"]');
+      let offset = 0, actual;
+      for (const run of row.childNodes) { if (18 >= offset && 18 < offset + run.textContent.length) { actual = getComputedStyle(run); break; } offset += run.textContent.length; }
+      const normalized = value => {
+        const numbers = value.match(/[\d.]+/g).map(Number);
+        if (!value.startsWith("color(")) for (let i = 0; i < 3; i++) numbers[i] /= 255;
+        return numbers;
+      };
+      const cell = c.buffer.get(18, 9), fg = normalized(actual.color), bg = normalized(actual.backgroundColor);
+      c.ui.box(10, 7, 8, 4);
+      const double = c.buffer.get(18, 9).color;
+      return { cell, fg, bg, valid: CSS.supports("color", cell.color) && CSS.supports("color", double), double };
+    });
+    expect(result.cell.c).toBe("Q"); expect(result.valid).toBe(true);
+    for (const [i, value] of [140 / 255, 70 / 255, 35 / 255].entries()) expect(result.fg[i]).toBeCloseTo(value, 4);
+    // Chrome quantizes the origin alpha to 8 bits during relative-color conversion.
+    expect(Math.abs(result.fg[3] - .5)).toBeLessThanOrEqual(1 / 255);
+    for (const [i, value] of [0, .7, 0].entries()) expect(result.bg[i]).toBeCloseTo(value, 4);
+    expect(result.double).not.toContain("from rgb(from");
+    expect(result.double).toContain("r * 0.49");
   }
 });
 

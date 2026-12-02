@@ -5,6 +5,7 @@ import { preferencesRevision, defaultPreferences, upgradePreferences } from "../
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport, restoreCamera } from "../computer/viewports.js";
 import { compositeWindow } from "../computer/window-manager.js";
+import { castWindowShadow, shadowColor } from "../src/shadows.js";
 
 test("preference promotion replaces old settings once without replacing projects or windows", () => {
   const windows = [{ app: "notebook", data: { text: "unsaved" } }], pieces = { sand: { cells: { "2,3": "A" } } };
@@ -46,12 +47,50 @@ test("restored effect cameras reject nonfinite values and clamp extreme zoom", (
 });
 test("animated window shadows follow their strips and stay within the desktop clip", () => {
   const source = new Buffer(6, 4), output = new Buffer(20, 14), clip = { x: 0, y: 2, width: 20, height: 10 };
+  output.setClearArgs("r", "#c86432", "#6496c8"); output.clearAll();
   for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) source.set(x, y, "X", "#bfc3cc", "#10167d");
   compositeWindow(output, source, { x: 3, y: 3, width: 6, height: 4 }, { x: 13, y: 12, width: 4, height: 2 }, 1, "genie", clip, "#141c47");
-  assert.equal(output.get(9, 7).backgroundColor, "#141c47");
+  assert.deepEqual(output.get(9, 7), { c: "r", color: "#8c4623", backgroundColor: "#46698c" });
   assert.equal(output.get(3, 3).c, "X");
   for (const visibility of [0, .2, .5, .8]) {
     output.clearAll(); compositeWindow(output, source, { x: 3, y: 3, width: 6, height: 4 }, { x: 13, y: 12, width: 4, height: 2 }, visibility, "genie", clip, "#141c47");
-    for (let x = 0; x < 20; x++) for (const y of [0, 1, 12, 13]) assert.equal(output.get(x, y).c, " ");
+    for (let x = 0; x < 20; x++) for (const y of [0, 1, 12, 13]) assert.deepEqual(output.get(x, y), { c: "r", color: "#c86432", backgroundColor: "#6496c8" });
+  }
+});
+
+test("neutral shadows preserve glyphs and alpha, stack, and shade their corner only once", () => {
+  assert.equal(shadowColor("#C86432"), "#8c4623");
+  assert.equal(shadowColor("#C8643280"), "#8c462380");
+  assert.equal(shadowColor("#abc"), "#77838f");
+  assert.equal(shadowColor("#abc8"), "#77838f88");
+  assert.equal(shadowColor("#c86432", 0), "#c86432");
+  assert.equal(shadowColor("#c8643280", 1), "#00000080");
+  assert.equal(shadowColor(shadowColor("rebeccapurple")), "rgb(from rebeccapurple calc(r * 0.49) calc(g * 0.49) calc(b * 0.49) / alpha)");
+  const output = new Buffer(14, 10); output.setClearArgs("R", "#c86432", "#6496c8"); output.clearAll();
+  const rect = { x: 3, y: 2, width: 6, height: 4 };
+  castWindowShadow(output, rect);
+  for (const [x, y] of [[9, 3], [4, 6], [9, 6]]) assert.deepEqual(output.get(x, y), { c: "R", color: "#8c4623", backgroundColor: "#46698c" });
+  assert.deepEqual(output.get(4, 3), { c: "R", color: "#c86432", backgroundColor: "#6496c8" });
+  castWindowShadow(output, rect);
+  for (const [x, y] of [[9, 3], [4, 6], [9, 6]]) assert.deepEqual(output.get(x, y), { c: "R", color: "#623119", backgroundColor: "#314a62" });
+});
+
+test("animated exposed-shadow blending agrees with a shifted silhouette oracle without reading covered cells", () => {
+  const source = new Buffer(8, 5); source.setClearArgs("X", "#abcdef", "#123456"); source.clearAll();
+  const rect = { x: 3.2, y: 3.4, width: 8.7, height: 5.6 }, target = { x: 14.1, y: 12.2, width: 4.2, height: 1.8 };
+  for (const style of ["scale", "genie", "opening"]) for (const visibility of [0, .2, .5, .8, 1]) {
+    const output = new Buffer(24, 18), mask = new Buffer(24, 18), clip = { x: 2, y: 2, width: 19, height: 14 };
+    output.setClearArgs("r", "#c86432", "#6496c8"); output.clearAll();
+    compositeWindow(mask, source, rect, target, visibility, style, clip);
+    const covered = new Set(), shaded = new Set();
+    for (let y = 0; y < mask.height; y++) for (let x = 0; x < mask.width; x++) if (mask.get(x, y).c === "X") covered.add(x + "," + y);
+    for (const point of covered) { const [x, y] = point.split(",").map(Number); if (!covered.has((x + 1) + "," + (y + 1)) && x + 1 < clip.x + clip.width && y + 1 < clip.y + clip.height) shaded.add((x + 1) + "," + (y + 1)); }
+    let reads = 0; const get = output.get.bind(output); output.get = (...args) => { reads++; return get(...args); };
+    compositeWindow(output, source, rect, target, visibility, style, clip, .3);
+    assert.equal(reads, shaded.size, style + ": " + visibility);
+    for (let y = 0; y < output.height; y++) for (let x = 0; x < output.width; x++) {
+      const key = x + "," + y, expected = covered.has(key) ? { c: "X", color: "#abcdef", backgroundColor: "#123456" } : shaded.has(key) ? { c: "r", color: "#8c4623", backgroundColor: "#46698c" } : { c: "r", color: "#c86432", backgroundColor: "#6496c8" };
+      assert.deepEqual(get(x, y), expected, `${style}, ${visibility}, ${key}`);
+    }
   }
 });

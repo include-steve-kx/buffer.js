@@ -1,3 +1,5 @@
+import { shadowSpan, windowShadowOpacity } from "../src/shadows.js";
+
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
@@ -91,12 +93,18 @@ export function compositeWindow(output, source, rect, target, visibility = 1, st
     const left = center - width / 2;
     strips.push({ y, v, left, width });
   }
-  // Paint depth first, using the same bent strips as the opening/genie image.
-  // Clipping and the later Dock pass keep the shadow inside the desktop.
-  if (shadow) for (const { y, left, width } of strips) {
-    const sy = y + 1;
-    if (sy < (clip?.y ?? 0) || sy >= Math.min(output.height, clip ? clip.y + clip.height : Infinity)) continue;
-    for (let x = Math.max(0, Math.ceil(left) + 1, clip?.x ?? 0); x < Math.min(output.width, Math.ceil(left + width) + 1, clip ? clip.x + clip.width : Infinity); x++) output.set(x, sy, " ", shadow, shadow);
+  // Only shade the offset silhouette outside this opaque window. Most of the
+  // old shadow footprint was immediately overwritten by the image below.
+  const opacity = typeof shadow === "number" ? shadow : shadow ? windowShadowOpacity : 0;
+  if (opacity > 0) for (let i = 0; i < strips.length; i++) {
+    const { y, left, width } = strips[i], next = strips[i + 1];
+    const start = Math.ceil(left) + 1, end = Math.ceil(left + width) + 1;
+    if (!next) shadowSpan(output, start, end, y + 1, clip, opacity);
+    else {
+      const coveredStart = Math.ceil(next.left), coveredEnd = Math.ceil(next.left + next.width);
+      shadowSpan(output, start, Math.min(end, coveredStart), y + 1, clip, opacity);
+      shadowSpan(output, Math.max(start, coveredEnd), end, y + 1, clip, opacity);
+    }
   }
   for (const { y, v, left, width } of strips) {
     const start = Math.max(0, Math.ceil(left), clip?.x ?? 0), end = Math.min(output.width, Math.ceil(left + width), clip ? clip.x + clip.width : Infinity);

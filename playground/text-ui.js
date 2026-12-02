@@ -1,3 +1,4 @@
+import { castWindowShadow } from "../src/shadows.js";
 // These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
 const luminance = (color) => {
   const hex = /^#([\da-f]{6})$/i.exec(color ?? "");
@@ -173,7 +174,7 @@ export class TextUI {
     else stage.removeAttribute("aria-activedescendant");
   }
   box(x, y, w, h, title = "") {
-    this.fill(x + 1, y + 1, w, h, " ", this.theme.ink, this.theme.ink);
+    castWindowShadow(this.buffer, { x, y, width: w, height: h }, this.clip);
     this.fill(x, y, w, h);
     this.text(x, y, "┌" + "─".repeat(w - 2) + "┐");
     this.text(x, y + h - 1, "└" + "─".repeat(w - 2) + "┘");
