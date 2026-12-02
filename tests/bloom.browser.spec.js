@@ -70,7 +70,7 @@ test("both interfaces expose live bloom controls, save them and restore complete
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ bloomStrength: .5, bloomRadius: 4, bloomThreshold: .25 });
     await bloomMenu(page, "Enabled"); expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings.bloom)).toBe(false);
     await click(page, null, "bar-View"); await click(page, "Display effects"); await click(page, "Reset display effects");
-    expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ bloom: true, bloomStrength: .25, bloomRadius: 2, bloomThreshold: .5 });
+    expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: .25 });
   }
 });
 
@@ -190,6 +190,6 @@ test("older saved display profiles gain bloom defaults while retaining the other
     });
     await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), saved);
     await page.reload(); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
-    expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ led: false, scanlinePitch: 12, bloom: true, bloomStrength: .25, bloomRadius: 2, bloomThreshold: .5 });
+    expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ led: false, scanlinePitch: 12, bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: .25 });
   }
 });

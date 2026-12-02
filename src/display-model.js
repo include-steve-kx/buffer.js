@@ -5,7 +5,7 @@ export const displayDefaults = Object.freeze({
   scanlines: true, scanlineStrength: 0.08, scanlinePitch: 8,
   vignette: true, vignetteStrength: 0.30,
   fisheye: true, fisheyeStrength: 0.08,
-  bloom: true, bloomStrength: 0.25, bloomRadius: 2, bloomThreshold: 0.5,
+  bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: 0.25,
 });
 const ranges = Object.freeze({ ledStrength: [0, 0.65], ledPitch: [2, 16], scanlineStrength: [0, 0.65], scanlinePitch: [2, 16], vignetteStrength: [0, 0.65], fisheyeStrength: [0, 0.35], bloomStrength: [0, 1.5], bloomRadius: [0, 16], bloomThreshold: [0, 1] });
 export function displaySettings(value = {}, base = displayDefaults) {
