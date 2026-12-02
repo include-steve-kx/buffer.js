@@ -28,7 +28,7 @@ export const applications = [
   { id: "photobooth", name: "Photo Booth", description: "Live ASCII camera, nine effect previews, adjustments and saved photos." },
   ...creativeApps, ...bonusApps,
   { id: "playroom", name: "Playroom", description: "A separate creative computer: find, play and edit 27 pieces.", launcher: false },
-].map(app => ({ ...app, art: iconText(appIcons[app.id]), description: app.description ?? ({ files: "Browse and manage virtual files.", code: "Edit, save and run JavaScript.", terminal: "Run browser-only commands and programs.", draw: "Draw characters and stamp sprites on layers.", effects: "Play 17 text and software 3D effects.", settings: "Theme, typography, animation and screensaver settings." })[app.id] }));
+].map(app => ({ ...app, art: iconText(appIcons[app.id]), description: app.description ?? ({ files: "Browse and manage virtual files.", code: "Edit, save and run JavaScript.", terminal: "Run browser-only commands and programs.", draw: "Draw characters and stamp sprites on layers.", effects: `Play ${effects.length} text and software 3D effects.`, settings: "Theme, typography, animation and screensaver settings." })[app.id] }));
 
 function flow(ui, win, r) {
   let x = r.x, y = r.y;
@@ -212,8 +212,9 @@ function settingsBody(ctx, win, ui, r) {
 function effect(ctx, win, ui, r) {
   const d = win.data, tools = flow(ui, win, r);
   const choice = effects.find(e => e.id === d.effect) ?? effects[0];
-  tools.button("effect", choice.name, () => ctx.menu(effects.map(e => ({ label: e.name, checked: e.id === d.effect, action: () => { d.effect = e.id; d.epoch = ctx.time; ctx.changed(); } }))), { tooltip: "Choose any of the 17 dynamic effects." });
+  tools.button("effect", choice.name, () => ctx.menu(effects.map(e => ({ label: e.name, checked: e.id === d.effect, action: () => { d.effect = e.id; d.epoch = ctx.time; ctx.changed(); } }))), { tooltip: `Choose any of the ${effects.length} dynamic effects.` });
   tools.button("pause", d.paused ? "Play" : "Pause", () => { d.paused = !d.paused; if (d.paused) d.frozen = ctx.time - d.epoch; else d.epoch = ctx.time - (d.frozen ?? 0); ctx.changed(); });
+  tools.button("screensaver", "Screensaver", () => ctx.startSaver(d.effect), { tooltip: "Preview this effect fullscreen. Move or press a key to return." });
   const y = tools.bottom, height = r.y + r.height - y;
   d.canvas = { x: r.x, y, width: r.width, height };
   ctx.paintEffect(ui.buffer, d.canvas, choice.id, d.paused ? d.frozen ?? 0 : ctx.time - d.epoch, d.camera);

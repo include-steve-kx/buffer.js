@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { effectFrame } from "../src/effects.js";
+import { themes } from "../src/themes.js";
+import { castWindowShadow } from "../src/shadows.js";
 import {
   Buffer,
   Pixel,
@@ -15,6 +18,99 @@ import {
 } from "../src/index.js";
 const cells = (a) =>
   [...a.cells.values()].map((c) => `${c.x},${c.y},${c.state}`).sort();
+function assertThemeCell(cell, theme, shadowLayers = 0) {
+  const palette = new Set(Object.values(theme)), source = cell.shadowSource ?? cell;
+  assert.ok(palette.has(source.color));
+  assert.ok(source.backgroundColor === undefined || palette.has(source.backgroundColor));
+  if (!cell.shadowSource) return;
+  assert.ok(shadowLayers > 0, "Only popup shadows may derive darker theme colors");
+  assert.equal(cell.c, source.c, "Shadows preserve underlying glyphs");
+  const rgb = color => color.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  for (const field of ["color", "backgroundColor"]) {
+    const from = rgb(source[field]), to = rgb(cell[field]);
+    const gain = to.reduce((sum, n, i) => sum + n * from[i], 0) / from.reduce((sum, n) => sum + n * n, 0);
+    for (let i = 0; i < 3; i++) {
+      assert.ok(to[i] <= from[i], "Shadows cannot brighten a theme channel");
+      assert.ok(Math.abs(to[i] - from[i] * gain) <= 1 + shadowLayers / 2, "Attenuation remains neutral within accumulated rounding");
+    }
+  }
+}
+test("10 PRINT writes diagonal cells in sequence and scrolls existing maze lines", () => {
+  const width = 40, height = 8, labelExclusions = [{ x: 0, y: 0, width, height }];
+  const build = time => effectFrame("ten-print", { time, width, height, theme: themes.blue, labelExclusions });
+  const first = build(.1), next = build(.3), scrolled = build(2.1), beforeScroll = build(.8);
+  const diagonals = frame => Array.from({ length: width }, (_, x) => frame(x, 0).c).filter(c => c === "/" || c === "\\");
+  assert.equal(diagonals(first).length, 20); assert.equal(diagonals(next).length, width);
+  assert.ok(new Set(diagonals(next)).size === 2);
+  assert.ok(scrolled.maze.scrollY > 0);
+  for (let x = 0; x < width; x++) assert.equal(scrolled(x + .5, 0).c, beforeScroll(x + .5, scrolled.maze.scrollY).c);
+  assert.equal(diagonals(first).length, 20); // Later frames cannot mutate this snapshot.
+  assert.deepEqual(build(2.1).maze, scrolled.maze);
+});
+test("popup storm keeps spawning after long time jumps with bounded visible windows", () => {
+  const build = time => effectFrame("virus", { time, width: 100, height: 44, theme: themes.orchid });
+  const early = build(1.7), late = build(1e6), repeated = build(1e6);
+  assert.ok(late.totalWindows > early.totalWindows + 1000000);
+  assert.equal(late.windows.length, 64); assert.equal(late.windows.at(-1).id, late.totalWindows - 1);
+  assert.ok(new Set(late.windows.map(w => w.x + "," + w.y)).size > 20);
+  assert.deepEqual(late.windows, repeated.windows);
+  for (const w of late.windows) assert.ok(w.x >= 0 && w.y >= 0 && w.x + w.width <= 100 && w.y + w.height <= 44);
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 100; x++) assert.deepEqual(late(x + .1, y + .1), repeated(x + .9, y + .9));
+});
+test("popup windows expand on both axes around an exact fixed center", () => {
+  const frames = [0, .03, .08, .16, .3].map(time => effectFrame("virus", { time, width: 120, height: 60, theme: themes.blue }));
+  let previous = { width: 0, height: 0 };
+  for (const frame of frames) {
+    assert.equal(frame.windows.length, 1);
+    const w = frame.windows[0];
+    assert.equal(w.x + w.width / 2, w.target.x + w.target.width / 2);
+    assert.equal(w.y + w.height / 2, w.target.y + w.target.height / 2);
+    assert.ok(w.width >= previous.width && w.height >= previous.height);
+    assert.deepEqual(w.target, frames[0].windows[0].target);
+    previous = w;
+  }
+  assert.ok(frames[0].windows[0].width < previous.width && frames[0].windows[0].height < previous.height);
+  assert.equal(previous.width, previous.target.width); assert.equal(previous.height, previous.target.height);
+});
+test("popup halos match actual window shadows and preserve text beneath overlapping windows", () => {
+  const width = 120, height = 60, theme = themes.blue, aspect = .6;
+  const options = { width, height, aspect, theme, labelExclusions: [{ x: 0, y: 0, width, height }] };
+  const frame = effectFrame("virus", { ...options, time: .25 }), w = frame.windows[0];
+  const reference = new Buffer(width, height); reference.cellAspect = aspect;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) reference.set(x, y, " ", theme.foreground, theme.background);
+  castWindowShadow(reference, w);
+  let halo = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (x >= w.x && x < w.x + w.width && y >= w.y && y < w.y + w.height) continue;
+    const actual = frame(x, y), expected = reference.get(x, y);
+    assert.deepEqual([actual.c, actual.color, actual.backgroundColor], [expected.c, expected.color, expected.backgroundColor]);
+    if (actual.shadowSource) halo++;
+  }
+  assert.ok(halo > 0);
+  const overlapped = effectFrame("virus", { ...options, time: 4.2 });
+  let shadedText = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const cell = overlapped(x, y); assertThemeCell(cell, theme, overlapped.windows.length);
+    if (cell.shadowSource && cell.c !== " ") shadedText++;
+  }
+  assert.ok(shadedText > 0, "Later popup shadows darken earlier window text without erasing it");
+});
+test("terminal effects remain printable and palette-bound on tiny and fractional grids", () => {
+  for (const id of ["ten-print", "virus"]) for (const [width, height] of [[1, 1], [8, 3], [27, 26], [80.4, 25.6]]) {
+    const frame = effectFrame(id, { time: 50, width, height, theme: themes.phosphor });
+    for (let y = -1; y <= Math.ceil(height); y++) for (let x = -1; x <= Math.ceil(width); x++) {
+      const c = frame(x + .5, y + .5); assert.match(c.c, /^[ -~]$/); assertThemeCell(c, themes.phosphor, frame.windows?.length ?? 0);
+    }
+  }
+});
+test("popup gibberish animates while equal-time frames stay stable and independent", () => {
+  const options = { width: 80, height: 30, theme: themes.blue, labelExclusions: [{ x: 0, y: 0, width: 80, height: 30 }] };
+  const first = effectFrame("virus", { ...options, time: 8.08 });
+  const snapshot = Array.from({ length: 2400 }, (_, i) => first(i % 80, Math.floor(i / 80)).c).join("");
+  const later = effectFrame("virus", { ...options, time: 8.25 });
+  assert.notEqual(Array.from({ length: 2400 }, (_, i) => later(i % 80, Math.floor(i / 80)).c).join(""), snapshot);
+  assert.equal(Array.from({ length: 2400 }, (_, i) => first(i % 80, Math.floor(i / 80)).c).join(""), snapshot);
+});
 test("legacy declarative calls, forceDraw, clearing and direct Pixel setters", () => {
   const b = new Buffer(10, 5);
   b.set(1, 2, "A", "red", "blue", true);
@@ -413,12 +509,10 @@ test("every effect has opaque readable callouts using only the selected theme", 
           assert.equal(cell.c, (" " + label.text + " ")[i], id);
         }
       }
-      const palette = new Set(Object.values(theme));
       for (let y = 0; y < 44; y++)
         for (let x = 0; x < 100; x++) {
           const cell = frame(x + 0.5, y + 0.5);
-          assert.ok(palette.has(cell.color), id);
-          assert.ok(cell.backgroundColor === undefined || palette.has(cell.backgroundColor), id);
+          assertThemeCell(cell, theme, id === "virus" ? frame.windows.length : 0);
         }
     }
 });

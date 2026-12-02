@@ -57,7 +57,7 @@ if (stored?.version === 1) {
 }
 let dirty = true, disposed = false, raf = 0, wakeTimer, saveTimer, theme = applyTheme(stage, settings.theme), pointer = null, lastClient = null, cursorVisible = false;
 let fieldEdit = null, lastInput = null, gesture = null, spaceHeld = false, dialog = null, notice = "", noticeUntil = 0, time = 0, lastNow = performance.now();
-let manager, jobs, fs, fontSerial = 0, composing = false, saverEffect = "starfield", previousIdle = "active", saverStart = 0;
+let manager, jobs, fs, fontSerial = 0, composing = false, saverEffect = "starfield", requestedSaverEffect = null, previousIdle = "active", saverStart = 0;
 let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], drawCaret = null, modalSerial = 0, wakeGuardUntil = 0, suspendedInput = null;
 let dockHover = null, terminalFocus = null, clockOpen = false, hoverCreative = null;
 const dockMotion = new DockMotion();
@@ -391,7 +391,13 @@ async function fullscreen() {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else if (stage.requestFullscreen) await stage.requestFullscreen(); else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen(); else throw new Error("Use your browser's fullscreen control."); }
   catch (e) { message("Could not change fullscreen. " + e.message); }
 }
-function startSaver() { stopEditing(); menus.close(); clockOpen = false; dialog = null; idle.start(); changed(); }
+function startSaver(effectId = null) {
+  if (effectId !== null && !effects.some(e => e.id === effectId)) throw Error("Unknown screensaver effect.");
+  endGesture(); stopEditing(); menus.close(); clockOpen = false; dialog = null;
+  requestedSaverEffect = effectId;
+  previousIdle = "active";
+  idle.start(); changed();
+}
 
 async function programCommand(job, c) {
   const integer = v => Number.isFinite(v) && Math.abs(v) <= 1_000_000 ? Math.round(v) : (() => { throw new Error("Invalid drawing coordinates."); })();
@@ -724,7 +730,7 @@ function render(now = performance.now()) {
   dockMotion.tick(idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || idle.state !== "active");
   if (idle.state !== previousIdle) {
     if (idle.state !== "active" && fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
-    if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = candidates[Math.floor(Math.random() * candidates.length)].id; saverStart = time; stopEditing(); menus.close(); }
+    if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = requestedSaverEffect ?? candidates[Math.floor(Math.random() * candidates.length)].id; requestedSaverEffect = null; saverStart = time; stopEditing(); menus.close(); }
     previousIdle = idle.state; tooltips.dismiss();
   }
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
@@ -883,7 +889,7 @@ function scrollWindow(win, delta, page = false) {
 }
 function wake(event) {
   const consumed = idle.activity();
-  if (consumed) { if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; stopEditing(); menus.close(); wakeGuardUntil = performance.now() + 280; event?.preventDefault(); tooltips.dismiss(); changed(); }
+  if (consumed) { requestedSaverEffect = null; if (fieldEdit) suspendedInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd }; stopEditing(); menus.close(); wakeGuardUntil = performance.now() + 280; event?.preventDefault(); tooltips.dismiss(); changed(); }
   return consumed;
 }
 listen(stage, "pointerdown", e => {
@@ -1276,6 +1282,6 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
 if (manager.active?.minimized) manager.nextFocus(manager.active);
 render();
 if (upgradingPreferences) saveSession();
-window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, screen, buffer, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

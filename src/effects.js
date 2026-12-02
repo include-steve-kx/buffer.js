@@ -1,5 +1,6 @@
 import { software3dEffects, software3dFrame } from "./software3d.js";
 import { EffectLabels, hash } from "./effect-labels.js";
+import { terminalEffects, terminalEffectFrame } from "./terminal-effects.js";
 const ramp = " .,:;+=*#%@";
 const glyph = (v) =>
   ramp[Math.min(ramp.length - 1, Math.max(0, Math.floor(v * ramp.length)))];
@@ -50,6 +51,7 @@ export const effects = [
     name: "Ember waves",
     note: "Turbulent upward waves with a terminal palette.",
   },
+  ...terminalEffects,
 ];
 export function effectFrame(
   id,
@@ -66,6 +68,8 @@ export function effectFrame(
 ) {
   if (software3dEffects.some((e) => e.id === id))
     return software3dFrame(id, { time, width, height, aspect, theme, labelExclusions });
+  if (terminalEffects.some(e => e.id === id))
+    return terminalEffectFrame(id, { time, width, height, aspect, theme, labelExclusions });
   const px = pointer?.sx ?? width * 0.45,
     py = pointer?.sy ?? height * 0.5;
   const message = [...(text.trim() || "0123456789")];
