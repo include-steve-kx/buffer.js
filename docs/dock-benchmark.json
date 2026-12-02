@@ -1,0 +1,71 @@
+{
+  "hardware": "Apple M1 Max",
+  "beforeSource": "3181ba07f46eb72dd75909a028880768bf9d9a7a",
+  "afterSource": "3f4a6e28ebbc6a4617229c38e1d85833589f16a5",
+  "before": {
+    "measuredAt": "2026-12-02T17:11:08.062Z",
+    "label": "before",
+    "viewport": [
+      1440,
+      960
+    ],
+    "method": "Installed headless Chrome, production preview, fresh contexts. Six hover warmups, eighteen rapid hover transitions and a final exit. Actual scheduled frames; CPU character composition, DOM/semantics updates and forced layout from manager.tick through ui.describe. Excludes browser paint/presentation, display-filter GPU time and native input latency. One settled second checks unchanged line writes and animation completion. Before version switches size immediately; after version interpolates, so sample counts and work are intentionally different.",
+    "cases": [
+      {
+        "displayEffects": "off",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "samples": 21,
+        "medianMs": 1.600000023841858,
+        "p95Ms": 1.7000000476837158,
+        "settledLineWrites": 0,
+        "settledRenders": 2,
+        "spans": 158,
+        "animationActive": null
+      },
+      {
+        "displayEffects": "default on",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "samples": 21,
+        "medianMs": 1.600000023841858,
+        "p95Ms": 1.7000000476837158,
+        "settledLineWrites": 0,
+        "settledRenders": 2,
+        "spans": 158,
+        "animationActive": null
+      }
+    ]
+  },
+  "after": {
+    "measuredAt": "2026-12-02T17:11:18.799Z",
+    "label": "after",
+    "viewport": [
+      1440,
+      960
+    ],
+    "method": "Installed headless Chrome, production preview, fresh contexts. Six hover warmups, eighteen rapid hover transitions and a final exit. Actual scheduled frames; CPU character composition, DOM/semantics updates and forced layout from manager.tick through ui.describe. Excludes browser paint/presentation, display-filter GPU time and native input latency. One settled second checks unchanged line writes and animation completion. Before version switches size immediately; after version interpolates, so sample counts and work are intentionally different.",
+    "cases": [
+      {
+        "displayEffects": "off",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "samples": 120,
+        "medianMs": 2,
+        "p95Ms": 2.299999952316284,
+        "settledLineWrites": 0,
+        "settledRenders": 1,
+        "spans": 200,
+        "animationActive": false
+      },
+      {
+        "displayEffects": "default on",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "samples": 119,
+        "medianMs": 2,
+        "p95Ms": 2.399999976158142,
+        "settledLineWrites": 0,
+        "settledRenders": 1,
+        "spans": 200,
+        "animationActive": false
+      }
+    ]
+  }
+}

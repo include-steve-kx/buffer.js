@@ -16,6 +16,8 @@ This supersedes the earlier uniform bottom/right shadow. The old [offset-shadow 
 
 Names appear beneath the compact icons at a fixed baseline. Hover still enlarges an icon upward, and moving onto its caption keeps the same target enlarged. Captions are part of the app's click/hover region. Long names truncate within the slot, while the existing tooltip and accessibility description retain the full name. Running/minimized marks and paging remain separate, and windows can continue underneath the Dock.
 
+The later [computed magnification revision](dock-motion.md) replaces this version's immediate small/large switch with reversible interpolation and a single large artwork source for every size.
+
 The user's hover sentence ended after “need to be”; this implementation retains the previously requested magnification. It introduces no additional hover behavior based on the missing text.
 
 ## Draw

@@ -101,3 +101,10 @@ The later [desktop refinement](desktop-refinement.md) supersedes the captionless
 | 17 | [`0f19429`](https://github.com/include-steve-kx/buffer.js/commit/0f194291871b01a881d50e64d4e7f4e4b7a6608f) | All-around distance-fading shadows, aspect correction and bright callouts outside halos |
 | 18 | [`8bc7a09`](https://github.com/include-steve-kx/buffer.js/commit/8bc7a09e27ec8c2097435e51bc8f17e27ddc4a0f) | Captioned Dock, Draw overlays/help, dated clock and app/file Search |
 | 19 | Desktop-refinement documentation revision | Screenshots, current guides, scoped reviews and measured costs |
+
+## Follow-up: computed Dock magnification
+
+| Step | Commit | Change |
+| --- | --- | --- |
+| 20 | [`3f4a6e2`](https://github.com/include-steve-kx/buffer.js/commit/3f4a6e28ebbc6a4617229c38e1d85833589f16a5) | One large source per app, computed compact/intermediate icons, reversible hover and fixed captions/targets |
+| 21 | Dock-motion documentation revision | [Rendering, browser results, captures and measured cost](dock-motion.md) |

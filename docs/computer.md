@@ -20,6 +20,8 @@ All three pages now use the [promoted Playroom defaults](desktop-navigation.md).
 
 Double-click or press Enter to open desktop folders. A selected folder also exposes an Open button. Folders can be repositioned. Dock apps open with one click; narrow grids page the Dock with `<` and `>`. Tab and Shift+Tab navigate visible controls; Enter activates; F10 opens the menu; Escape closes menus, dialogs or text entry. Dialogs keep keyboard navigation and shortcuts inside their own controls; Escape restores visible desktop focus. Alt/Option+Enter toggles browser fullscreen.
 
+Dock names stay beneath their icons. Hover gradually enlarges an icon from half size to its large source, reversing smoothly when you move away. Compact and intermediate sizes are computed from that one large design; there are no separately authored size variants. Caption positions and horizontal click targets remain fixed. Animation Off and system Reduced Motion make the size change immediate. [Rendering and verification](dock-motion.md).
+
 ## Windows and motion
 
 Window titles are centered across the whole frame; narrow/long captions use its existing spare header row. The x/-/+/= controls invert only while hovered and return to normal colors after the pointer leaves. Keyboard focus uses braces without inverting their colors. See [window headers](window-headers.md).

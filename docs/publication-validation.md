@@ -36,3 +36,7 @@ Source `8df2c67fa43da16114ac90dbd5df270a256ae92a` replaces opaque ink shadows wi
 ## Surrounding-shadow and desktop refinement
 
 The next source commits, `0f19429` and `8bc7a09`, add the all-around halo, Dock captions, Draw overlays, dated clock and Search. The isolated shadow commit passes 72 unit tests and a production build; the integrated source commit passes 76 unit tests and the build. Final verification passed 346 browser checks / 14 intentional skips, plus 27 focused production checks across Chrome, WebKit and Firefox. Fourteen original production captures received an independent scoped visual review with no material findings. [Current report, costs and resolved findings](desktop-refinement.md).
+
+## Computed Dock magnification
+
+Source `3f4a6e28ebbc6a4617229c38e1d85833589f16a5` retains all 42 large icons and derives the other sizes at runtime. Its isolated committed checkout passes 80 unit tests and the production build. Of 378 scheduled browser cases, 361 passed initially and 14 were intentionally skipped. Three WebKit menu cases passed three subsequent clean repeats and also passed against the previous/current production builds, completing the 364 runnable cases with that initial intermittence recorded. Eighteen focused Dock production checks passed across all three engines, plus the three current production menu paths. [Exact scope, screenshots, detector findings and before/after CPU costs](dock-motion.md).
