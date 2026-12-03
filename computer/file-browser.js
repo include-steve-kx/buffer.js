@@ -82,7 +82,7 @@ export class FilePicker {
     const sidebar=width>=58?15:0, lx=x+2+sidebar, ly=y+7, lh=height-14, lw=width-4-sidebar;
     if(sidebar) {ui.text(x+2,y+6,'PLACES');places(fs).forEach(([label,p],i)=>button('place-'+i,label,x+2,ly+i*2,13,()=>this.navigate(d,p),{bare:true,active:d.folder===p}));}
     input('filter','Filter files',d.query,lx,y+6,lw,v=>{d.query=v;d.scroll=0;s.changed();});
-    if(!d.query && ui.focus!=='dialog-filter')ui.text(lx+1,y+6,'Filter files…',ui.theme.muted,ui.theme.panel,lw-2);
+    if(!d.query && ui.focus!=='dialog-filter')ui.text(lx+1,y+6,'Filter files…',ui.theme.ink,ui.theme.panel,lw-2);
     const list=this.entries(d); d.page=lh;
     scrollPane(ui,'dialog-files-scroll','Choose a file',{x:lx,y:ly,width:lw,height:lh},{primary:true,horizontal:false,measure:()=>({width:lw,height:list.length}),get:()=>d.scroll,set:(_,v)=>d.scroll=v},(view,offset)=>{
       list.slice(offset.y,offset.y+view.height).forEach((e,i)=>button('file-'+(i+offset.y),(e.type==='dir'?'+ ':'  ')+e.name,view.x,view.y+i,view.width,()=>this.select(d,e),{bare:true,active:e.id===d.selected,open:()=>s.guard(()=>this.openEntry(d,e)),fileEntry:e}));
@@ -205,7 +205,7 @@ export function renderFiles(ctx,win,ui,r) {
   const sidebar=r.width>=61?14:0,lx=r.x+sidebar,lw=r.width-sidebar,ly=r.y+5,lh=Math.max(1,r.height-7);
   if(sidebar) [...places(fs),['Trash',fs.trashPath]].forEach(([label,p],i)=>button('place-'+i,label,r.x,ly+i*2,12,()=>f.navigate(win,p),{bare:true,active:d.path===p}));
   const filter=ui.input(win.id+'-filter','Filter files',d.query??'',lx,r.y+4,Math.max(8,lw-15),v=>{d.query=v;d.scroll=0;ctx.changed();});if(filter)filter.submit=()=>ctx.changed();
-  if(!d.query && ui.focus!==win.id+'-filter')ui.text(lx+1,r.y+4,'Filter files…',ui.theme.muted,ui.theme.panel,Math.max(1,lw-17));
+  if(!d.query && ui.focus!==win.id+'-filter')ui.text(lx+1,r.y+4,'Filter files…',ui.theme.ink,ui.theme.panel,Math.max(1,lw-17));
   button('sort',(d.sort??'name')+(d.descending?' v':' ^'),r.x+r.width-14,r.y+4,14,()=>ctx.menu(['name','modified','size'].map(sort=>({label:sort,checked:sort===(d.sort??'name'),action:()=>{d.descending=d.sort===sort?!d.descending:false;d.sort=sort;ctx.changed();}})).concat([{separator:true},{label:'Show hidden files',checked:!!d.hidden,action:()=>{d.hidden=!d.hidden;ctx.changed();}}])));
   const list=f.list(win),selection=new Set(f.selected(win).map(e=>e.id)); d.page=lh;
   scrollPane(ui,win.id+'-files-scroll','Files',{x:lx,y:ly,width:lw,height:lh},{primary:true,measure:()=>({width:Math.max(lw,...list.map(e=>e.name.length+3)),height:list.length}),get:axis=>axis==='x'?d.scrollX??0:d.scroll??0,set:(axis,v)=>{if(axis==='x')d.scrollX=v;else d.scroll=v;}},(view,offset)=>{
