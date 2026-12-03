@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-03T08:57:51.899Z",
+  "sourceCommit": "ee15bfb62a2fca0b1e6ea42bd3b9320f6c75bc07",
+  "browser": "158.0.8127.89",
+  "base": "http://127.0.0.1:5186",
+  "viewport": [
+    1001,
+    777
+  ],
+  "dpr": 2,
+  "forceRGBA8": true,
+  "results": [
+    {
+      "preset": "off",
+      "meanAbsoluteChannelDifference": 1.294318615747187,
+      "pixelsDifferingByMoreThan4": 0.032104960676389245,
+      "maxChannelDifference": 184
+    },
+    {
+      "preset": "original",
+      "meanAbsoluteChannelDifference": 1.854909033480462,
+      "pixelsDifferingByMoreThan4": 0.07482189625046767,
+      "maxChannelDifference": 182
+    },
+    {
+      "preset": "soft",
+      "meanAbsoluteChannelDifference": 1.044787901930759,
+      "pixelsDifferingByMoreThan4": 0.07572093286379,
+      "maxChannelDifference": 142
+    }
+  ],
+  "fontMetrics": [],
+  "errors": [],
+  "note": "Full-image differences include grayscale antialiasing; they are diagnostics, not a substitute for visual review. Glyph energy and centroids use M/g/@ cell interiors on the controlled typography sheet, in physical pixels."
+}

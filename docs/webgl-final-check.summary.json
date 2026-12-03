@@ -1,0 +1,2282 @@
+{
+  "environment": {
+    "date": "2026-12-03T09:00:33.300Z",
+    "sourceCommit": "ee15bfb62a2fca0b1e6ea42bd3b9320f6c75bc07",
+    "runtimeDirty": "",
+    "bundleSha256": "604b13679e38957154f18c582a347680646bc96cd37cab3eee427255bf55c1af",
+    "harnessSha256": "28115cf8c506ca31057679d3cf7c465b518c46d9d0f5e6fb5fbb7a2ae6c22501",
+    "hardware": "Apple M1 Max",
+    "os": "26.5.1",
+    "browser": "158.0.8127.89",
+    "gpu": [
+      {
+        "vendorId": 4203,
+        "deviceId": 0,
+        "vendorString": "Google Inc. (Apple)",
+        "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.5.1 (Build 25F80))",
+        "driverVendor": "Apple",
+        "driverVersion": "26.5.1"
+      }
+    ],
+    "featureStatus": {
+      "2d_canvas": "enabled",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "enabled",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "enabled_on",
+      "rasterization": "enabled",
+      "skia_graphite": "enabled_on",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "enabled",
+      "video_encode": "enabled",
+      "webgl": "enabled",
+      "webgpu": "enabled",
+      "webnn": "disabled_off"
+    },
+    "base": "http://127.0.0.1:5186",
+    "rounds": 5,
+    "seconds": 5,
+    "warmup": 120,
+    "warmupPolicy": "120 frames on first condition/backend; 12 settling frames for subsequent paired rounds. Timed CPU/CDP measurements exclude warm-up."
+  },
+  "aggregation": "Median of five per-round medians; p95 is the median of five per-round p95 values. Raw outliers and every round remain in the compressed sample file.",
+  "results": [
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "backends": {
+        "webgl2": {
+          "rounds": 5,
+          "frames": 1501,
+          "renderer": {
+            "median": 0.2999999523162842,
+            "p95": 0.7000000476837158,
+            "roundMedians": [
+              0.2999999523162842,
+              0.30000007152557373,
+              0.30000007152557373,
+              0.2999999523162842,
+              0.2999999523162842
+            ],
+            "roundP95": [
+              0.6999999284744263,
+              0.7999999523162842,
+              0.7999999523162842,
+              0.7000000476837158,
+              0.6000000238418579
+            ]
+          },
+          "cpu": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "compose": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "layout": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "model": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "intervals": {
+            "median": 16.69999999999709,
+            "p95": 16.700000000004366,
+            "roundMedians": [
+              16.69999999999891,
+              16.700000000000728,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709
+            ],
+            "roundP95": [
+              16.700000000000728,
+              16.700000000000728,
+              16.799999999995634,
+              16.700000000004366,
+              16.799999999995634
+            ]
+          },
+          "eventAge": {
+            "median": 13.5,
+            "p95": 17.699999928474426,
+            "roundMedians": [
+              13.5,
+              13.200000047683716,
+              14,
+              13.299999952316284,
+              13.5
+            ],
+            "roundP95": [
+              17.699999928474426,
+              17.5,
+              17.799999952316284,
+              17.699999928474426,
+              17.90000009536743
+            ]
+          },
+          "handlers": {
+            "median": 0.20000004768371582,
+            "p95": 0.3999999761581421,
+            "roundMedians": [
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582
+            ],
+            "roundP95": [
+              0.3999999761581421,
+              0.40000009536743164,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 59.849180065948424,
+          "switchMs": {
+            "median": 23,
+            "p95": 25.40000009536743
+          },
+          "inputEvents": [
+            301,
+            300,
+            300,
+            300,
+            300
+          ],
+          "taskMsPerFrame": {
+            "median": 2.501973333333334,
+            "p95": 2.5592366666666666
+          },
+          "uploadBytesPerFrame": 93.06666666666666,
+          "uploadCallsPerFrame": 3.816666666666667,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": 99.2025146484375,
+            "p95": 99.2025146484375
+          }
+        },
+        "html": {
+          "rounds": 5,
+          "frames": 1505,
+          "renderer": {
+            "median": 0.10000002384185791,
+            "p95": 0.20000004768371582,
+            "roundMedians": [
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791
+            ],
+            "roundP95": [
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582
+            ]
+          },
+          "cpu": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "compose": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "layout": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "model": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "intervals": {
+            "median": 16.69999999999709,
+            "p95": 16.700000000004366,
+            "roundMedians": [
+              16.69999999999891,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709
+            ],
+            "roundP95": [
+              16.700000000000728,
+              16.700000000000728,
+              16.700000000004366,
+              16.700000000004366,
+              16.700000000004366
+            ]
+          },
+          "eventAge": {
+            "median": 16.299999952316284,
+            "p95": 18,
+            "roundMedians": [
+              16.299999952316284,
+              16.299999952316284,
+              16.299999952316284,
+              16.300000071525574,
+              16.299999952316284
+            ],
+            "roundP95": [
+              18,
+              17.90000009536743,
+              18,
+              18,
+              18
+            ]
+          },
+          "handlers": {
+            "median": 0.09999990463256836,
+            "p95": 0.19999992847442627,
+            "roundMedians": [
+              0.09999990463256836,
+              0.09999990463256836,
+              0.09999990463256836,
+              0.09999990463256836,
+              0.09999990463256836
+            ],
+            "roundP95": [
+              0.19999992847442627,
+              0.19999992847442627,
+              0.10000002384185791,
+              0.19999992847442627,
+              0.19999992847442627
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 59.8540436281149,
+          "switchMs": {
+            "median": 11.5,
+            "p95": 21.40000009536743
+          },
+          "inputEvents": [
+            301,
+            301,
+            301,
+            301,
+            301
+          ],
+          "taskMsPerFrame": {
+            "median": 1.422372093023256,
+            "p95": 1.4779269102990038
+          },
+          "uploadBytesPerFrame": 0,
+          "uploadCallsPerFrame": 0,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": null,
+            "p95": null
+          }
+        }
+      },
+      "comparison": {
+        "renderer": {
+          "median": {
+            "deltaMs": 0.19999992847442627,
+            "changePercent": 199.99988079073887
+          },
+          "p95": {
+            "deltaMs": 0.5,
+            "changePercent": 249.99994039536944
+          }
+        },
+        "cpu": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "compose": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "layout": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "model": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "intervals": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": 0
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": 0
+          }
+        },
+        "eventAge": {
+          "median": {
+            "deltaMs": -2.799999952316284,
+            "changePercent": -17.177913868143257
+          },
+          "p95": {
+            "deltaMs": -0.30000007152557373,
+            "changePercent": -1.6666670640309689
+          }
+        },
+        "handlers": {
+          "median": {
+            "deltaMs": 0.10000014305114746,
+            "changePercent": 100.00023841880648
+          },
+          "p95": {
+            "deltaMs": 0.20000004768371582,
+            "changePercent": 100.00005960466609
+          }
+        }
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "backends": {
+        "webgl2": {
+          "rounds": 5,
+          "frames": 1505,
+          "renderer": {
+            "median": 0.5,
+            "p95": 0.6000000238418579,
+            "roundMedians": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "roundP95": [
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579
+            ]
+          },
+          "cpu": {
+            "median": 4.699999928474426,
+            "p95": 5,
+            "roundMedians": [
+              4.699999928474426,
+              4.799999952316284,
+              4.699999928474426,
+              4.700000047683716,
+              4.699999928474426
+            ],
+            "roundP95": [
+              5,
+              5,
+              5.099999904632568,
+              5,
+              5
+            ]
+          },
+          "compose": {
+            "median": 4.200000047683716,
+            "p95": 4.5,
+            "roundMedians": [
+              4.200000047683716,
+              4.299999952316284,
+              4.199999928474426,
+              4.200000047683716,
+              4.199999928474426
+            ],
+            "roundP95": [
+              4.5000001192092896,
+              4.600000023841858,
+              4.5,
+              4.5,
+              4.5
+            ]
+          },
+          "layout": {
+            "median": 0,
+            "p95": 0,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0,
+              0,
+              0.10000002384185791,
+              0,
+              0.10000002384185791
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "intervals": {
+            "median": 16.69999999999709,
+            "p95": 16.70000000001164,
+            "roundMedians": [
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709
+            ],
+            "roundP95": [
+              16.70000000001164,
+              16.79999999998836,
+              16.70000000001164,
+              16.79999999998836,
+              16.70000000001164
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 60.01515332803582,
+          "switchMs": {
+            "median": 19.600000023841858,
+            "p95": 20.600000023841858
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 4.894322259136212,
+            "p95": 4.9789435215946884
+          },
+          "uploadBytesPerFrame": 18301.714285714286,
+          "uploadCallsPerFrame": 12.458471760797343,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": 99.2025146484375,
+            "p95": 99.2025146484375
+          }
+        },
+        "html": {
+          "rounds": 5,
+          "frames": 1505,
+          "renderer": {
+            "median": 0.3999999761581421,
+            "p95": 0.7000000476837158,
+            "roundMedians": [
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421
+            ],
+            "roundP95": [
+              0.7000000476837158,
+              0.7000000476837158,
+              0.7000000476837158,
+              0.7000000476837158,
+              0.7000000476837158
+            ]
+          },
+          "cpu": {
+            "median": 4.200000047683716,
+            "p95": 5,
+            "roundMedians": [
+              4.299999952316284,
+              4.200000047683716,
+              4.200000047683716,
+              4.200000047683716,
+              4.299999952316284
+            ],
+            "roundP95": [
+              5.100000023841858,
+              4.900000095367432,
+              4.900000095367432,
+              5,
+              5
+            ]
+          },
+          "compose": {
+            "median": 3.399999976158142,
+            "p95": 3.600000023841858,
+            "roundMedians": [
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142
+            ],
+            "roundP95": [
+              3.700000047683716,
+              3.600000023841858,
+              3.600000023841858,
+              3.600000023841858,
+              3.600000023841858
+            ]
+          },
+          "layout": {
+            "median": 0.3999999761581421,
+            "p95": 0.8000000715255737,
+            "roundMedians": [
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421
+            ],
+            "roundP95": [
+              0.8000000715255737,
+              0.8000000715255737,
+              0.8000000715255737,
+              0.8999999761581421,
+              0.8000000715255737
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "intervals": {
+            "median": 16.69999999999709,
+            "p95": 16.70000000001164,
+            "roundMedians": [
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709
+            ],
+            "roundP95": [
+              16.79999999998836,
+              16.70000000001164,
+              16.70000000001164,
+              16.70000000001164,
+              16.79999999998836
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 60.042688156743026,
+          "switchMs": {
+            "median": 7.700000047683716,
+            "p95": 12.600000023841858
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 5.477279069767444,
+            "p95": 5.554242524916945
+          },
+          "uploadBytesPerFrame": 0,
+          "uploadCallsPerFrame": 0,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": null,
+            "p95": null
+          }
+        }
+      },
+      "comparison": {
+        "renderer": {
+          "median": {
+            "deltaMs": 0.10000002384185791,
+            "changePercent": 25.00000745058104
+          },
+          "p95": {
+            "deltaMs": -0.10000002384185791,
+            "changePercent": -14.285716718556763
+          }
+        },
+        "cpu": {
+          "median": {
+            "deltaMs": 0.49999988079071045,
+            "changePercent": 11.904758931287596
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": 0
+          }
+        },
+        "compose": {
+          "median": {
+            "deltaMs": 0.8000000715255737,
+            "changePercent": 23.52941403339479
+          },
+          "p95": {
+            "deltaMs": 0.8999999761581421,
+            "changePercent": 24.999999172157715
+          }
+        },
+        "layout": {
+          "median": {
+            "deltaMs": -0.3999999761581421,
+            "changePercent": -100
+          },
+          "p95": {
+            "deltaMs": -0.8000000715255737,
+            "changePercent": -100
+          }
+        },
+        "model": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": null
+          }
+        },
+        "intervals": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": 0
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": 0
+          }
+        },
+        "eventAge": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "handlers": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        }
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "backends": {
+        "webgl2": {
+          "rounds": 5,
+          "frames": 1503,
+          "renderer": {
+            "median": 0.6000000238418579,
+            "p95": 0.7000000476837158,
+            "roundMedians": [
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579,
+              0.6000000238418579
+            ],
+            "roundP95": [
+              0.7000000476837158,
+              0.7000000476837158,
+              0.7000000476837158,
+              0.7999999523162842,
+              0.7000000476837158
+            ]
+          },
+          "cpu": {
+            "median": 4.5,
+            "p95": 5.199999928474426,
+            "roundMedians": [
+              4.300000071525574,
+              4.5,
+              4.5,
+              4.400000095367432,
+              4.5
+            ],
+            "roundP95": [
+              5.200000047683716,
+              5.199999928474426,
+              5.100000023841858,
+              5.199999928474426,
+              5.100000023841858
+            ]
+          },
+          "compose": {
+            "median": 3.899999976158142,
+            "p95": 4.300000071525574,
+            "roundMedians": [
+              3.700000047683716,
+              3.899999976158142,
+              3.899999976158142,
+              3.799999952316284,
+              3.899999976158142
+            ],
+            "roundP95": [
+              4.300000071525574,
+              4.300000071525574,
+              4.299999952316284,
+              4.300000071525574,
+              4.200000047683716
+            ]
+          },
+          "layout": {
+            "median": 0,
+            "p95": 0.3999999761581421,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421,
+              0.3999999761581421
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0.10000002384185791,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0.10000002384185791,
+              0.09999990463256836,
+              0.10000002384185791,
+              0.10000002384185791,
+              0
+            ]
+          },
+          "intervals": {
+            "median": 16.699999999982538,
+            "p95": 16.70000000001164,
+            "roundMedians": [
+              16.69999999999709,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538
+            ],
+            "roundP95": [
+              16.70000000001164,
+              16.70000000001164,
+              16.79999999998836,
+              16.79999999998836,
+              16.70000000001164
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 60.005581914026294,
+          "switchMs": {
+            "median": 20.299999952316284,
+            "p95": 23.299999952316284
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 4.724588039867126,
+            "p95": 4.744606666666667
+          },
+          "uploadBytesPerFrame": 84342.80398671096,
+          "uploadCallsPerFrame": 1.2259136212624584,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": 99.2025146484375,
+            "p95": 99.2025146484375
+          }
+        },
+        "html": {
+          "rounds": 5,
+          "frames": 1504,
+          "renderer": {
+            "median": 1.3000000715255737,
+            "p95": 1.899999976158142,
+            "roundMedians": [
+              1.2999999523162842,
+              1.3000000715255737,
+              1.399999976158142,
+              1.3000000715255737,
+              1.2999999523162842
+            ],
+            "roundP95": [
+              1.899999976158142,
+              1.8000000715255737,
+              1.8000000715255737,
+              1.899999976158142,
+              1.899999976158142
+            ]
+          },
+          "cpu": {
+            "median": 5.699999928474426,
+            "p95": 7.5,
+            "roundMedians": [
+              5.600000023841858,
+              5.699999928474426,
+              5.700000047683716,
+              5.699999928474426,
+              5.699999928474426
+            ],
+            "roundP95": [
+              7.5,
+              7.5,
+              7.399999976158142,
+              7.5,
+              7.399999976158142
+            ]
+          },
+          "compose": {
+            "median": 2.8999998569488525,
+            "p95": 3.299999952316284,
+            "roundMedians": [
+              2.8000000715255737,
+              2.8999998569488525,
+              2.8000000715255737,
+              2.8999998569488525,
+              2.899999976158142
+            ],
+            "roundP95": [
+              3.399999976158142,
+              3.3000000715255737,
+              3.299999952316284,
+              3.299999952316284,
+              3.299999952316284
+            ]
+          },
+          "layout": {
+            "median": 1.6999999284744263,
+            "p95": 2.4000000953674316,
+            "roundMedians": [
+              1.600000023841858,
+              1.6999999284744263,
+              1.6999999284744263,
+              1.6999999284744263,
+              1.6999999284744263
+            ],
+            "roundP95": [
+              2.4000000953674316,
+              2.4000000953674316,
+              2.5,
+              2.5,
+              2.399999976158142
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0.10000002384185791,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791,
+              0.09999990463256836,
+              0.09999990463256836
+            ]
+          },
+          "intervals": {
+            "median": 16.699999999982538,
+            "p95": 16.79999999998836,
+            "roundMedians": [
+              16.69999999999709,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538
+            ],
+            "roundP95": [
+              16.79999999998836,
+              16.70000000001164,
+              16.70000000001164,
+              16.79999999998836,
+              16.79999999998836
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 59.9733009227978,
+          "switchMs": {
+            "median": 13.100000023841858,
+            "p95": 15.299999952316284
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 6.6111827242525,
+            "p95": 6.641448504983396
+          },
+          "uploadBytesPerFrame": 0,
+          "uploadCallsPerFrame": 0,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": null,
+            "p95": null
+          }
+        }
+      },
+      "comparison": {
+        "renderer": {
+          "median": {
+            "deltaMs": -0.7000000476837158,
+            "changePercent": -53.84615455153422
+          },
+          "p95": {
+            "deltaMs": -1.1999999284744263,
+            "changePercent": -63.157891764865326
+          }
+        },
+        "cpu": {
+          "median": {
+            "deltaMs": -1.1999999284744263,
+            "changePercent": -21.052630588288434
+          },
+          "p95": {
+            "deltaMs": -2.3000000715255737,
+            "changePercent": -30.66666762034098
+          }
+        },
+        "compose": {
+          "median": {
+            "deltaMs": 1.0000001192092896,
+            "changePercent": 34.48276443231999
+          },
+          "p95": {
+            "deltaMs": 1.0000001192092896,
+            "changePercent": 30.303034353300063
+          }
+        },
+        "layout": {
+          "median": {
+            "deltaMs": -1.6999999284744263,
+            "changePercent": -100
+          },
+          "p95": {
+            "deltaMs": -2.0000001192092896,
+            "changePercent": -83.33333498901784
+          }
+        },
+        "model": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": 0
+          }
+        },
+        "intervals": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": 0
+          },
+          "p95": {
+            "deltaMs": -0.09999999997671694,
+            "changePercent": -0.5952380950999148
+          }
+        },
+        "eventAge": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "handlers": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        }
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "backends": {
+        "html": {
+          "rounds": 5,
+          "frames": 1505,
+          "renderer": {
+            "median": 1,
+            "p95": 1.1999999284744263,
+            "roundMedians": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "roundP95": [
+              1.1999999284744263,
+              1.1999999284744263,
+              1.1999999284744263,
+              1.2000000476837158,
+              1.1999999284744263
+            ]
+          },
+          "cpu": {
+            "median": 6.899999976158142,
+            "p95": 7.699999928474426,
+            "roundMedians": [
+              6.799999952316284,
+              6.800000071525574,
+              6.899999976158142,
+              6.899999976158142,
+              6.899999976158142
+            ],
+            "roundP95": [
+              7.600000023841858,
+              7.600000023841858,
+              7.700000047683716,
+              7.700000047683716,
+              7.699999928474426
+            ]
+          },
+          "compose": {
+            "median": 4.399999976158142,
+            "p95": 5.100000023841858,
+            "roundMedians": [
+              4.399999976158142,
+              4.399999976158142,
+              4.399999976158142,
+              4.399999976158142,
+              4.399999976158142
+            ],
+            "roundP95": [
+              5,
+              5.100000023841858,
+              5.200000047683716,
+              5.200000047683716,
+              5.100000023841858
+            ]
+          },
+          "layout": {
+            "median": 1.399999976158142,
+            "p95": 1.600000023841858,
+            "roundMedians": [
+              1.399999976158142,
+              1.399999976158142,
+              1.399999976158142,
+              1.399999976158142,
+              1.4000000953674316
+            ],
+            "roundP95": [
+              1.600000023841858,
+              1.600000023841858,
+              1.600000023841858,
+              1.600000023841858,
+              1.600000023841858
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "intervals": {
+            "median": 16.699999999982538,
+            "p95": 16.70000000001164,
+            "roundMedians": [
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538
+            ],
+            "roundP95": [
+              16.70000000001164,
+              16.70000000001164,
+              16.70000000001164,
+              16.70000000001164,
+              16.70000000001164
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 60.0319106501795,
+          "switchMs": {
+            "median": 6.800000071525574,
+            "p95": 9.899999976158142
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 8.713395348837206,
+            "p95": 8.738129568106299
+          },
+          "uploadBytesPerFrame": 0,
+          "uploadCallsPerFrame": 0,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": null,
+            "p95": null
+          }
+        },
+        "webgl2": {
+          "rounds": 5,
+          "frames": 1505,
+          "renderer": {
+            "median": 0.5,
+            "p95": 0.5999999046325684,
+            "roundMedians": [
+              0.5,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "roundP95": [
+              0.5,
+              0.6000000238418579,
+              0.5999999046325684,
+              0.6000000238418579,
+              0.5
+            ]
+          },
+          "cpu": {
+            "median": 5.399999976158142,
+            "p95": 5.799999952316284,
+            "roundMedians": [
+              5.399999976158142,
+              5.399999976158142,
+              5.400000095367432,
+              5.399999976158142,
+              5.399999976158142
+            ],
+            "roundP95": [
+              5.700000047683716,
+              5.799999952316284,
+              5.800000071525574,
+              5.800000071525574,
+              5.799999952316284
+            ]
+          },
+          "compose": {
+            "median": 4.899999976158142,
+            "p95": 5.200000047683716,
+            "roundMedians": [
+              4.899999976158142,
+              4.899999976158142,
+              4.899999976158142,
+              4.899999976158142,
+              4.899999976158142
+            ],
+            "roundP95": [
+              5.100000023841858,
+              5.200000047683716,
+              5.200000047683716,
+              5.200000047683716,
+              5.200000047683716
+            ]
+          },
+          "layout": {
+            "median": 0,
+            "p95": 0.20000004768371582,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582,
+              0.20000004768371582
+            ]
+          },
+          "model": {
+            "median": 0,
+            "p95": 0,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0,
+              0,
+              0,
+              0,
+              0.09999990463256836
+            ]
+          },
+          "intervals": {
+            "median": 16.699999999982538,
+            "p95": 16.70000000001164,
+            "roundMedians": [
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538,
+              16.699999999982538
+            ],
+            "roundP95": [
+              16.70000000001164,
+              16.79999999998836,
+              16.70000000001164,
+              16.70000000001164,
+              16.70000000001164
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 60.03430531789514,
+          "switchMs": {
+            "median": 20.100000023841858,
+            "p95": 24.100000023841858
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": 5.702119601328905,
+            "p95": 5.705122923588036
+          },
+          "uploadBytesPerFrame": 161034.0465116279,
+          "uploadCallsPerFrame": 1.1528239202657806,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": 99.2025146484375,
+            "p95": 99.2025146484375
+          }
+        }
+      },
+      "comparison": {
+        "renderer": {
+          "median": {
+            "deltaMs": -0.5,
+            "changePercent": -50
+          },
+          "p95": {
+            "deltaMs": -0.6000000238418579,
+            "changePercent": -50.00000496705403
+          }
+        },
+        "cpu": {
+          "median": {
+            "deltaMs": -1.5,
+            "changePercent": -21.73913050989873
+          },
+          "p95": {
+            "deltaMs": -1.899999976158142,
+            "changePercent": -24.67532459490013
+          }
+        },
+        "compose": {
+          "median": {
+            "deltaMs": 0.5,
+            "changePercent": 11.36363642521141
+          },
+          "p95": {
+            "deltaMs": 0.10000002384185791,
+            "changePercent": 1.9607847720464866
+          }
+        },
+        "layout": {
+          "median": {
+            "deltaMs": -1.399999976158142,
+            "changePercent": -100
+          },
+          "p95": {
+            "deltaMs": -1.399999976158142,
+            "changePercent": -87.49999720603232
+          }
+        },
+        "model": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": null
+          }
+        },
+        "intervals": {
+          "median": {
+            "deltaMs": 0,
+            "changePercent": 0
+          },
+          "p95": {
+            "deltaMs": 0,
+            "changePercent": 0
+          }
+        },
+        "eventAge": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "handlers": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        }
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "backends": {
+        "html": {
+          "rounds": 5,
+          "frames": 487,
+          "renderer": {
+            "median": 10.100000023841858,
+            "p95": 12.100000023841858,
+            "roundMedians": [
+              10,
+              10.100000023841858,
+              10.100000023841858,
+              10.199999928474426,
+              10
+            ],
+            "roundP95": [
+              15.899999976158142,
+              11.800000071525574,
+              12,
+              12.100000023841858,
+              12.5
+            ]
+          },
+          "cpu": {
+            "median": 29,
+            "p95": 38.800000071525574,
+            "roundMedians": [
+              28.899999976158142,
+              29,
+              29.100000023841858,
+              28.899999976158142,
+              29.100000023841858
+            ],
+            "roundP95": [
+              38.89999997615814,
+              38.800000071525574,
+              38.300000071525574,
+              36.40000009536743,
+              38.89999997615814
+            ]
+          },
+          "compose": {
+            "median": 3.600000023841858,
+            "p95": 4.700000047683716,
+            "roundMedians": [
+              3.600000023841858,
+              3.600000023841858,
+              3.600000023841858,
+              3.600000023841858,
+              3.600000023841858
+            ],
+            "roundP95": [
+              4.5,
+              4.700000047683716,
+              4.700000047683716,
+              4.699999928474426,
+              4.700000047683716
+            ]
+          },
+          "layout": {
+            "median": 14.699999928474426,
+            "p95": 19.300000071525574,
+            "roundMedians": [
+              14.600000023841858,
+              15,
+              14.800000071525574,
+              14.5,
+              14.699999928474426
+            ],
+            "roundP95": [
+              18.300000071525574,
+              19.300000071525574,
+              19.300000071525574,
+              18.5,
+              19.300000071525574
+            ]
+          },
+          "model": {
+            "median": 8.399999976158142,
+            "p95": 10.099999904632568,
+            "roundMedians": [
+              8.399999976158142,
+              8.300000071525574,
+              8.300000071525574,
+              8.399999976158142,
+              8.399999976158142
+            ],
+            "roundP95": [
+              13.200000047683716,
+              10.099999904632568,
+              9.799999952316284,
+              14.199999928474426,
+              9.699999928474426
+            ]
+          },
+          "intervals": {
+            "median": 50,
+            "p95": 66.70000000000073,
+            "roundMedians": [
+              50,
+              50,
+              50,
+              50,
+              50
+            ],
+            "roundP95": [
+              66.70000000000073,
+              66.70000000000073,
+              66.69999999999709,
+              66.70000000000437,
+              66.70000000000437
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 100,
+          "over50Percent": 28.42323651452282,
+          "observedFps": 19.36591598758482,
+          "switchMs": {
+            "median": 13.899999976158142,
+            "p95": 18
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": null,
+            "p95": null
+          },
+          "uploadBytesPerFrame": 0,
+          "uploadCallsPerFrame": 0,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": null,
+            "p95": null
+          }
+        },
+        "webgl2": {
+          "rounds": 5,
+          "frames": 1503,
+          "renderer": {
+            "median": 1,
+            "p95": 1.1999999284744263,
+            "roundMedians": [
+              0.9000000953674316,
+              1,
+              0.9000000953674316,
+              1,
+              1
+            ],
+            "roundP95": [
+              1.1999999284744263,
+              1.5,
+              1.100000023841858,
+              1.1999999284744263,
+              1.399999976158142
+            ]
+          },
+          "cpu": {
+            "median": 4.399999976158142,
+            "p95": 5,
+            "roundMedians": [
+              4.399999976158142,
+              4.300000071525574,
+              4.399999976158142,
+              4.399999976158142,
+              4.399999976158142
+            ],
+            "roundP95": [
+              5,
+              5,
+              5.100000023841858,
+              4.899999976158142,
+              5
+            ]
+          },
+          "compose": {
+            "median": 3.399999976158142,
+            "p95": 3.799999952316284,
+            "roundMedians": [
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142,
+              3.399999976158142
+            ],
+            "roundP95": [
+              3.9000000953674316,
+              3.700000047683716,
+              4,
+              3.799999952316284,
+              3.700000047683716
+            ]
+          },
+          "layout": {
+            "median": 0,
+            "p95": 0.10000002384185791,
+            "roundMedians": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "roundP95": [
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791,
+              0.10000002384185791
+            ]
+          },
+          "model": {
+            "median": 8,
+            "p95": 9,
+            "roundMedians": [
+              8.199999928474426,
+              8,
+              8.099999904632568,
+              8,
+              8
+            ],
+            "roundP95": [
+              9,
+              8.899999976158142,
+              9.100000023841858,
+              9.099999904632568,
+              8.700000047683716
+            ]
+          },
+          "intervals": {
+            "median": 16.69999999999709,
+            "p95": 16.799999999995634,
+            "roundMedians": [
+              16.69999999999891,
+              16.700000000000728,
+              16.69999999999709,
+              16.69999999999709,
+              16.69999999999709
+            ],
+            "roundP95": [
+              16.700000000000728,
+              16.799999999999272,
+              16.799999999995634,
+              16.700000000004366,
+              16.799999999995634
+            ]
+          },
+          "eventAge": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "handlers": {
+            "median": null,
+            "p95": null,
+            "roundMedians": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "roundP95": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "over25Percent": 0,
+          "over50Percent": 0,
+          "observedFps": 59.99242620447432,
+          "switchMs": {
+            "median": 22.700000047683716,
+            "p95": 26.899999976158142
+          },
+          "inputEvents": [],
+          "taskMsPerFrame": {
+            "median": null,
+            "p95": null
+          },
+          "uploadBytesPerFrame": 163200,
+          "uploadCallsPerFrame": 1,
+          "atlasBuildsDuringSampling": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "memoryMiB": {
+            "median": 99.2025146484375,
+            "p95": 99.2025146484375
+          }
+        }
+      },
+      "comparison": {
+        "renderer": {
+          "median": {
+            "deltaMs": -9.100000023841858,
+            "changePercent": -90.09900992436218
+          },
+          "p95": {
+            "deltaMs": -10.900000095367432,
+            "changePercent": -90.08264523876079
+          }
+        },
+        "cpu": {
+          "median": {
+            "deltaMs": -24.600000023841858,
+            "changePercent": -84.82758628910986
+          },
+          "p95": {
+            "deltaMs": -33.800000071525574,
+            "changePercent": -87.11340208561138
+          }
+        },
+        "compose": {
+          "median": {
+            "deltaMs": -0.20000004768371582,
+            "changePercent": -5.5555568433102165
+          },
+          "p95": {
+            "deltaMs": -0.9000000953674316,
+            "changePercent": -19.148938005032058
+          }
+        },
+        "layout": {
+          "median": {
+            "deltaMs": -14.699999928474426,
+            "changePercent": -100
+          },
+          "p95": {
+            "deltaMs": -19.200000047683716,
+            "changePercent": -99.48186516336135
+          }
+        },
+        "model": {
+          "median": {
+            "deltaMs": -0.3999999761581421,
+            "changePercent": -4.761904491588909
+          },
+          "p95": {
+            "deltaMs": -1.0999999046325684,
+            "changePercent": -10.891088267516036
+          }
+        },
+        "intervals": {
+          "median": {
+            "deltaMs": -33.30000000000291,
+            "changePercent": -66.60000000000582
+          },
+          "p95": {
+            "deltaMs": -49.90000000000509,
+            "changePercent": -74.81259370315524
+          }
+        },
+        "eventAge": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        },
+        "handlers": {
+          "median": {
+            "deltaMs": null,
+            "changePercent": null
+          },
+          "p95": {
+            "deltaMs": null,
+            "changePercent": null
+          }
+        }
+      }
+    }
+  ],
+  "cold": [],
+  "gpu": [],
+  "traces": [],
+  "invalidMeasurements": [],
+  "errors": []
+}
