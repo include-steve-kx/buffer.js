@@ -348,3 +348,7 @@ Experiment motion is the content. Character output is drawn at a target ceiling 
 ### Terminal font choices — December 2, 2026
 
 The shared stage adds the article-inspired terminal families and Victor Mono Italic as optional whole-stage choices. IBM Plex Mono Light at 16px remains the system default. Native family proportions determine cell pitch; matched symbols keep borders and controls aligned. Each selector offers only genuine available weights, with Regular fallback when Light is unavailable. No palette, role, cursor or display-effect default changes accompany this extension. See [the font catalog](docs/typography.md) and [sources and licenses](public/fonts/TERMINAL-SOURCES.md).
+
+### Window interaction — December 2, 2026
+
+Hover feedback belongs to the active, foremost window. All four frame edges and corners resize with matching sourced pixel cursors. Thin top/bottom hit strips retain the established title/footer layout and button targets. Existing fonts, palettes, shadows, Dock layering and display effects remain authoritative. See [window behavior](docs/window-interaction.md).

@@ -1,4 +1,5 @@
 import { navigationHelp, scrollbarHelp } from "../src/help.js";
+const windowHelp = "Windows\nDrag a title to move its window. Drag any edge or corner to resize; the cursor shows the direction. The top and bottom resize areas run along the outer border, leaving title and footer controls clickable. Click a window to activate it; inactive windows do not show hover highlights.";
 
 const panels = {
   sprites: ["Sprites", "Browse the sprite library, filter by name or category and click a sprite to select it. Click the world with Stamp to place it. R rotates the next stamp; F mirrors it. Scroll to browse the full library."],
@@ -13,7 +14,7 @@ const panels = {
 export const helpPanels = Object.entries(panels).map(([id, [title]]) => ({ id, title }));
 export function workspaceHelp(state, panel = null) {
   const topic = panels[panel];
-  if (topic) return { id: panel, title: topic[0], text: topic[1] + "\n\n" + navigationHelp + "\n\nScrolling\n" + scrollbarHelp };
+  if (topic) return { id: panel, title: topic[0], text: topic[1] + "\n\n" + windowHelp + "\n\n" + navigationHelp + "\n\nScrolling\n" + scrollbarHelp };
   const automata = state.mode === "automata";
   return { id: automata ? "automata" : "effects", title: automata ? "Cellular automata" : "Dynamic effects",
     text: (automata ? "Build and explore cellular automata on a movable world. Choose a rule, a starting pattern or a prepared machine; each generation updates the cells by that rule." : "Play animated text and software 3D scenes. Choose an effect, change its text or speed, and add drawings and sprites on top. Highlighted labels describe parts of the scene.") +

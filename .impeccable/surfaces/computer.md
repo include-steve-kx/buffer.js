@@ -2,6 +2,8 @@
 
 Mode: Operate, with existing character effects as application content and screensavers.
 
+WINDOW INTERACTION (2026-12-02): Suppress hover/focus feedback in inactive or covered windows without changing ordinary click activation. Resize from every edge/corner with four matching vintage cursor directions, anchored opposite edges, desktop/minimum clamps and captured-pointer cleanup. Keep title/footer controls usable, current fonts/themes/display effects, data, scrolling, Dock stacking and independent canvas zoom. Apply the same behavior to playground panels; see `docs/window-interaction.md`.
+
 TERMINAL FONT EXTENSION (2026-12-02): Add the redistributable families from the supplied terminal-font article, plus a separate genuine Victor Mono Italic profile. Keep Plex Light as the default. Use self-hosted licensed subsets, family-native cell proportions, genuine available weights and matched terminal symbols; preserve the shared layout/picking transaction and model data. Retain the removal of IBM VGA. See `public/fonts/TERMINAL-SOURCES.md`.
 
 TEXT SHUFFLE / LOGIN RETURN (2026-12-02): Add a dense printable-character field with randomly sized, independently timed regions that shuffle rapidly and then settle. Keep theme-derived inverted highlights, HTML Buffer composition, pause and world navigation. Add a left-arrow ESC footer action to collapse login back to the same screensaver without authentication. Preserve effect phase, documents and editor selection; clear entered passwords and invalidate pending verification. Keep the narrow centered form, one-row footer gap, reduced motion and repeat-key guards. See `docs/text-shuffle.md`.

@@ -14,6 +14,7 @@ import { IdleController } from "./idle.js";
 import { LoginScreen, paintWakeHint } from "./login.js";
 import { LocalAccount, accountStorageKey } from "./account.js";
 import { WindowManager, compositeWindow, inside, clamp } from "./window-manager.js";
+import { topWindowAt, windowPointerRegion, windowResizeDirection, resizeWindowBounds } from "../src/window-interaction.js";
 import { ProgramJobs } from "./runtime/jobs.js";
 import { Shell } from "./terminal/shell.js";
 import { applications, renderApplication } from "./apps.js";
@@ -62,7 +63,7 @@ if (stored?.version === 1) {
   for (const [key, max] of [["idleSeconds", 3600], ["countdownSeconds", 1200]]) if (Number.isFinite(s[key]) && s[key] >= 1 && s[key] <= max) settings[key] = s[key];
 }
 let dirty = true, disposed = false, raf = 0, wakeTimer, saveTimer, theme = applyTheme(stage, settings.theme), pointer = null, lastClient = null, cursorVisible = false;
-let pointerOnly = false;
+let pointerOnly = false, presentedPointerRegion = null;
 const pointerHighlight = new PointerHighlight(), renderStats = { fullFrames: 0, pointerFrames: 0 };
 let fieldEdit = null, lastInput = null, gesture = null, spaceHeld = false, dialog = null, notice = "", noticeUntil = 0, time = 0, lastNow = performance.now();
 let manager, jobs, fs, composing = false, saverEffect = "starfield", requestedSaverEffect = null, previousIdle = "active", saverStart = 0;
@@ -103,6 +104,10 @@ function message(text) { notice = String(text); noticeUntil = performance.now() 
 function guard(fn) { try { const result = fn(); if (result?.catch) result.catch(e => message(e.message)); return result; } catch (e) { message(e.message); } }
 function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, screen.rows - 2) }; }
 function recalculatePointer() { pointer = lastClient ? screen.point(lastClient.x, lastClient.y) : null; }
+function pointerRegion(point) {
+  const region = point && ui.hit(point.x, point.y), win = region?.win;
+  return win && !win.transition ? windowPointerRegion(region, win.bounds, win, point, screen.cellHeight) : region;
+}
 function resize() {
   if (!manager) return;
   endGesture(); screen.measure(); manager.setArea(workArea()); recalculatePointer(); tooltips.reset(); changed();
@@ -524,7 +529,7 @@ function paintFolders(now) {
   ui.text(x, y + 2, "Playroom", hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background);
   ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltipAnchor: "button", tooltip: "Browse 27 playable, editable pieces and bonus apps." });
 }
-function renderWindow(win, now) {
+function renderWindow(win, now, hoverWindow) {
   if (win.minimized && !win.transition) return;
   if (["files", "code", "notebook", "draw"].includes(win.app)) win.title = `${applications.find(a => a.id === win.app).name}: ${fileName(win.data.path)}`;
   const w = Math.round(win.bounds.width), h = Math.round(win.bounds.height);
@@ -533,8 +538,9 @@ function renderWindow(win, now) {
   const local = win.surface; local.clearAll();
   local.cellAspect = buffer.cellAspect;
   const rect = manager.rect(win, now), x = Math.round(rect.x), y = Math.round(rect.y), full = !win.transition;
-  const p = pointer && full ? { x: pointer.x - x, y: pointer.y - y } : null;
-  const view = new ComputerUI(local); view.begin(theme, p); view.focus = ui.focus; view.keyboardFocus = ui.keyboardFocus; view.edit = ui.edit;
+  const active = manager.active === win;
+  const p = cursorVisible && pointer && full && active && hoverWindow === win && !windowResizeDirection({ x, y, width: w, height: h }, pointer, screen.cellHeight) ? { x: pointer.x - x, y: pointer.y - y } : null;
+  const view = new ComputerUI(local); view.begin(theme, p); view.focus = active ? ui.focus : null; view.keyboardFocus = ui.keyboardFocus; view.edit = ui.edit;
   view.inputViews = win.inputViews ??= new Map(); view.invalidate = () => { changed(); persist(); };
   view.box(0, 0, w, h);
   view.region(`${win.id}-surface`, win.title, 0, 0, w, h, null, { block: true });
@@ -566,7 +572,7 @@ function renderWindow(win, now) {
       changed();
     }, { disabled: !running && !win.data.sourcePath, tooltip: running ? "Stop this program's timers and input handlers." : "Run the saved source again in a fresh program window." });
   }
-  view.region(`${win.id}-resize`, "Resize " + win.title, w - 3, h - 1, 3, 1, null, { resizeWindow: win, tooltip: "Drag this corner to resize the window." });
+  view.region(`${win.id}-resize`, "Resize " + win.title, w - 3, h - 1, 3, 1, null, { resizeWindow: win, resizeDirection: "se", cursor: "resize-nwse", tooltip: "Drag any edge or corner to resize the window." });
   if (full) {
     // Cast depth into the destination: the local buffer ends at its frame.
     castWindowShadow(buffer, { x, y, width: w, height: h }, workArea());
@@ -768,12 +774,13 @@ function paintSparks(now) {
 }
 function renderPointer(now) {
   if (login.active || idle.state !== "active" || gesture || scrollbars?.active || fieldEdit || suspendedInput || dialog || menus.opened || clockOpen || tooltips.visible || dockHover || dockMotion.active || manager.animating || launchEffects.length || now < noticeUntil) return false;
-  const previous = pointerHighlight.saved, before = previous ? ui.hit(previous.x, previous.y) : null;
-  const next = cursorVisible && pointer ? ui.hit(pointer.x, pointer.y) : null;
+  const before = presentedPointerRegion;
+  const next = cursorVisible && pointer ? pointerRegion(pointer) : null;
   if (!passivePointerChange(before, next)) return false;
   pointerHighlight.move(buffer, cursorVisible ? pointer : null, theme.background, theme.accent);
   ui.pointer = cursorVisible ? pointer : null;
   cursor.set(next?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region: next, spaceHeld, tool: "interact", blocked: next?.block }));
+  presentedPointerRegion = next;
   buffer.draw(); renderStats.pointerFrames++;
   dirty = false; pointerOnly = false;
   return true;
@@ -791,6 +798,8 @@ function render(now = performance.now()) {
     if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = requestedSaverEffect ?? candidates[Math.floor(Math.random() * candidates.length)].id; requestedSaverEffect = null; saverStart = time; stopEditing(); menus.close(); }
     previousIdle = idle.state; tooltips.dismiss();
   }
+  const orderedWindows = manager.ordered();
+  const hoverWindow = cursorVisible && pointer && !login.active && idle.state === "active" && !menus.opened && !dialog && !clockOpen && !inside(dockLayout(), pointer) ? topWindowAt(orderedWindows.filter(win => !win.minimized || win.transition), pointer, win => manager.rect(win, now)) : null;
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
   buffer.clearAll();
   for (let y = 0; y < screen.rows; y++) for (let x = 0; x < screen.cols; x++) buffer.set(x, y, " ", theme.foreground, theme.background);
@@ -804,7 +813,7 @@ function render(now = performance.now()) {
     } else paintWakeHint(ui);
   } else {
     if (screen.cols >= 25 && screen.rows >= 21) {
-      paintFolders(now); for (const win of manager.ordered()) renderWindow(win, now); paintDock(now); paintSparks(now);
+      paintFolders(now); for (const win of orderedWindows) renderWindow(win, now, hoverWindow); paintDock(now); paintSparks(now);
     } else ui.text(0, 2, "Enlarge the window", theme.foreground, theme.background, screen.cols);
     paintMenuBar();
     if (notice && now < noticeUntil) ui.overlayText(1, 1, notice, screen.cols - 2);
@@ -819,7 +828,8 @@ function render(now = performance.now()) {
       if (cursorVisible && pointer) pointerHighlight.capture(buffer, pointer, theme.background, theme.accent);
     }
   }
-  const region = pointer ? ui.hit(pointer.x, pointer.y) : null;
+  const region = pointerRegion(pointer);
+  presentedPointerRegion = region;
   if (fieldEdit) {
     const current = ui.regions.find(r => r.id === fieldEdit.id && r.input);
     if (current) {
@@ -831,10 +841,10 @@ function render(now = performance.now()) {
     }
   }
   scrollbars?.refresh();
-  cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? "resize-x" : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.resizeWindow ? "resize-x" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
+  cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? gesture.cursor : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
   for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
-  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
+  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.win) manager.focus(r.win); if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false; pointerOnly = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
@@ -1032,7 +1042,7 @@ listen(stage, "pointerdown", e => {
   menus.input=e.pointerType==='touch'?'touch':'pointer';
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); if (!pointer) { menus.close(); return; } if (e.button === 2) return;
   stage.focus({ preventScroll: true });
-  const r = menus.hit(pointer.x,pointer.y,ui) ?? ui.hit(pointer.x, pointer.y);
+  const r = menus.hit(pointer.x,pointer.y,ui) ?? pointerRegion(pointer);
   if (login.active && (!r?.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return;
   if (gesture) {
     // A second finger may join the same canvas. Other pointers never steal a
@@ -1067,7 +1077,7 @@ listen(stage, "pointerdown", e => {
     const win = r.dragWindow;
     if (win.maximized) { manager.maximize(win); win.transition = null; }
     gesture = { kind: "window", id: e.pointerId, win, x: pointer.fx, y: pointer.fy, bounds: { ...win.bounds } };
-  } else if (r?.resizeWindow) gesture = { kind: "resize", id: e.pointerId, win: r.resizeWindow, x: pointer.fx, y: pointer.fy, bounds: { ...r.resizeWindow.bounds } };
+  } else if (r?.resizeWindow) gesture = { kind: "resize", id: e.pointerId, win: r.resizeWindow, direction: r.resizeDirection ?? "se", cursor: r.cursor ?? "resize-nwse", x: pointer.fx, y: pointer.fy, bounds: { ...r.resizeWindow.bounds } };
   else if (r?.folder) { manager.focused = null; selectedFolder = r.folder; gesture = { kind: "icon", id: e.pointerId, folder: r.folder, x: pointer.fx, y: pointer.fy, origin: { x: r.x, y: r.y } }; }
   else if (r?.viewport && (r.viewport.app !== "draw" || e.pointerType === "touch" || spaceHeld || e.button === 1 || r.viewport.data.tool === "pan")) {
     const win = r.viewport, touching = e.pointerType === "touch";
@@ -1105,7 +1115,7 @@ listen(stage, "pointermove", e => {
     }
     const dx = p.fx - gesture.x, dy = p.fy - gesture.y;
     if (gesture.kind === "window") gesture.win.bounds = manager.fit({ ...gesture.bounds, x: gesture.bounds.x + dx, y: gesture.bounds.y + dy });
-    else if (gesture.kind === "resize") { gesture.win.maximized = false; gesture.win.bounds = manager.fit({ ...gesture.bounds, width: gesture.bounds.width + dx, height: gesture.bounds.height + dy }); }
+    else if (gesture.kind === "resize") { gesture.win.maximized = false; gesture.win.bounds = resizeWindowBounds(gesture.bounds, gesture.direction, dx, dy, manager.area); }
     else if (gesture.kind === "icon") folderPositions.set(gesture.folder, { x: Math.round(gesture.origin.x + dx), y: Math.round(gesture.origin.y + dy) });
     else if (gesture.kind === "pan") { const cam = gesture.win.data.camera; cam.x = gesture.cx - dx / cam.zoom; cam.y = gesture.cy - dy / cam.zoom; }
     else if (gesture.kind === "view-pan") {
@@ -1139,7 +1149,7 @@ listen(stage, "pointermove", e => {
   hoverCreative = creativeRegion?.creative ?? null;
   if (hoverCreative) creative.pointer(hoverCreative, "hover", creativePoint(hoverCreative, pointer));
   if(e.pointerType!=='touch')menus.hover(pointer,ui);
-  if (old?.x !== pointer?.x || old?.y !== pointer?.y) {
+  if (old?.x !== pointer?.x || old?.y !== pointer?.y || pointerRegion(old)?.resizeDirection !== pointerRegion(pointer)?.resizeDirection) {
     const r = pointer ? ui.hit(pointer.x, pointer.y) : null;
     dockHover = r?.appId ?? null;
     changed("pointer");
@@ -1315,7 +1325,7 @@ listen(stage, "keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault(); const controls = ui.controls(), i = controls.findIndex(r => r.id === ui.focus);
     const next = controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];
-    ui.focus = next?.id; if (next?.input) activateInput(next); return;
+    ui.focus = next?.id; if (next?.win) manager.focus(next.win); if (next?.input) activateInput(next); return;
   }
   if (drawCaret?.win === active && active?.app === "draw" && active.data.tool === "text") {
     if (e.key === "Enter") { e.preventDefault(); drawCaret.x = drawCaret.startX; drawCaret.y++; }

@@ -32,6 +32,7 @@ import { displayEffectItems } from "./display-controls.js";
 import { preferenceDefaults, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { windowShadowRadius } from "../src/shadows.js";
+import { topWindowAt, windowPointerRegion, windowResizeDirection, resizeWindowBounds } from "../src/window-interaction.js";
 const stage = document.getElementById("stage");
 const cursor = new DesktopCursor();
 const events = new AbortController();
@@ -975,14 +976,14 @@ let windowRects = [];
 function windowGeometry(win) {
   const contentHeight = win.id === "controls" ? (state.mode === "effects" ? 33 : 44) : win.contentHeight;
   const w = Math.min(
-      win.id === "controls"
+      win.id === "controls" && !win.resized
         ? Math.max(24, Math.min(36, screen.cols - 12))
         : win.w,
-      screen.cols - 2,
+      screen.cols - (win.resized ? 0 : 2),
     ),
     h = Math.min(
-      win.id === "controls" ? (contentHeight ?? 32) + 7 : win.h,
-      screen.rows - 6,
+      win.id === "controls" && !win.resized ? (contentHeight ?? 32) + 7 : win.h,
+      screen.rows - (win.resized ? 4 : 6),
     );
   if (w < 8 || h < 5) return;
   if (win.id === "help") {
@@ -996,10 +997,19 @@ function windowGeometry(win) {
     y = Math.max(2, Math.min(Math.round(win.y), screen.rows - h - 2));
   return { x, y, width: w, height: h, win };
 }
-function drawWindow(win, paint) {
+function pointerRegion(point) {
+  const region = point && ui.hit(point.x, point.y), win = region?.window ?? region?.dragWindow;
+  const rect = win && windowGeometry(win);
+  return rect ? windowPointerRegion(region, rect, win, point, screen.cellHeight) : region;
+}
+function drawWindow(win, paint, hoverWindow, active) {
   const rect = windowGeometry(win);
   if (!rect) return;
   const { x, y, width: w, height: h } = rect;
+  const savedPointer = ui.pointer, savedFocus = ui.focus, savedOwner = ui.scrollOwner;
+  ui.pointer = cursorVisible && hoverWindow === win && active === win && !windowResizeDirection(rect, pointer, screen.cellHeight) ? pointer : null;
+  if (active !== win) ui.focus = null;
+  ui.scrollOwner = win;
   if (win.id === "controls") win.contentHeight = state.mode === "effects" ? 33 : 44;
   windowRects.push(rect);
   ui.box(x, y, w, h);
@@ -1073,6 +1083,7 @@ function drawWindow(win, paint) {
     paint(view.x + 1 - offset.x, view.y - offset.y, Math.max(1, view.width - 2), view.height, rect);
   });
   rect.scrollView = pane.descriptor;
+  ui.pointer = savedPointer; ui.focus = savedFocus; ui.scrollOwner = savedOwner;
 }
 
 function button(id, label, x, y, w, fn) {
@@ -1691,7 +1702,11 @@ const controlHints = {
   "apply-rle": "Import the pattern, then click the scene to stamp it. A different header rule clears existing simulation cells; Undo restores them.",
 };
 function paintDesktop() {
-  ui.begin(theme, pointer);
+  const underlayPointer = menus.opened && pointer?.y !== 0 ? null : pointer;
+  ui.begin(theme, underlayPointer);
+  const floatingWindows = [...(state.inspector ? [inspector] : []), ...windows.values()].sort((a,b) => a.z-b.z);
+  const hoverWindow = !menus.opened ? topWindowAt(floatingWindows, pointer, windowGeometry) : null;
+  const active = floatingWindows.find(win => win.id === activeWindow) ?? floatingWindows.at(-1);
   ui.edit = fieldEdit
     ? {
         id: fieldEdit.id,
@@ -1750,6 +1765,7 @@ function paintDesktop() {
   const tx = screen.cols < 80 ? 1 : 3,
     ty = screen.cols < 80 ? 5 : 6;
   if (screen.cols >= 38 || !state.inspector) {
+    ui.pointer = hoverWindow || menus.opened ? null : pointer;
     ui.box(tx, ty, 6, 14);
     ui.region("tool-palette", "Drawing tools", tx, ty, 6, 14, null, {
       block: true,
@@ -1765,16 +1781,16 @@ function paintDesktop() {
         { bare: true, height: 2, active: state.tool === id, description: name },
       ),
     );
+    ui.pointer = underlayPointer;
   }
-  for (const win of [
-    ...(state.inspector ? [inspector] : []),
-    ...windows.values(),
-  ].sort((a, b) => a.z - b.z))
+  for (const win of floatingWindows)
     drawWindow(
       win,
       win.id === "controls"
         ? paintControls
         : (...args) => paintOther(win, ...args),
+      hoverWindow,
+      active,
     );
   const row = screen.rows - 1;
   const compact = screen.cols < 26;
@@ -1821,6 +1837,7 @@ function paintDesktop() {
       block: true,
     });
   }
+  ui.pointer = pointer;
   menus.render(ui);
   for (const region of ui.regions) {
     region.tooltip ??= controlHints[region.id];
@@ -2005,7 +2022,7 @@ function render() {
   scrollbars?.refresh();
   cursor.set(scrollbars?.active ? "arrow" : cursorForInteraction({
     point: cursorVisible ? pointer : null,
-    region: pointer ? ui.hit(pointer.x, pointer.y) : null,
+    region: pointerRegion(pointer),
     gesture: cursorVisible ? gesture : null,
     spaceHeld,
     tool: state.tool,
@@ -2016,6 +2033,7 @@ function render() {
     if (!line.hasAttribute("aria-hidden"))
       line.setAttribute("aria-hidden", "true");
   ui.describe(controlTree, stage, (region) => {
+    if (region.window) { region.window.z = ++windowSerial; activeWindow = region.window.id; }
     if (region.scrollbar) scrollbars.focus(region);
     else if (region.input) activateInput(region);
     else guard(() => region.action?.());
@@ -2202,6 +2220,7 @@ listen(stage, "pointerdown", (e) => {
   recalculatePointer();
   if (!pointer) { menus.close(); return; }
   if (e.button === 2) return;
+  if (["window", "resize"].includes(gesture?.kind) && gesture.id !== e.pointerId) return;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try {
     stage.setPointerCapture(e.pointerId);
@@ -2234,7 +2253,7 @@ listen(stage, "pointerdown", (e) => {
     menus.close();
     return;
   }
-  const region = menus.hit(pointer.x,pointer.y,ui) ?? ui.hit(pointer.x, pointer.y);
+  const region = menus.hit(pointer.x,pointer.y,ui) ?? pointerRegion(pointer);
   const frontWindow = [...windowRects]
     .reverse()
     .find(
@@ -2252,7 +2271,8 @@ listen(stage, "pointerdown", (e) => {
     e.pointerType === "touch" &&
     region &&
     !region.drag &&
-    !region.dragWindow
+    !region.dragWindow &&
+    !region.resizeWindow
   ) {
     gesture = {
       kind: "press",
@@ -2305,6 +2325,9 @@ listen(stage, "pointerdown", (e) => {
         wx: r.x,
         wy: r.y,
       };
+    } else if (region.resizeWindow) {
+      const r = windowGeometry(region.resizeWindow);
+      gesture = { kind: "resize", id: e.pointerId, win: region.resizeWindow, direction: region.resizeDirection, cursor: region.cursor, x: pointer.fx, y: pointer.fy, bounds: { x: r.x, y: r.y, width: r.width, height: r.height } };
     } else if (region.drag) {
       region.drag(pointer.fx);
       gesture = { kind: "slider", id: e.pointerId, region };
@@ -2378,9 +2401,15 @@ listen(stage, "pointermove", (e) => {
         guard(() => interpolate(gesture.last, p, drawAt));
         gesture.last = p;
       }
-    } else if (gesture.kind === "window" && pointer) {
-      gesture.win.x = gesture.wx + pointer.fx - gesture.x;
-      gesture.win.y = gesture.wy + pointer.fy - gesture.y;
+    } else if (gesture.kind === "window" || gesture.kind === "resize") {
+      const p = pointer ?? screen.relative(e.clientX, e.clientY);
+      if (gesture.kind === "window") {
+        gesture.win.x = gesture.wx + p.fx - gesture.x;
+        gesture.win.y = gesture.wy + p.fy - gesture.y;
+      } else {
+        const bounds = resizeWindowBounds(gesture.bounds, gesture.direction, p.fx - gesture.x, p.fy - gesture.y, { x: 0, y: 2, width: screen.cols, height: Math.max(1, screen.rows - 4) });
+        Object.assign(gesture.win, { x: bounds.x, y: bounds.y, w: bounds.width, h: bounds.height, resized: true });
+      }
     } else if (gesture.kind === "slider" && pointer)
       gesture.region.drag(pointer.fx);
     dirty = true;
@@ -2534,6 +2563,7 @@ listen(stage, "keydown", (e) => {
     let i = controls.findIndex((r) => r.id === ui.focus);
     i = (i + (e.shiftKey ? controls.length - 1 : 1)) % controls.length;
     ui.focus = controls[i].id;
+    if (controls[i].window) { controls[i].window.z = ++windowSerial; activeWindow = controls[i].window.id; }
     accessible.textContent = controls[i].label;
     if (controls[i].input) activateInput(controls[i]);
     else {
@@ -2712,6 +2742,7 @@ function animate(now) {
   raf = requestAnimationFrame(animate);
 }
 screen.onResize = () => {
+  if (["window", "resize"].includes(gesture?.kind)) cancelMenuGesture();
   tooltips.reset();
   camera.setBounds(bounds());
   recalculatePointer();
