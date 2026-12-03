@@ -23,7 +23,7 @@ Open `/computer.html` for the simulated computer, including Playroom and its cre
 
 ## What is included
 
-- Shared Save/Open dialogs, named saves anywhere on the virtual disk, multi-selection, Cut/Copy/Paste, Duplicate, Get info, file undo/redo, and recoverable Trash. Conflicts offer Keep both or reviewed file replacement; stale tabs cannot silently overwrite dirty documents. [Filesystem behavior, research and validation](docs/virtual-filesystem.md).
+- Fresh timestamped app drafts, a real Desktop folder with file-backed icons, shared Save/Open dialogs, named saves anywhere on the virtual disk, multi-selection, Cut/Copy/Paste, Duplicate, Get info, file undo/redo, and recoverable Trash. Conflicts offer Keep both or reviewed file replacement; stale tabs cannot silently overwrite dirty documents. [Filesystem behavior, research and validation](docs/virtual-filesystem.md).
 
 - 20 dynamic effects: eight CPU-rendered 3D scenes (XYZ axes, cube, torus, globe, wave mesh, city, orbital spheres and a projected 4D tesseract), plus interference, ripples, tunnel, digital rain, plasma, topography, starfield, text tapestry, ember waves, a scrolling 10 PRINT maze, a simulated Virus attack and independently timed Text shuffle regions. Rain and tapestry use your own text. Virus windows expand from their centers and cast the same multiplying shadows as desktop windows.
 - Theme-colored highlights in every effect: axis names and changing coordinate probes, visible globe cities, vertices, surface parameters, building heights, orbital distances, field values and text fragments. Callouts use existing panel/ink colors, stay inside the shared grid, and avoid the toolbar and windows. [Effect annotations](docs/dynamic-effects.md).

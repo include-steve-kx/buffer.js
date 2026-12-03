@@ -16,7 +16,7 @@ On Computer and Playroom, the narrow **Sign in** popup expands over a screensave
 
 All three pages now use the [promoted Playroom defaults](desktop-navigation.md). Older saved appearance/system settings are replaced once, as requested; documents, virtual files and open workspaces are retained. Later choices persist normally. Each top menu item includes 4px of clickable/hoverable padding above and below its text.
 
-1. Open **Code** from the Dock. Edit `/Projects/hello.js`, then click **Save** and **Run**. Ctrl/Command+S saves; Ctrl/Command+Enter saves and runs.
+1. Open **Code** from the Dock for a new blank timestamped JavaScript draft. Edit it, then click **Save** and **Run**. Use File > Open file to edit `/Projects/hello.js` or another existing program. Ctrl/Command+S saves; Ctrl/Command+Enter saves and runs.
 2. Open **Terminal** and enter `run /Examples/particles.js`. Its program window is drawn by actual JavaScript in a Worker. Minimize it with `[-]`, then restore it through the Terminal Dock icon. Right-click a Dock icon for its windows and Quit.
 3. Try `echo "hello" > /Projects/note.txt`, then `cat /Projects/note.txt`. The same file appears in Files and can be opened in Code.
 4. Open **Draw**. B draws with the first character in the brush field; E erases, S stamps a selected sprite, T lets you click and type, and Pan drags the document. Wheel pans; Ctrl/Command+wheel zooms. `[-]`/`[+]` at the window bottom also zoom. Layers supports up to eight independently visible layers. Ctrl/Command+Z and Shift+Ctrl/Command+Z undo and redo.
@@ -46,11 +46,15 @@ Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is c
 
 ## Files and saving
 
-Save a new document by choosing a folder and filename; create folders directly in the Save dialog. Subsequent Save updates that file. Save As (Ctrl/Command+Shift+S) chooses a new name or location. Open file (Ctrl/Command+O) uses the same folder browser.
+A fresh app launch creates a new draft named after the app and its creation timestamp. Clicking an already running app restores that session; explicit Open and workspace reload keep the requested document. Save a new document by choosing a folder and filename; create folders directly in the Save dialog. Subsequent Save updates that file. Save As (Ctrl/Command+Shift+S) chooses a new name or location. Open file (Ctrl/Command+O) uses the same folder browser.
 
 Files offers selection, filtering, sorting and a location field. Actions, right-click and the File/Edit menus expose New File/Folder, rename, Move to, Cut/Copy/Paste, Duplicate, information and import/export. Shift-click selects a range; Command-click adds entries on Mac. Delete moves a selection to Trash, where Restore recovers it. Permanent deletion and Empty Trash require confirmation. File undo/redo is separate from text/drawing undo.
 
 Duplicate names offer Keep both, Cancel, or explicit file replacement; the replaced file is retained in Trash. Folders are never merged implicitly. Other tabs transact against the latest stored disk. Dirty editors retain their text and request review if the saved file changed elsewhere.
+
+Desktop icons are files, folders or shortcut files inside the real Desktop directory, normally `/Home/Desktop`. The Desktop place in Files/Save/Open shows the same contents. Moving files there adds icons; Trash removes them; Restore brings them back. The default navigation icons are real shortcut files, and their targets follow folder moves by identity.
+
+Trash accepts duplicate original names without prompting; later entries get a deletion-timestamp display name while retaining their original restore name. Other conflicting operations show a warning and wait for an explicit choice.
 
 The browser-only text disk allows 4,096 entries and 8 MiB including metadata/Trash. Export virtual disk backs up the whole disk. Its storage belongs to the origin: this branch on port 5184 has a separate disk from port 5180. [Research, exact policies, APIs and verification](virtual-filesystem.md).
 

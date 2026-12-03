@@ -188,3 +188,14 @@ The typography implementation passes 107 unit checks, the production build and a
 | [`b34e6ba`](https://github.com/include-steve-kx/buffer.js/commit/b34e6ba) | Keep filter prompts readable with the default display effects, using existing theme ink. |
 
 [Research, feature guide and exact validation](virtual-filesystem.md). These changes remain on `codex/webgl-renderer`; the original HTML checkout and port 5180 were preserved.
+
+## Follow-up: fresh documents and a real Desktop
+
+| Commit | Change |
+| --- | --- |
+| [`137561d`](https://github.com/include-steve-kx/buffer.js/commit/137561d) | Schema-3 Desktop directory, file-backed shortcuts, timestamped Trash collisions and creation/conflict metadata. |
+| [`6937821`](https://github.com/include-steve-kx/buffer.js/commit/6937821) | Fresh app drafts, filesystem-driven Desktop icons and explicit conflict popups. |
+| [`02d51b6`](https://github.com/include-steve-kx/buffer.js/commit/02d51b6) | Keep host creation metadata outside creative project validation. |
+| [`a5295ad`](https://github.com/include-steve-kx/buffer.js/commit/a5295ad) | Preserve shortcuts through rename/duplication, unique interaction IDs and creative draft reload regression coverage. |
+
+[Native Trash research, behaviors, production captures and scoped verification](virtual-filesystem.md#fresh-documents-real-desktop-and-conflict-follow-up--2026-12-03). The existing HTML checkout and server remain separate.
