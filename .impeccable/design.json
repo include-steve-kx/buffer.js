@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T19:15:34.326825Z",
+  "title": "Design System: buffer.js",
+  "extensions": {
+    "colorMeta": {
+      "blue-background": {
+        "role": "neutral",
+        "displayName": "Blue / white / Desktop ground",
+        "tonalRamp": [
+          "oklch(15% 0.0363 268.38)",
+          "oklch(26% 0.0932 268.38)",
+          "oklch(38% 0.1554 268.38)",
+          "oklch(49% 0.1657 268.38)",
+          "oklch(61% 0.1657 268.38)",
+          "oklch(72% 0.1657 268.38)",
+          "oklch(84% 0.1061 268.38)",
+          "oklch(95% 0.0331 268.38)"
+        ]
+      },
+      "blue-foreground": {
+        "role": "neutral",
+        "displayName": "Blue / white / Character foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0029 106.65)",
+          "oklch(26% 0.0074 106.65)",
+          "oklch(38% 0.0124 106.65)",
+          "oklch(49% 0.0132 106.65)",
+          "oklch(61% 0.0132 106.65)",
+          "oklch(72% 0.0132 106.65)",
+          "oklch(84% 0.0085 106.65)",
+          "oklch(95% 0.0026 106.65)"
+        ]
+      },
+      "blue-muted": {
+        "role": "neutral",
+        "displayName": "Blue / white / Quiet character",
+        "tonalRamp": [
+          "oklch(15% 0.0155 276.20)",
+          "oklch(26% 0.0398 276.20)",
+          "oklch(38% 0.0664 276.20)",
+          "oklch(49% 0.0708 276.20)",
+          "oklch(61% 0.0708 276.20)",
+          "oklch(72% 0.0708 276.20)",
+          "oklch(84% 0.0453 276.20)",
+          "oklch(95% 0.0142 276.20)"
+        ]
+      },
+      "blue-accent": {
+        "role": "primary",
+        "displayName": "Blue / white / Signal accent",
+        "tonalRamp": [
+          "oklch(15% 0.0267 101.39)",
+          "oklch(26% 0.0688 101.39)",
+          "oklch(38% 0.1146 101.39)",
+          "oklch(49% 0.1222 101.39)",
+          "oklch(61% 0.1222 101.39)",
+          "oklch(72% 0.1222 101.39)",
+          "oklch(84% 0.0782 101.39)",
+          "oklch(95% 0.0244 101.39)"
+        ]
+      },
+      "blue-panel": {
+        "role": "neutral",
+        "displayName": "Blue / white / Control panel",
+        "tonalRamp": [
+          "oklch(15% 0.0041 265.98)",
+          "oklch(26% 0.0106 265.98)",
+          "oklch(38% 0.0177 265.98)",
+          "oklch(49% 0.0189 265.98)",
+          "oklch(61% 0.0189 265.98)",
+          "oklch(72% 0.0189 265.98)",
+          "oklch(84% 0.0121 265.98)",
+          "oklch(95% 0.0038 265.98)"
+        ]
+      },
+      "blue-ink": {
+        "role": "neutral",
+        "displayName": "Blue / white / Control ink",
+        "tonalRamp": [
+          "oklch(15% 0.0177 271.35)",
+          "oklch(26% 0.0454 271.35)",
+          "oklch(38% 0.0757 271.35)",
+          "oklch(49% 0.0807 271.35)",
+          "oklch(61% 0.0807 271.35)",
+          "oklch(72% 0.0807 271.35)",
+          "oklch(84% 0.0517 271.35)",
+          "oklch(95% 0.0161 271.35)"
+        ]
+      },
+      "blue-selected": {
+        "role": "secondary",
+        "displayName": "Blue / white / Selection surface",
+        "tonalRamp": [
+          "oklch(15% 0.0374 267.52)",
+          "oklch(26% 0.0963 267.52)",
+          "oklch(38% 0.1605 267.52)",
+          "oklch(49% 0.1712 267.52)",
+          "oklch(61% 0.1712 267.52)",
+          "oklch(72% 0.1712 267.52)",
+          "oklch(84% 0.1095 267.52)",
+          "oklch(95% 0.0342 267.52)"
+        ]
+      },
+      "blue-trail": {
+        "role": "secondary",
+        "displayName": "Blue / white / Cell trail",
+        "tonalRamp": [
+          "oklch(15% 0.0226 277.11)",
+          "oklch(26% 0.0581 277.11)",
+          "oklch(38% 0.0968 277.11)",
+          "oklch(49% 0.1033 277.11)",
+          "oklch(61% 0.1033 277.11)",
+          "oklch(72% 0.1033 277.11)",
+          "oklch(84% 0.0661 277.11)",
+          "oklch(95% 0.0207 277.11)"
+        ]
+      },
+      "blue-live": {
+        "role": "secondary",
+        "displayName": "Blue / white / Live cells",
+        "tonalRamp": [
+          "oklch(15% 0.0117 101.59)",
+          "oklch(26% 0.0301 101.59)",
+          "oklch(38% 0.0501 101.59)",
+          "oklch(49% 0.0534 101.59)",
+          "oklch(61% 0.0534 101.59)",
+          "oklch(72% 0.0534 101.59)",
+          "oklch(84% 0.0342 101.59)",
+          "oklch(95% 0.0107 101.59)"
+        ]
+      },
+      "orchid-background": {
+        "role": "neutral",
+        "displayName": "Purple / Desktop ground",
+        "tonalRamp": [
+          "#2D216B"
+        ]
+      },
+      "orchid-foreground": {
+        "role": "neutral",
+        "displayName": "Purple / Character foreground",
+        "tonalRamp": [
+          "#C8BEFF"
+        ]
+      },
+      "orchid-muted": {
+        "role": "neutral",
+        "displayName": "Purple / Quiet character",
+        "tonalRamp": [
+          "#A89BD8"
+        ]
+      },
+      "orchid-accent": {
+        "role": "primary",
+        "displayName": "Purple / Signal accent",
+        "tonalRamp": [
+          "#F2E8FF"
+        ]
+      },
+      "orchid-panel": {
+        "role": "neutral",
+        "displayName": "Purple / Control panel",
+        "tonalRamp": [
+          "#BAAFF1"
+        ]
+      },
+      "orchid-ink": {
+        "role": "neutral",
+        "displayName": "Purple / Control ink",
+        "tonalRamp": [
+          "#21164F"
+        ]
+      },
+      "orchid-selected": {
+        "role": "secondary",
+        "displayName": "Purple / Selection surface",
+        "tonalRamp": [
+          "#44308E"
+        ]
+      },
+      "orchid-trail": {
+        "role": "secondary",
+        "displayName": "Purple / Cell trail",
+        "tonalRamp": [
+          "#867ADF"
+        ]
+      },
+      "orchid-live": {
+        "role": "secondary",
+        "displayName": "Purple / Live cells",
+        "tonalRamp": [
+          "#F5EFFF"
+        ]
+      },
+      "phosphor-background": {
+        "role": "neutral",
+        "displayName": "Black / green / Desktop ground",
+        "tonalRamp": [
+          "oklch(15% 0.0051 157.90)",
+          "oklch(26% 0.0130 157.90)",
+          "oklch(38% 0.0217 157.90)",
+          "oklch(49% 0.0231 157.90)",
+          "oklch(61% 0.0231 157.90)",
+          "oklch(72% 0.0231 157.90)",
+          "oklch(84% 0.0148 157.90)",
+          "oklch(95% 0.0046 157.90)"
+        ]
+      },
+      "phosphor-foreground": {
+        "role": "neutral",
+        "displayName": "Black / green / Character foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0259 148.74)",
+          "oklch(26% 0.0665 148.74)",
+          "oklch(38% 0.1108 148.74)",
+          "oklch(49% 0.1182 148.74)",
+          "oklch(61% 0.1182 148.74)",
+          "oklch(72% 0.1182 148.74)",
+          "oklch(84% 0.0757 148.74)",
+          "oklch(95% 0.0236 148.74)"
+        ]
+      },
+      "phosphor-muted": {
+        "role": "neutral",
+        "displayName": "Black / green / Quiet character",
+        "tonalRamp": [
+          "oklch(15% 0.0185 149.94)",
+          "oklch(26% 0.0477 149.94)",
+          "oklch(38% 0.0795 149.94)",
+          "oklch(49% 0.0848 149.94)",
+          "oklch(61% 0.0848 149.94)",
+          "oklch(72% 0.0848 149.94)",
+          "oklch(84% 0.0543 149.94)",
+          "oklch(95% 0.0170 149.94)"
+        ]
+      },
+      "phosphor-accent": {
+        "role": "primary",
+        "displayName": "Black / green / Signal accent",
+        "tonalRamp": [
+          "oklch(15% 0.0217 127.66)",
+          "oklch(26% 0.0558 127.66)",
+          "oklch(38% 0.0930 127.66)",
+          "oklch(49% 0.0992 127.66)",
+          "oklch(61% 0.0992 127.66)",
+          "oklch(72% 0.0992 127.66)",
+          "oklch(84% 0.0635 127.66)",
+          "oklch(95% 0.0198 127.66)"
+        ]
+      },
+      "phosphor-panel": {
+        "role": "neutral",
+        "displayName": "Black / green / Control panel",
+        "tonalRamp": [
+          "oklch(15% 0.0143 143.57)",
+          "oklch(26% 0.0368 143.57)",
+          "oklch(38% 0.0613 143.57)",
+          "oklch(49% 0.0654 143.57)",
+          "oklch(61% 0.0654 143.57)",
+          "oklch(72% 0.0654 143.57)",
+          "oklch(84% 0.0418 143.57)",
+          "oklch(95% 0.0131 143.57)"
+        ]
+      },
+      "phosphor-ink": {
+        "role": "neutral",
+        "displayName": "Black / green / Control ink",
+        "tonalRamp": [
+          "oklch(15% 0.0089 155.84)",
+          "oklch(26% 0.0229 155.84)",
+          "oklch(38% 0.0382 155.84)",
+          "oklch(49% 0.0407 155.84)",
+          "oklch(61% 0.0407 155.84)",
+          "oklch(72% 0.0407 155.84)",
+          "oklch(84% 0.0261 155.84)",
+          "oklch(95% 0.0081 155.84)"
+        ]
+      },
+      "phosphor-selected": {
+        "role": "secondary",
+        "displayName": "Black / green / Selection surface",
+        "tonalRamp": [
+          "oklch(15% 0.0171 154.06)",
+          "oklch(26% 0.0441 154.06)",
+          "oklch(38% 0.0734 154.06)",
+          "oklch(49% 0.0783 154.06)",
+          "oklch(61% 0.0783 154.06)",
+          "oklch(72% 0.0783 154.06)",
+          "oklch(84% 0.0501 154.06)",
+          "oklch(95% 0.0157 154.06)"
+        ]
+      },
+      "phosphor-trail": {
+        "role": "secondary",
+        "displayName": "Black / green / Cell trail",
+        "tonalRamp": [
+          "oklch(15% 0.0173 151.64)",
+          "oklch(26% 0.0446 151.64)",
+          "oklch(38% 0.0743 151.64)",
+          "oklch(49% 0.0793 151.64)",
+          "oklch(61% 0.0793 151.64)",
+          "oklch(72% 0.0793 151.64)",
+          "oklch(84% 0.0507 151.64)",
+          "oklch(95% 0.0159 151.64)"
+        ]
+      },
+      "phosphor-live": {
+        "role": "secondary",
+        "displayName": "Black / green / Live cells",
+        "tonalRamp": [
+          "oklch(15% 0.0264 140.93)",
+          "oklch(26% 0.0679 140.93)",
+          "oklch(38% 0.1131 140.93)",
+          "oklch(49% 0.1207 140.93)",
+          "oklch(61% 0.1207 140.93)",
+          "oklch(72% 0.1207 140.93)",
+          "oklch(84% 0.0772 140.93)",
+          "oklch(95% 0.0241 140.93)"
+        ]
+      },
+      "amber-background": {
+        "role": "neutral",
+        "displayName": "Amber monitor / Desktop ground",
+        "tonalRamp": [
+          "oklch(15% 0.0063 65.14)",
+          "oklch(26% 0.0163 65.14)",
+          "oklch(38% 0.0271 65.14)",
+          "oklch(49% 0.0290 65.14)",
+          "oklch(61% 0.0290 65.14)",
+          "oklch(72% 0.0290 65.14)",
+          "oklch(84% 0.0185 65.14)",
+          "oklch(95% 0.0058 65.14)"
+        ]
+      },
+      "amber-foreground": {
+        "role": "neutral",
+        "displayName": "Amber monitor / Character foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0220 76.07)",
+          "oklch(26% 0.0565 76.07)",
+          "oklch(38% 0.0942 76.07)",
+          "oklch(49% 0.1004 76.07)",
+          "oklch(61% 0.1004 76.07)",
+          "oklch(72% 0.1004 76.07)",
+          "oklch(84% 0.0643 76.07)",
+          "oklch(95% 0.0201 76.07)"
+        ]
+      },
+      "amber-muted": {
+        "role": "neutral",
+        "displayName": "Amber monitor / Quiet character",
+        "tonalRamp": [
+          "oklch(15% 0.0170 73.81)",
+          "oklch(26% 0.0438 73.81)",
+          "oklch(38% 0.0730 73.81)",
+          "oklch(49% 0.0779 73.81)",
+          "oklch(61% 0.0779 73.81)",
+          "oklch(72% 0.0779 73.81)",
+          "oklch(84% 0.0498 73.81)",
+          "oklch(95% 0.0156 73.81)"
+        ]
+      },
+      "amber-accent": {
+        "role": "primary",
+        "displayName": "Amber monitor / Signal accent",
+        "tonalRamp": [
+          "oklch(15% 0.0115 90.62)",
+          "oklch(26% 0.0297 90.62)",
+          "oklch(38% 0.0495 90.62)",
+          "oklch(49% 0.0528 90.62)",
+          "oklch(61% 0.0528 90.62)",
+          "oklch(72% 0.0528 90.62)",
+          "oklch(84% 0.0338 90.62)",
+          "oklch(95% 0.0106 90.62)"
+        ]
+      },
+      "amber-panel": {
+        "role": "neutral",
+        "displayName": "Amber monitor / Control panel",
+        "tonalRamp": [
+          "oklch(15% 0.0150 79.86)",
+          "oklch(26% 0.0387 79.86)",
+          "oklch(38% 0.0644 79.86)",
+          "oklch(49% 0.0687 79.86)",
+          "oklch(61% 0.0687 79.86)",
+          "oklch(72% 0.0687 79.86)",
+          "oklch(84% 0.0440 79.86)",
+          "oklch(95% 0.0137 79.86)"
+        ]
+      },
+      "amber-ink": {
+        "role": "neutral",
+        "displayName": "Amber monitor / Control ink",
+        "tonalRamp": [
+          "oklch(15% 0.0090 68.91)",
+          "oklch(26% 0.0232 68.91)",
+          "oklch(38% 0.0387 68.91)",
+          "oklch(49% 0.0413 68.91)",
+          "oklch(61% 0.0413 68.91)",
+          "oklch(72% 0.0413 68.91)",
+          "oklch(84% 0.0264 68.91)",
+          "oklch(95% 0.0083 68.91)"
+        ]
+      },
+      "amber-selected": {
+        "role": "secondary",
+        "displayName": "Amber monitor / Selection surface",
+        "tonalRamp": [
+          "oklch(15% 0.0166 73.02)",
+          "oklch(26% 0.0428 73.02)",
+          "oklch(38% 0.0713 73.02)",
+          "oklch(49% 0.0760 73.02)",
+          "oklch(61% 0.0760 73.02)",
+          "oklch(72% 0.0760 73.02)",
+          "oklch(84% 0.0487 73.02)",
+          "oklch(95% 0.0152 73.02)"
+        ]
+      },
+      "amber-trail": {
+        "role": "secondary",
+        "displayName": "Amber monitor / Cell trail",
+        "tonalRamp": [
+          "oklch(15% 0.0170 67.49)",
+          "oklch(26% 0.0437 67.49)",
+          "oklch(38% 0.0728 67.49)",
+          "oklch(49% 0.0777 67.49)",
+          "oklch(61% 0.0777 67.49)",
+          "oklch(72% 0.0777 67.49)",
+          "oklch(84% 0.0497 67.49)",
+          "oklch(95% 0.0155 67.49)"
+        ]
+      },
+      "amber-live": {
+        "role": "secondary",
+        "displayName": "Amber monitor / Live cells",
+        "tonalRamp": [
+          "oklch(15% 0.0172 82.83)",
+          "oklch(26% 0.0444 82.83)",
+          "oklch(38% 0.0739 82.83)",
+          "oklch(49% 0.0789 82.83)",
+          "oklch(61% 0.0789 82.83)",
+          "oklch(72% 0.0789 82.83)",
+          "oklch(84% 0.0505 82.83)",
+          "oklch(95% 0.0158 82.83)"
+        ]
+      },
+      "paper-background": {
+        "role": "neutral",
+        "displayName": "Paper terminal / Desktop ground",
+        "tonalRamp": [
+          "oklch(15% 0.0041 100.14)",
+          "oklch(26% 0.0106 100.14)",
+          "oklch(38% 0.0177 100.14)",
+          "oklch(49% 0.0188 100.14)",
+          "oklch(61% 0.0188 100.14)",
+          "oklch(72% 0.0188 100.14)",
+          "oklch(84% 0.0121 100.14)",
+          "oklch(95% 0.0038 100.14)"
+        ]
+      },
+      "paper-foreground": {
+        "role": "neutral",
+        "displayName": "Paper terminal / Character foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0029 239.07)",
+          "oklch(26% 0.0076 239.07)",
+          "oklch(38% 0.0126 239.07)",
+          "oklch(49% 0.0135 239.07)",
+          "oklch(61% 0.0135 239.07)",
+          "oklch(72% 0.0135 239.07)",
+          "oklch(84% 0.0086 239.07)",
+          "oklch(95% 0.0027 239.07)"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Paper terminal / Quiet character",
+        "tonalRamp": [
+          "oklch(15% 0.0029 190.15)",
+          "oklch(26% 0.0075 190.15)",
+          "oklch(38% 0.0126 190.15)",
+          "oklch(49% 0.0134 190.15)",
+          "oklch(61% 0.0134 190.15)",
+          "oklch(72% 0.0134 190.15)",
+          "oklch(84% 0.0086 190.15)",
+          "oklch(95% 0.0027 190.15)"
+        ]
+      },
+      "paper-accent": {
+        "role": "primary",
+        "displayName": "Paper terminal / Signal accent",
+        "tonalRamp": [
+          "oklch(15% 0.0304 7.27)",
+          "oklch(26% 0.0782 7.27)",
+          "oklch(38% 0.1303 7.27)",
+          "oklch(49% 0.1390 7.27)",
+          "oklch(61% 0.1390 7.27)",
+          "oklch(72% 0.1390 7.27)",
+          "oklch(84% 0.0889 7.27)",
+          "oklch(95% 0.0278 7.27)"
+        ]
+      },
+      "paper-panel": {
+        "role": "neutral",
+        "displayName": "Paper terminal / Control panel",
+        "tonalRamp": [
+          "oklch(15% 0.0029 97.45)",
+          "oklch(26% 0.0076 97.45)",
+          "oklch(38% 0.0126 97.45)",
+          "oklch(49% 0.0134 97.45)",
+          "oklch(61% 0.0134 97.45)",
+          "oklch(72% 0.0134 97.45)",
+          "oklch(84% 0.0086 97.45)",
+          "oklch(95% 0.0027 97.45)"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper terminal / Control ink",
+        "tonalRamp": [
+          "oklch(15% 0.0029 239.07)",
+          "oklch(26% 0.0076 239.07)",
+          "oklch(38% 0.0126 239.07)",
+          "oklch(49% 0.0135 239.07)",
+          "oklch(61% 0.0135 239.07)",
+          "oklch(72% 0.0135 239.07)",
+          "oklch(84% 0.0086 239.07)",
+          "oklch(95% 0.0027 239.07)"
+        ]
+      },
+      "paper-selected": {
+        "role": "secondary",
+        "displayName": "Paper terminal / Selection surface",
+        "tonalRamp": [
+          "oklch(15% 0.0097 191.50)",
+          "oklch(26% 0.0250 191.50)",
+          "oklch(38% 0.0417 191.50)",
+          "oklch(49% 0.0445 191.50)",
+          "oklch(61% 0.0445 191.50)",
+          "oklch(72% 0.0445 191.50)",
+          "oklch(84% 0.0285 191.50)",
+          "oklch(95% 0.0089 191.50)"
+        ]
+      },
+      "paper-trail": {
+        "role": "secondary",
+        "displayName": "Paper terminal / Cell trail",
+        "tonalRamp": [
+          "oklch(15% 0.0052 134.99)",
+          "oklch(26% 0.0134 134.99)",
+          "oklch(38% 0.0224 134.99)",
+          "oklch(49% 0.0239 134.99)",
+          "oklch(61% 0.0239 134.99)",
+          "oklch(72% 0.0239 134.99)",
+          "oklch(84% 0.0153 134.99)",
+          "oklch(95% 0.0048 134.99)"
+        ]
+      },
+      "paper-live": {
+        "role": "secondary",
+        "displayName": "Paper terminal / Live cells",
+        "tonalRamp": [
+          "oklch(15% 0.0110 189.45)",
+          "oklch(26% 0.0283 189.45)",
+          "oklch(38% 0.0472 189.45)",
+          "oklch(49% 0.0503 189.45)",
+          "oklch(61% 0.0503 189.45)",
+          "oklch(72% 0.0503 189.45)",
+          "oklch(84% 0.0322 189.45)",
+          "oklch(95% 0.0101 189.45)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Lower-left desktop signature; reduced to 20px at mobile width."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "Menu-bar wordmark; reduced to 13px at mobile width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Floating-window section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Inspector section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "General desktop actions, tabs, commands, and fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, menu rows, and layer entries."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Status readouts, helper text, shortcuts, and sprite captions."
+      },
+      "grid": {
+        "displayName": "Grid",
+        "purpose": "Measured character-cell field at 100% zoom."
+      },
+      "cursor": {
+        "displayName": "Cursor",
+        "purpose": "Multi-cell HTML pointer independent of world zoom."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window",
+        "value": "6px 6px 0 var(--ink)",
+        "purpose": "Structural separation for the inspector and floating utility windows."
+      },
+      {
+        "name": "menu-palette",
+        "value": "4px 4px 0 var(--ink)",
+        "purpose": "Structural separation for cascading menus and the tool palette."
+      },
+      {
+        "name": "cursor-stage",
+        "value": "1px 1px var(--background)",
+        "purpose": "Text shadow for the HTML cursor over the character field; changes to panel ground over controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "character-draw-ceiling",
+        "value": "30fps",
+        "purpose": "Target ceiling for animated HTML character output."
+      },
+      {
+        "name": "effect-speed-default",
+        "value": "1x",
+        "purpose": "Initial dynamic-effect time multiplier; adjustable from 0.1x to 3x."
+      },
+      {
+        "name": "automata-rate-default",
+        "value": "8 steps/s",
+        "purpose": "Initial simulation rate; adjustable from 1 to 30 steps per second."
+      },
+      {
+        "name": "click-wave-lifetime",
+        "value": "3s",
+        "purpose": "Lifetime of character rings created by interaction."
+      },
+      {
+        "name": "toast-lifetime",
+        "value": "4500ms",
+        "purpose": "Visible duration of a transient status message."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop-max",
+        "value": "1050px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Command button",
+      "kind": "button",
+      "refersTo": "button-command",
+      "description": "The standard inspector action; hover inverts its panel and ink colors.",
+      "html": "<button class=\"ds-command\">Restart</button>",
+      "css": ".ds-command{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;color:var(--ink, #141c47);background:transparent;border:1px solid var(--ink, #141c47);border-radius:0;padding:5px 8px;min-height:29px;}.ds-command:hover,.ds-command:active{background:var(--ink, #141c47);color:var(--panel, #bfc3cc);}.ds-command:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}.ds-command:disabled{opacity:.45;}"
+    },
+    {
+      "name": "Pressed command",
+      "kind": "button",
+      "refersTo": "button-command-pressed",
+      "description": "A persistent command state represented by aria-pressed.",
+      "html": "<button class=\"ds-command-pressed\" aria-pressed=\"true\">Stamp on grid</button>",
+      "css": ".ds-command-pressed{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;color:var(--ink, #141c47);background:transparent;border:1px solid var(--ink, #141c47);border-radius:0;padding:5px 8px;min-height:29px;}.ds-command-pressed[aria-pressed=\"true\"],.ds-command-pressed:hover,.ds-command-pressed:active{background:var(--ink, #141c47);color:var(--panel, #bfc3cc);}.ds-command-pressed:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field-text",
+      "description": "Labeled, square text entry on a terminal panel.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-effect-text\">Text used by rain and tapestry</label><input class=\"ds-field\" id=\"ds-effect-text\" type=\"text\" value=\"BUFFER.JS\">",
+      "css": ".ds-field-label{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;display:block;font-size:11px;margin:10px 0 4px;color:var(--ink, #141c47);}.ds-field{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;display:block;width:100%;padding:6px;border:1px solid var(--ink, #141c47);border-radius:0;background:var(--panel, #bfc3cc);color:var(--ink, #141c47);caret-color:var(--ink, #141c47);}.ds-field:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;outline-offset:1px;}"
+    },
+    {
+      "name": "Mode tabs",
+      "kind": "nav",
+      "refersTo": "mode-tab",
+      "description": "The two equal-width mode controls with explicit selection.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Experiment mode\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Effects</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Automata</button></div>",
+      "css": ".ds-tabs{display:flex;gap:6px;padding:11px 12px 0;background:var(--panel, #bfc3cc);}.ds-tab{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;flex:1;border:1px solid var(--ink, #141c47);border-radius:0;padding:5px;background:transparent;color:var(--ink, #141c47);}.ds-tab[aria-selected=\"true\"]{background:var(--ink, #141c47);color:var(--panel, #bfc3cc);}.ds-tab:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "Application menu bar",
+      "kind": "nav",
+      "refersTo": "application-menu",
+      "description": "Persistent wordmark, application actions, and inspector toggle.",
+      "html": "<div class=\"ds-menubar\"><a class=\"ds-brand\" href=\"#\">buffer.js</a><nav class=\"ds-menubar-actions\" role=\"menubar\" aria-label=\"Application menu\"><button class=\"ds-menubar-action\" role=\"menuitem\" aria-haspopup=\"menu\" aria-expanded=\"true\">File</button><button class=\"ds-menubar-action\" role=\"menuitem\" aria-haspopup=\"menu\" aria-expanded=\"false\">Edit</button><button class=\"ds-menubar-action\" role=\"menuitem\" aria-haspopup=\"menu\" aria-expanded=\"false\">View</button></nav><button class=\"ds-panel-toggle\" aria-label=\"Toggle inspector\">[ - ]</button></div>",
+      "css": ".ds-menubar{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;display:flex;height:35px;align-items:stretch;background:var(--panel, #bfc3cc);color:var(--ink, #141c47);border-bottom:2px solid var(--ink, #141c47);}.ds-brand{font-weight:600;font-size:15px;padding:5px 20px;border-right:1px solid var(--ink, #141c47);color:inherit;text-decoration:none;flex-shrink:0;}.ds-menubar-actions{display:flex;min-width:0;overflow-x:auto;}.ds-menubar-action,.ds-panel-toggle{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;border:0;border-radius:0;background:transparent;color:inherit;padding:0 12px;flex-shrink:0;}.ds-panel-toggle{margin-left:auto;border-left:1px solid var(--ink, #141c47);}.ds-menubar-action:hover,.ds-menubar-action[aria-expanded=\"true\"]{background:var(--selected, #233ca5);color:var(--panel, #bfc3cc);}.ds-menubar-action:focus-visible,.ds-panel-toggle:focus-visible,.ds-brand:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "Cascading desktop menu",
+      "kind": "nav",
+      "refersTo": "desktop-menu",
+      "description": "A text-only parent and child menu shown together, with ink borders and hard shadows.",
+      "html": "<div class=\"ds-menu-pair\"><div class=\"ds-menu\" role=\"menu\" aria-label=\"Context menu\"><button class=\"ds-menu-item\" role=\"menuitem\"><span class=\"ds-marker\"> </span><span>Draw text here...</span><span class=\"ds-suffix\"></span></button><hr class=\"ds-menu-rule\"><button class=\"ds-menu-item ds-menu-open\" role=\"menuitem\" aria-haspopup=\"menu\" aria-expanded=\"true\"><span class=\"ds-marker\"> </span><span>Experiments</span><span class=\"ds-suffix\">&gt;</span></button><button class=\"ds-menu-item\" role=\"menuitem\"><span class=\"ds-marker\"> </span><span>Center here</span><span class=\"ds-suffix\"></span></button></div><div class=\"ds-menu ds-child-menu\" role=\"menu\" aria-label=\"Experiments\"><button class=\"ds-menu-item\" role=\"menuitemcheckbox\" aria-checked=\"true\"><span class=\"ds-marker\">*</span><span>Dynamic effects</span><span class=\"ds-suffix\">&gt;</span></button><button class=\"ds-menu-item\" role=\"menuitem\"><span class=\"ds-marker\"> </span><span>Cellular automata</span><span class=\"ds-suffix\">&gt;</span></button></div></div>",
+      "css": ".ds-menu-pair{display:flex;align-items:flex-start;overflow:auto;padding:0 6px 6px 0;}.ds-menu{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;min-width:220px;padding:4px;border:2px solid var(--ink, #141c47);background:var(--panel, #bfc3cc);color:var(--ink, #141c47);box-shadow:4px 4px 0 var(--ink, #141c47);}.ds-child-menu{margin-left:-2px;margin-top:62px;}.ds-menu-item{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;display:flex;align-items:center;gap:9px;min-height:28px;width:100%;padding:3px 8px;white-space:nowrap;text-align:left;font-size:11px;border:0;border-radius:0;background:transparent;color:inherit;}.ds-marker{width:9px;flex-shrink:0;}.ds-suffix{margin-left:auto;padding-left:18px;font-size:10px;}.ds-menu-item:hover,.ds-menu-item:focus,.ds-menu-open{background:var(--selected, #233ca5);color:var(--panel, #bfc3cc);outline:none;}.ds-menu-rule{border:0;border-top:1px solid var(--ink, #141c47);margin:4px;}"
+    },
+    {
+      "name": "Desktop window",
+      "kind": "card",
+      "refersTo": "desktop-window",
+      "description": "Opaque working window with a title bar, hard shadow, and grouped controls.",
+      "html": "<section class=\"ds-window\" aria-label=\"Experiment controls\"><div class=\"ds-window-title\"><span>Experiment controls</span><span class=\"ds-grip\">:::::</span></div><div class=\"ds-window-content\"><h2 class=\"ds-window-heading\">Dynamic text effects</h2><p class=\"ds-window-description\">Crossing sine fields, sampled once per character.</p><button class=\"ds-window-command\">[ || ] Pause</button></div></section>",
+      "css": ".ds-window{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;max-width:278px;background:var(--panel, #bfc3cc);color:var(--ink, #141c47);border:2px solid var(--ink, #141c47);box-shadow:6px 6px 0 var(--ink, #141c47);}.ds-window-title{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:var(--selected, #233ca5);color:var(--panel, #bfc3cc);font-size:11px;font-weight:600;}.ds-grip{letter-spacing:2px;}.ds-window-content{padding:14px;}.ds-window-heading{font-size:12px;font-weight:600;margin:0 0 10px;}.ds-window-description{font-size:10px;line-height:1.6;margin:8px 0;}.ds-window-command{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;border:1px solid var(--ink, #141c47);border-radius:0;padding:5px 8px;min-height:29px;background:transparent;color:var(--ink, #141c47);}.ds-window-command:hover,.ds-window-command:active{background:var(--ink, #141c47);color:var(--panel, #bfc3cc);}.ds-window-command:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "Sprite choice",
+      "kind": "custom",
+      "refersTo": "sprite-choice",
+      "description": "A preformatted character sprite with a short caption and selected block state.",
+      "html": "<button class=\"ds-sprite-choice\" aria-pressed=\"true\"><pre class=\"ds-sprite-drawing\"> _|_\n[o o]\n /|-|\\\n |___|\n /   \\</pre><span class=\"ds-sprite-caption\">Robot</span></button>",
+      "css": ".ds-sprite-choice{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;width:136px;min-width:0;text-align:center;border:0;border-radius:0;border-bottom:1px solid var(--ink, #141c47);padding:10px 2px;background:var(--panel, #bfc3cc);color:var(--ink, #141c47);}.ds-sprite-drawing{font-family:\"IBM Plex Mono\",monospace;white-space:pre;font-size:10px;line-height:11px;height:74px;margin:0;display:flex;align-items:center;justify-content:center;}.ds-sprite-caption{font-size:10px;}.ds-sprite-choice:hover,.ds-sprite-choice[aria-pressed=\"true\"]{background:var(--selected, #233ca5);color:var(--panel, #bfc3cc);}.ds-sprite-choice:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "Layer row",
+      "kind": "custom",
+      "refersTo": "layer-row",
+      "description": "Visibility, stacking number, layer name, and authored-layer commands on one divided row.",
+      "html": "<div class=\"ds-layer-row\"><button class=\"ds-layer-command\" aria-label=\"Hide Drawing layer\">[x]</button><span class=\"ds-layer-name\">30 Drawing</span><button class=\"ds-layer-command\">Active</button><button class=\"ds-layer-command\">Clear</button></div>",
+      "css": ".ds-layer-row{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ink, #141c47);padding:9px 0;font-size:11px;color:var(--ink, #141c47);background:var(--panel, #bfc3cc);}.ds-layer-name{flex:1;}.ds-layer-command{font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:1.5;font-size:11px;border:1px solid var(--ink, #141c47);border-radius:0;background:transparent;color:inherit;padding:3px 5px;}.ds-layer-command:focus-visible{outline:2px solid var(--accent, #fff18d);outline-offset:2px;}"
+    },
+    {
+      "name": "HTML character cursor",
+      "kind": "custom",
+      "refersTo": "html-cursor",
+      "description": "The multi-cell arrow drawn as preformatted HTML text; actual mouse input tracks it at every viewport size and touch movement is ignored.",
+      "html": "<div class=\"ds-cursor-stage\"><pre class=\"ds-character-cursor\" aria-hidden=\"true\">\\\n|\\\n|.\\\n|__\\\n  \\\\</pre></div>",
+      "css": ".ds-cursor-stage{background:var(--background, #10167d);padding:20px;}.ds-character-cursor{margin:0;white-space:pre;font-family:\"IBM Plex Mono\",monospace;font-size:12px;line-height:13px;color:var(--foreground, #c9cbd0);text-shadow:1px 1px var(--background, #10167d);user-select:none;pointer-events:none;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Character Desktop",
+    "overview": "The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, Purple, and black-green themes, layered application menus, and the multi-cell HTML cursor.\n\nCharacters supply the imagery, texture, drawing tools, sprites, and pointer. HTML text is the output medium. Dynamic text effects are the opening workspace in a fresh session, with Interference selected; cellular automata are a separate mode. A saved local project may restore its previous mode and palette. Menus and controls let the user operate the experiment while the character field remains the dominant surface.\n\nThis document records the current code and final local review images. The Amber monitor and Paper terminal palettes are implemented extensions to the three requested theme families. Token values come from src/themes.js, playground/style.css, and src/viewport.js. The existing HTML markup and desktop behavior supply the component and interaction descriptions. No new aesthetic approval is implied by these extracted names.",
+    "keyCharacteristics": [
+      "Monospace text throughout, with dense, measured character cells.",
+      "Square controls, thin ink dividers, and hard offset window shadows.",
+      "One active terminal palette shared by the field and desktop chrome.",
+      "Layered menus, movable windows, and an HTML character pointer at every viewport size.",
+      "A persistent experiment surface with compact, scrollable controls."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Palette Rule",
+        "body": "Apply the same named theme to the desktop, text effects, menus, windows, focus indication, and cursor; preserve authored artwork on its own layer.",
+        "section": "colors"
+      },
+      {
+        "name": "The Character Cell Rule",
+        "body": "Keep character graphics on measured monospace cells, with preformatted whitespace, disabled ligatures, and zero output letter spacing.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hard Offset Rule",
+        "body": "Use solid ink borders and unblurred offset shadows to distinguish overlapping desktop surfaces.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do open a fresh workspace in dynamic text effects and keep cellular automata available as a separate mode.",
+      "Do apply the nine theme slots consistently to field, chrome, previews, and cursor.",
+      "Do keep the real button, input, menu, tab, and status semantics and their visible keyboard states.",
+      "Do keep the multi-cell HTML cursor for mouse input at every viewport size; touch input does not create a cursor.",
+      "Do preserve the inspector toggle so compact screens can recover the visible character field."
+    ],
+    "donts": [
+      "Don't replace the HTML character field, sprites, or multi-cell cursor with canvas, WebGL, or raster graphics.",
+      "Don't use proportional type, ligatures, or tracking that breaks character-cell alignment.",
+      "Don't mix active terminal themes between the desktop controls and generated field; authored artwork retains its layer colors.",
+      "Don't collapse the application menu hierarchy into a single flat list; retain visible parent and child menu layers."
+    ]
+  }
+}

@@ -1,345 +1,275 @@
-class Buffer {
+(function (root) {
+  const Pixel = root.BufferJS.Pixel;
+  // Classic API, retained. Pixel mutation invalidates a line; DOM text is never parsed as HTML.
+  class Buffer {
     constructor(width, height, htmlContainer = null, canvasContainer = null) {
-        this.width = Math.floor(width);
-        this.height = Math.floor(height);
-        this.b = null; // buffer content, a 2d array of Pixel's, [height, width]; height: top --> bottom, width: left --> right
-
-        // draw options
-        this.isDrawToHTML = true;
-        this.htmlContainer = htmlContainer;
-
-        this.isDrawToCanvas = false;
-        this.canvasContainer = canvasContainer;
-        this.ctx = null;
-
-        this.isDrawToConsole = false;
-
-        this.isDrawStyle = true;
-        this.styles = [];
-        this.leftBorder = '@@@|';
-        this.rightBorder = '|@@@';
-
-        // clear args
-        this.clearContent = Pixel.emptyContent();
-        this.clearColor = Pixel.emptyColor();
-        this.clearBackgroundColor = Pixel.emptyBackgroundColor();
-
-        this.allStr = [];
-
-        // todo Steve: add a depth buffer here
-        //  update rasterize algorithm
-        //  find bottleneck,
-        //  still very slow after optimizing
-        //      try random rendering all pixels to different color & see the performance
-        //      might need to consider only rendering the visible pixels to the screen, using css transform property
-
-        this.setup();
+      this.htmlContainer = htmlContainer;
+      this.canvasContainer = canvasContainer;
+      this.isDrawToHTML = true;
+      this.isDrawToConsole = false;
+      this.isDrawToCanvas = false;
+      this._drawStyle = true;
+      this.clearContent = Pixel.emptyContent();
+      this.clearColor = Pixel.emptyColor();
+      this.clearBackgroundColor = Pixel.emptyBackgroundColor();
+      this.styles = [];
+      this.allStr = [];
+      this.leftBorder = "@@@|";
+      this.rightBorder = "|@@@";
+      this._lines = [];
+      this._keys = [];
+      this._dirty = new Set();
+      this.stats = { frames: 0, changedLines: 0, totalLineWrites: 0, spans: 0 };
+      this.onAfterDraw = null;
+      this.resize(width, height);
+      if (htmlContainer) {
+        htmlContainer.style.whiteSpace = "pre";
+        htmlContainer.style.fontKerning = "none";
+        htmlContainer.style.fontVariantLigatures = "none";
+        htmlContainer.style.wordBreak = "normal";
+        htmlContainer.style.overflowWrap = "normal";
+        htmlContainer.style.textAlign = "left";
+        this._click = (e) => {
+          const line = e.target.closest("[data-buffer-y]");
+          if (!line || !htmlContainer.contains(line)) return;
+          const rect = line.getBoundingClientRect(),
+            x = Math.floor((e.clientX - rect.left) / (rect.width / this.width));
+          const pixel = this.b[Number(line.dataset.bufferY)]?.[x];
+          if (pixel?.clickable)
+            for (const cb of pixel.clickCbs)
+              cb({ x, y: Number(line.dataset.bufferY), pixel, event: e });
+        };
+        htmlContainer.addEventListener("click", this._click);
+      }
     }
-
+    get isDrawStyle() {
+      return this._drawStyle;
+    }
+    set isDrawStyle(v) {
+      if (v !== this._drawStyle) {
+        this._drawStyle = v;
+        this.invalidate();
+      }
+    }
     setup() {
-        this.b = new Array(this.height);
-        for (let i = 0; i < this.height; i++) {
-            this.b[i] = new Array(this.width);
-            for (let j = 0; j < this.width; j++) {
-                // build buffer
-                this.b[i][j] = Pixel.emptyPixel();
-            }
-        }
-
-
-        // todo Steve: add support to setup & draw on canvas element
-        if (this.isDrawToCanvas) {
-            this.ctx = this.canvasContainer.getContext('2d');
-        }
-
-
-        this.clearAll();
-
-
-        // clearConsole();
+      this.resize(this.width, this.height);
     }
-
     resize(width, height) {
-        this.width = width;
-        this.height = height;
-        this.b.length = 0;
-
-        this.setup();
+      if (
+        !Number.isFinite(width) ||
+        !Number.isFinite(height) ||
+        width < 0 ||
+        height < 0
+      )
+        throw new RangeError("Buffer size must be finite and nonnegative.");
+      const w = Math.floor(width),
+        h = Math.floor(height);
+      if (w === this.width && h === this.height) return;
+      this.width = w;
+      this.height = h;
+      this.b = Array.from({ length: h }, (_, y) =>
+        Array.from({ length: w }, () => {
+          const pixel = new Pixel(
+            this.clearContent,
+            this.clearColor,
+            this.clearBackgroundColor,
+          );
+          pixel.onChange = () => this._dirty.add(y);
+          return pixel;
+        }),
+      );
+      this._keys = [];
+      this._layoutLines();
+      this.invalidate();
     }
-
-    setClearArgs(c = Pixel.emptyContent(), color = Pixel.emptyColor(), backgroundColor = Pixel.emptyBackgroundColor()) {
-        this.clearContent = c;
-        this.clearColor = color;
-        this.clearBackgroundColor = backgroundColor;
+    // Optional measured pitch for terminal hosts. Each style run starts at its
+    // exact cell coordinate, avoiding cumulative inline-block rounding drift.
+    setCellWidth(value) {
+      if (!Number.isFinite(value) || value <= 0) throw new RangeError("Cell width must be positive and finite.");
+      if (this.cellWidth === value) return;
+      this.cellWidth = value; this._keys = []; this._layoutLines(); this.invalidate();
     }
-
-    getChildNodeIndex(x, y) {
-        return y * (this.width + 1) + x;
+    _layoutLines() {
+      if (this.cellWidth) for (const line of this._lines) { line.style.position = "relative"; line.style.width = this.width * this.cellWidth + "px"; }
     }
-
-    // todo Steve: NOTE that in efficient mode, if we need to reset to the empty style of everything, we need to do clearAll(true), aka set the force flag to true !!!!!!!!!
+    invalidate() {
+      for (let y = 0; y < this.height; y++) this._dirty.add(y);
+    }
+    setClearArgs(
+      c = Pixel.emptyContent(),
+      color = Pixel.emptyColor(),
+      backgroundColor = Pixel.emptyBackgroundColor(),
+    ) {
+      this.clearContent = c;
+      this.clearColor = color;
+      this.clearBackgroundColor = backgroundColor;
+    }
     clearAll() {
-        for (let i = 0; i < this.height; i++) {
-            for (let j = 0; j < this.width; j++) {
-                let pixel = this.b[i][j];
-                pixel.reset(this.clearContent, this.clearColor, this.clearBackgroundColor);
-            }
-        }
-
-        if (this.isDrawToHTML) {
-            this.htmlContainer.style.background = 'black';
-            this.htmlContainer.innerHTML = '';
-        } else if (this.isDrawToCanvas) {
-
-        }
-
-        if (this.isDrawToConsole) {
-            // clearConsole();
-        }
+      for (const line of this.b)
+        for (const pixel of line)
+          pixel.reset(
+            this.clearContent,
+            this.clearColor,
+            this.clearBackgroundColor,
+          );
     }
-
     get(x, y) {
-        x = Math.floor(x);
-        y = Math.floor(y);
-        if (this.isOutOfBound(x, y)) {
-            // console.error('Draw buffer get content out of bound.');
-            return;
-        }
-        return this.b[y][x].get();
+      return this.b[Math.floor(y)]?.[Math.floor(x)]?.get();
     }
-
-    set(x, y, c, color = Pixel.emptyColor(), backgroundColor = Pixel.emptyBackgroundColor(), forceDraw = false) {
-        x = Math.floor(x);
-        y = Math.floor(y);
-        if (this.isOutOfBound(x, y)) {
-            // console.error('Draw buffer set content out of bound.');
-            return;
-        }
-        try {
-            let pixel = this.b[y][x];
-            if (pixel.forceDraw) return;
-            pixel.set(c, color, backgroundColor);
-            if (forceDraw) pixel.setForceDraw(true);
-        } catch (e) {
-            console.error(`Cannot draw in buffer (${x},${y})`, e);
-        }
+    set(
+      x,
+      y,
+      c,
+      color = Pixel.emptyColor(),
+      backgroundColor = Pixel.emptyBackgroundColor(),
+      forceDraw = false,
+    ) {
+      const p = this.b[Math.floor(y)]?.[Math.floor(x)];
+      if (!p || p.forceDraw) return;
+      p.set(c, color, backgroundColor);
+      if (forceDraw) p.forceDraw = true;
     }
-
-    setFromShapePixel(x, y, pixelFromShape, forceDraw = false) {
-        // for (let i = 0; i < shape.width; i++) {
-        //     for (let j = 0; j < shape.height; j++) {
-        //         let p = shape.localToWorld(i, j, x, y);
-        //         let pixelInfo = shape.get(i, j);
-        //         this.set(p.x, p.y, pixelInfo.c, pixelInfo.color, pixelInfo.backgroundColor, forceDraw);
-        //     }
-        // }
-        // todo Steve:
-        x = Math.floor(x);
-        y = Math.floor(y);
-        if (this.isOutOfBound(x, y)) {
-            // console.error('Draw buffer set content out of bound.');
-            return;
-        }
-        try {
-            let pixel = this.b[y][x];
-            if (pixel.forceDraw) return;
-            pixel = pixelFromShape;
-            if (forceDraw) pixel.setForceDraw(true);
-        } catch (e) {
-            console.error(`Cannot draw in buffer (${x},${y})`, e);
-        }
+    setFromShapePixel(x, y, source, forceDraw = false) {
+      const info = source.get ? source.get() : source;
+      this.set(x, y, info.c, info.color, info.backgroundColor, forceDraw);
     }
-
     addShape(x, y, shape, forceDraw = false) {
-        let c = 0;
+      for (let j = 0; j < shape.height; j++)
         for (let i = 0; i < shape.width; i++) {
-            for (let j = 0; j < shape.height; j++) {
-                let p = shape.localToWorld(i, j, x, y);
-                let pixelInfo = shape.get(i, j);
-                this.set(p.x, p.y, pixelInfo.c, pixelInfo.color, pixelInfo.backgroundColor, forceDraw);
-                // let pixel = shape.c[j][i];
-                // this.setFromShapePixel(p.x, p.y, pixel, forceDraw);
-            }
+          const sx = Math.floor(i + x - shape.center.x),
+            sy = Math.floor(j + y - shape.center.y);
+          const source = shape.c[j][i];
+          this.setFromShapePixel(sx, sy, source, forceDraw);
+          const target = this.b[sy]?.[sx];
+          if (target && source.clickable) {
+            target.clickable = true;
+            target.clickCbs = source.clickCbs.slice();
+          }
         }
-        let d = 0;
     }
-
+    writeText(
+      x,
+      y,
+      text,
+      color = this.clearColor,
+      backgroundColor = this.clearBackgroundColor,
+    ) {
+      String(text)
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .forEach((line, j) =>
+          [...line].forEach((c, i) =>
+            this.set(x + i, y + j, c, color, backgroundColor),
+          ),
+        );
+    }
     clearStyles() {
-        this.styles.length = 0;
+      this.styles.length = 0;
     }
-
     enableStyle() {
-        this.isDrawStyle = true;
+      this.isDrawStyle = true;
     }
-
     disableStyle() {
-        this.isDrawStyle = false;
+      this.isDrawStyle = false;
     }
-
-    postprocess(s) {
-        let fs = '';
-        for (let c of s) {
-            fs += `%c${c}`;
-        }
-        return fs;
+    getChildNodeIndex(x, y) {
+      return y;
+    } // DOM now has one line element, not one element per character.
+    draw() {
+      if (this.isDrawToHTML) this.drawToHTMLFast();
+      if (this.isDrawToConsole) this.drawToConsole(this.text());
     }
-
-    // todo Steve:
-    //  allStr --> this.strings
-    //
-
-    draw() { // new drawing code to output console in one single string, looks better
-
-        // main game window
-
-        this.drawToHTMLFast();
-        return;
-
-        // clear draw string and style
-        // let allStr = '';
-        let allStr = [];
-        this.clearStyles();
-
-        for (let i = 0; i < this.height; i++) {
-            // let str = '';
-            // let str = [];
-            for (let j = 0; j < this.width; j++) {
-                // str += this.b[i][j].getContent();
-
-                // str.push(this.b[i][j].getContent());
-                allStr.push(this.b[i][j].getContent());
-                let color = this.b[i][j].getColor();
-                let backgroundColor = this.b[i][j].getBackgroundColor();
-                this.styles.push(`color:${color}; background:${backgroundColor}`);
-            }
-            // str += '\n';
-
-            // str.push('\n');
-            allStr.push('\n');
-            this.styles.push(''); // style placeholder for the new line character
-            // allStr += `${str}`;
-
-            // allStr.push(...str);
-        }
-
-        if (this.isDrawToHTML) {
-            this.drawToHTML(allStr);
-        }
-
-        if (this.isDrawToConsole) {
-            // this.drawToConsole(allStr);
-        }
-    }
-
     drawToHTMLFast() {
-        // optimize performance:
-        // 1. don't use string, use array. populating everything into an array and then use String.join() function yields better performance
-        // 2. use this.allStr instead of let allStr (not sure if this is useful)
-        this.allStr.length = 0;
-        for (let i = 0; i < this.height; i++) {
-            for (let j = 0; j < this.width; j++) {
-                let content = this.b[i][j].getContent();
-                let color = this.b[i][j].getColor();
-                let backgroundColor = this.b[i][j].getBackgroundColor();
-                if (content === ' ') {
-                    this.allStr.push('&nbsp;');
-                } else {
-                    if (this.isDrawStyle) {
-                        this.allStr.push(`<span style='color:${color}; background:${backgroundColor}'>${content}</span>`);
-                    } else {
-                        this.allStr.push(`${content}`);
-                    }
-                }
+      const container = this.htmlContainer;
+      if (!container) return;
+      while (this._lines.length > this.height) this._lines.pop().remove();
+      while (this._lines.length < this.height) {
+        const line = container.ownerDocument.createElement("span");
+        line.dataset.bufferY = this._lines.length;
+        line.style.display = "block";
+        line.style.height = "var(--buffer-row-height, 1lh)";
+        line.style.width = "max-content";
+        if (this.cellWidth) { line.style.position = "relative"; line.style.width = this.width * this.cellWidth + "px"; }
+        container.append(line);
+        this._lines.push(line);
+      }
+      this.stats.changedLines = 0;
+      const updatedRows = this.onAfterDraw ? [] : null;
+      for (const y of this._dirty) {
+        if (y >= this.height) continue;
+        const runs = [];
+        let previous, x = 0;
+        for (const p of this.b[y]) {
+          const color = this.isDrawStyle ? p.color : "",
+            bg = this.isDrawStyle ? p.backgroundColor : "";
+          if (previous && previous.color === color && previous.bg === bg)
+            previous.text += p.c;
+          else runs.push((previous = { color, bg, text: p.c, x }));
+          x++;
+        }
+        const key = JSON.stringify(runs);
+        if (key === this._keys[y]) continue;
+        this._keys[y] = key;
+        const fragment = container.ownerDocument.createDocumentFragment();
+        for (let i = 0; i < runs.length; i++) {
+          const run = runs[i];
+          if (!run.color && !run.bg && !this.cellWidth)
+            fragment.append(container.ownerDocument.createTextNode(run.text));
+          else {
+            const span = container.ownerDocument.createElement("span");
+            span.style.display = "inline-block";
+            span.style.height = "var(--buffer-row-height, 1lh)";
+            span.style.verticalAlign = "top";
+            if (this.cellWidth) {
+              span.style.position = "absolute"; span.style.top = "0";
+              span.style.left = run.x * this.cellWidth + "px";
+              span.style.right = (this.width - (runs[i + 1]?.x ?? this.width)) * this.cellWidth + "px";
             }
-            this.allStr.push('<br>');
+            if (run.color) span.style.color = run.color;
+            if (run.bg) span.style.backgroundColor = run.bg;
+            span.textContent = run.text;
+            fragment.append(span);
+          }
         }
-        this.htmlContainer.innerHTML = this.allStr.join('');
+        this._lines[y].replaceChildren(fragment);
+        this.stats.changedLines++;
+        this.stats.totalLineWrites++;
+        updatedRows?.push(y);
+      }
+      this._dirty.clear();
+      this.stats.frames++;
+      this.stats.spans = this._lines.reduce(
+        (count, line) => count + line.childElementCount + 1,
+        0,
+      );
+      this.onAfterDraw?.(updatedRows);
     }
-
-    drawToHTML(s) {
-        // let fs = '';
-        let fs = [];
-        for (let i = 0; i < s.length; i++) {
-            let c = s[i];
-            if (c === '\n') {
-                // fs += '<br>';
-                fs.push('<br>');
-            } else if (c === ' ') {
-                // fs += '&nbsp;';
-
-                // fs += `<span style='${this.styles[i]}'>&nbsp;</span>`;
-
-                fs.push('&nbsp;')
-            } else {
-                if (this.isDrawStyle) {
-                    // fs += `<span style='${this.styles[i]}'>${c}</span>`;
-                    fs.push(`<span style='${this.styles[i]}'>${c}</span>`);
-                } else {
-                    // fs += `<span>${c}</span>`;
-                    fs.push(`<!--<span>${c}</span>-->`);
-                }
-            }
-        }
-        // this.htmlContainer.innerHTML = fs;
-
-        // console.log(fs.length);
-
-        this.htmlContainer.innerHTML = fs.join('');
+    drawToHTML() {
+      this.drawToHTMLFast();
     }
-
-    drawToConsole(str) {
-        let consoleStr = this.postprocess(str);
-        if (this.isDrawStyle) {
-            console.log(`${consoleStr}`, ...this.styles);
-        } else {
-            console.log(str);
-        }
-        // console.log(str.length, this.styles.length);
+    text() {
+      return this.b.map((line) => line.map((p) => p.c).join("")).join("\n");
     }
-
-    customfix(customStr, isSingleColor = true, midStyle = Pixel.emptyColor(), leftStyle = Pixel.emptyColor(), rightStyle = Pixel.emptyColor()) {
-        if (!isSingleColor && customStr.length !== midStyle.length) {
-            console.error('customfix() error: provided custom string and midStyle dimension mismatch.');
-            return;
-        }
-
-        let lhLength = Math.floor((this.width - customStr.length) / 2) + 1;
-        let rhLength = this.width - customStr.length - lhLength;
-
-        let str = this.leftBorder;
-        for (let i = 0; i < lhLength; i++) str += '-';
-        str += customStr;
-        for (let i = 0; i < rhLength; i++) str += '-';
-        str += this.rightBorder;
-        str += '\n';
-
-        for (let i = 0; i < str.length; i++) {
-            if (isSingleColor) {
-                this.styles.push(`color:${midStyle}; font-family: "Courier New", Courier, monospace; line-height: 1;`);
-            } else {
-                if (i < this.leftBorder.length + lhLength) this.styles.push(`${leftStyle}`);
-                else if (i >= this.leftBorder.length + lhLength + customStr.length) this.styles.push(`${rightStyle}`);
-                else this.styles.push(`${midStyle[i - (this.leftBorder.length + lhLength)]}`);
-            }
-        }
-
-        return str;
+    drawToConsole(str = this.text()) {
+      console.log(str);
     }
-
+    postprocess(str) {
+      return [...str].map((c) => "%c" + c).join("");
+    }
     isOutOfBound(x, y) {
-        return this.width <= x || this.height <= y || x < 0 || y < 0;
+      return x < 0 || y < 0 || x >= this.width || y >= this.height;
     }
-
     isOnBound(x, y) {
-        // y === -1, b/c if this is y === 0, when an enemy is first spawned, it is on bound
-        // this.width - 1 === x || this.width - 2 === x --> b/c if enemy move too fast, it might overshoot and go past the boundary. So need extended boundary to double check
-        return this.width - 1 === x || this.width - 2 === x || this.height === y || x === 0 || y === -1;
-        // let b1 = this.width - 1 === x
-        // let b5 = this.width - 2 === x
-        // let b2 = this.height === y
-        // let b3 = x === 0
-        // let b4 = y === -1
-        // let flag = b1 || b2 || b3 || b4 || b5;
-        // return flag;
+      return (
+        x === 0 || y === 0 || x === this.width - 1 || y === this.height - 1
+      );
     }
-}
+    dispose() {
+      this.htmlContainer?.removeEventListener("click", this._click);
+      for (const line of this._lines) line.remove();
+      this._lines.length = 0;
+    }
+  }
+  root.BufferJS.Buffer = Buffer;
+  if (typeof window !== "undefined") window.Buffer = Buffer;
+})(globalThis);

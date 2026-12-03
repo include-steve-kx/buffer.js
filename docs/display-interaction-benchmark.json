@@ -1,0 +1,3580 @@
+{
+  "before": {
+    "date": "2026-12-02T23:23:03.348Z",
+    "hardware": "Apple M1 Max",
+    "viewport": [
+      1676,
+      907
+    ],
+    "dpr": 2,
+    "framebuffer": [
+      3352,
+      1814
+    ],
+    "gpu": {
+      "devices": [
+        {
+          "vendorId": 4203,
+          "deviceId": 0,
+          "vendorString": "Google Inc. (Apple)",
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.5.1 (Build 25F80))",
+          "driverVendor": "Apple",
+          "driverVersion": "26.5.1"
+        }
+      ],
+      "featureStatus": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "enabled_on",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webnn": "disabled_off"
+      }
+    },
+    "method": "Installed headless Chrome, production bundle. Static Playroom or animated axes, 72 rAF steps with three synthetic pointer events per step, after 12 warmup frames. Two rounds in forward/reverse effect order. User Bloom values: 100% / 8 framebuffer px / 25% threshold. Other captured effects held constant. CDP main-thread metrics plus trace Paint/RasterTask/GPUTask wall durations. Summed parallel-thread task durations are workload, not frame latency or hardware GPU duration. rAF cadence is scheduling, not physical FPS or input-to-photon latency. One benchmark process; no concurrent agent test/capture run.",
+    "cases": [
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.700000000000045,
+          "p95Ms": 16.700000000000273,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 1.399999976158142,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.326352,
+          "ScriptDuration": 0.202108,
+          "LayoutDuration": 0.016274999999999998,
+          "RecalcStyleDuration": 0.023169,
+          "LayoutCount": 73,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2618,
+            "totalThreadMs": 25.98499999999983,
+            "medianMs": 0.002,
+            "p95Ms": 0.016,
+            "samples": 2618
+          },
+          "RasterTask": {
+            "count": 131,
+            "totalThreadMs": 16.255000000000006,
+            "medianMs": 0.119,
+            "p95Ms": 0.252,
+            "samples": 131
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 23.15699999999999,
+            "medianMs": 0.007,
+            "p95Ms": 0.567,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 15.703999999999999,
+            "medianMs": 0.207,
+            "p95Ms": 0.232,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 242.49799999999954,
+            "medianMs": 0.006,
+            "p95Ms": 2.676,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 173,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000273,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 1.2999999523162842,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.32124099999999994,
+          "ScriptDuration": 0.18735199999999996,
+          "LayoutDuration": 0.016387999999999996,
+          "RecalcStyleDuration": 0.022867000000000002,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 25.908999999999807,
+            "medianMs": 0.002,
+            "p95Ms": 0.018,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 294,
+            "totalThreadMs": 107.07299999999996,
+            "medianMs": 0.35,
+            "p95Ms": 0.496,
+            "samples": 294
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 22.872000000000007,
+            "medianMs": 0.007,
+            "p95Ms": 0.469,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.845999999999995,
+            "medianMs": 0.203,
+            "p95Ms": 0.256,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 227.9999999999999,
+            "medianMs": 0.005,
+            "p95Ms": 2.454,
+            "samples": 793
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.312279,
+          "ScriptDuration": 0.18425799999999998,
+          "LayoutDuration": 0.015498999999999999,
+          "RecalcStyleDuration": 0.019704,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 23.369999999999933,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 111.23599999999998,
+            "medianMs": 0.355,
+            "p95Ms": 0.546,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 19.686000000000007,
+            "medianMs": 0.007,
+            "p95Ms": 0.141,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 14.948000000000004,
+            "medianMs": 0.207,
+            "p95Ms": 0.238,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 220.64199999999946,
+            "medianMs": 0.005,
+            "p95Ms": 2.43,
+            "samples": 793
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.32274099999999994,
+          "ScriptDuration": 0.18602699999999994,
+          "LayoutDuration": 0.015612000000000001,
+          "RecalcStyleDuration": 0.02008900000000001,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 23.808999999999887,
+            "medianMs": 0.002,
+            "p95Ms": 0.018,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 115.10499999999989,
+            "medianMs": 0.358,
+            "p95Ms": 0.533,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.071999999999996,
+            "medianMs": 0.007,
+            "p95Ms": 0.143,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.058,
+            "medianMs": 0.21,
+            "p95Ms": 0.237,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 791,
+            "totalThreadMs": 220.47100000000015,
+            "medianMs": 0.005,
+            "p95Ms": 2.452,
+            "samples": 791
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.31738599999999995,
+          "ScriptDuration": 0.18392799999999998,
+          "LayoutDuration": 0.01579599999999999,
+          "RecalcStyleDuration": 0.020461999999999994,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 23.188999999999922,
+            "medianMs": 0.002,
+            "p95Ms": 0.017,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 293,
+            "totalThreadMs": 110.90199999999994,
+            "medianMs": 0.358,
+            "p95Ms": 0.527,
+            "samples": 293
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.431,
+            "medianMs": 0.007,
+            "p95Ms": 0.168,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.253000000000009,
+            "medianMs": 0.212,
+            "p95Ms": 0.25,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 221.31500000000037,
+            "medianMs": 0.005,
+            "p95Ms": 2.448,
+            "samples": 793
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.6000000238418579,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.32177100000000003,
+          "ScriptDuration": 0.18639100000000008,
+          "LayoutDuration": 0.016058000000000003,
+          "RecalcStyleDuration": 0.020619,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 23.34799999999996,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 121.44899999999991,
+            "medianMs": 0.377,
+            "p95Ms": 0.551,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.60599999999999,
+            "medianMs": 0.007,
+            "p95Ms": 0.159,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.47,
+            "medianMs": 0.215,
+            "p95Ms": 0.266,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 224.41499999999982,
+            "medianMs": 0.006,
+            "p95Ms": 2.507,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 1.1999999284744263,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.32664800000000005,
+          "ScriptDuration": 0.18920400000000015,
+          "LayoutDuration": 0.016321000000000002,
+          "RecalcStyleDuration": 0.023034,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 25.21399999999981,
+            "medianMs": 0.002,
+            "p95Ms": 0.017,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 295,
+            "totalThreadMs": 109.77299999999991,
+            "medianMs": 0.35,
+            "p95Ms": 0.499,
+            "samples": 295
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 23.029000000000007,
+            "medianMs": 0.007,
+            "p95Ms": 0.441,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.764,
+            "medianMs": 0.206,
+            "p95Ms": 0.251,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 227.40799999999976,
+            "medianMs": 0.005,
+            "p95Ms": 2.488,
+            "samples": 793
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.80000000000109,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 1.1999999284744263,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.3518119999999998,
+          "ScriptDuration": 0.21637600000000012,
+          "LayoutDuration": 0.016117999999999993,
+          "RecalcStyleDuration": 0.02282300000000001,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 27.198999999999746,
+            "medianMs": 0.002,
+            "p95Ms": 0.016,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 131,
+            "totalThreadMs": 15.795000000000007,
+            "medianMs": 0.121,
+            "p95Ms": 0.22,
+            "samples": 131
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 22.822000000000013,
+            "medianMs": 0.007,
+            "p95Ms": 0.417,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.555000000000001,
+            "medianMs": 0.199,
+            "p95Ms": 0.282,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 792,
+            "totalThreadMs": 256.52699999999965,
+            "medianMs": 0.006,
+            "p95Ms": 2.539,
+            "samples": 792
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.454132,
+          "ScriptDuration": 0.28266899999999984,
+          "LayoutDuration": 0.033941,
+          "RecalcStyleDuration": 0.026711999999999986,
+          "LayoutCount": 84,
+          "RecalcStyleCount": 229
+        },
+        "trace": {
+          "Paint": {
+            "count": 8251,
+            "totalThreadMs": 50.65600000000247,
+            "medianMs": 0.002,
+            "p95Ms": 0.004,
+            "samples": 8251
+          },
+          "RasterTask": {
+            "count": 172,
+            "totalThreadMs": 23.24800000000001,
+            "medianMs": 0.121,
+            "p95Ms": 0.265,
+            "samples": 172
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 22.145999999999994,
+            "medianMs": 0.007,
+            "p95Ms": 0.365,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 26.993000000000006,
+            "medianMs": 0.384,
+            "p95Ms": 0.505,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 292.46599999999967,
+            "medianMs": 0.006,
+            "p95Ms": 3.256,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 694,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8000000715255737,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4342980000000001,
+          "ScriptDuration": 0.269552,
+          "LayoutDuration": 0.029451000000000005,
+          "RecalcStyleDuration": 0.022718000000000016,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 229
+        },
+        "trace": {
+          "Paint": {
+            "count": 6058,
+            "totalThreadMs": 41.81300000000058,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 6058
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 85.17699999999998,
+            "medianMs": 0.267,
+            "p95Ms": 0.382,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.225000000000016,
+            "medianMs": 0.011,
+            "p95Ms": 0.329,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 25.400000000000006,
+            "medianMs": 0.353,
+            "p95Ms": 0.463,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 278.8939999999996,
+            "medianMs": 0.007,
+            "p95Ms": 3.077,
+            "samples": 795
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 605,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.6000000238418579,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.36620300000000006,
+          "ScriptDuration": 0.2416929999999997,
+          "LayoutDuration": 0.021663000000000016,
+          "RecalcStyleDuration": 0.014385999999999982,
+          "LayoutCount": 81,
+          "RecalcStyleCount": 226
+        },
+        "trace": {
+          "Paint": {
+            "count": 3103,
+            "totalThreadMs": 26.531999999999833,
+            "medianMs": 0.003,
+            "p95Ms": 0.009,
+            "samples": 3103
+          },
+          "RasterTask": {
+            "count": 288,
+            "totalThreadMs": 75.72299999999996,
+            "medianMs": 0.24,
+            "p95Ms": 0.354,
+            "samples": 288
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 12.938999999999991,
+            "medianMs": 0.008,
+            "p95Ms": 0.208,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 18.83799999999999,
+            "medianMs": 0.265,
+            "p95Ms": 0.365,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 248.58200000000014,
+            "medianMs": 0.006,
+            "p95Ms": 2.909,
+            "samples": 795
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 400,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.6000000238418579,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.37818299999999994,
+          "ScriptDuration": 0.24713200000000013,
+          "LayoutDuration": 0.02165599999999998,
+          "RecalcStyleDuration": 0.014432000000000028,
+          "LayoutCount": 82,
+          "RecalcStyleCount": 226
+        },
+        "trace": {
+          "Paint": {
+            "count": 3064,
+            "totalThreadMs": 25.7639999999997,
+            "medianMs": 0.003,
+            "p95Ms": 0.014,
+            "samples": 3064
+          },
+          "RasterTask": {
+            "count": 291,
+            "totalThreadMs": 76.15399999999993,
+            "medianMs": 0.24,
+            "p95Ms": 0.35,
+            "samples": 291
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 12.64699999999999,
+            "medianMs": 0.007,
+            "p95Ms": 0.214,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 18.455,
+            "medianMs": 0.239,
+            "p95Ms": 0.385,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 250.93400000000003,
+            "medianMs": 0.006,
+            "p95Ms": 2.854,
+            "samples": 795
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 395,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.7000000476837158,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4248909999999997,
+          "ScriptDuration": 0.2671380000000001,
+          "LayoutDuration": 0.027823999999999988,
+          "RecalcStyleDuration": 0.020758999999999972,
+          "LayoutCount": 83,
+          "RecalcStyleCount": 228
+        },
+        "trace": {
+          "Paint": {
+            "count": 5355,
+            "totalThreadMs": 37.46000000000007,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 5355
+          },
+          "RasterTask": {
+            "count": 284,
+            "totalThreadMs": 83.07300000000001,
+            "medianMs": 0.263,
+            "p95Ms": 0.397,
+            "samples": 284
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 16.897,
+            "medianMs": 0.008,
+            "p95Ms": 0.272,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 22.38399999999999,
+            "medianMs": 0.308,
+            "p95Ms": 0.407,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 271.8419999999997,
+            "medianMs": 0.006,
+            "p95Ms": 3.105,
+            "samples": 795
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 538,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.8000000715255737,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4594940000000003,
+          "ScriptDuration": 0.2752729999999999,
+          "LayoutDuration": 0.033555,
+          "RecalcStyleDuration": 0.02623700000000001,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 230
+        },
+        "trace": {
+          "Paint": {
+            "count": 8288,
+            "totalThreadMs": 52.240000000003036,
+            "medianMs": 0.002,
+            "p95Ms": 0.004,
+            "samples": 8288
+          },
+          "RasterTask": {
+            "count": 284,
+            "totalThreadMs": 83.37600000000003,
+            "medianMs": 0.277,
+            "p95Ms": 0.374,
+            "samples": 284
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 21.631000000000014,
+            "medianMs": 0.007,
+            "p95Ms": 0.353,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 27.183,
+            "medianMs": 0.38,
+            "p95Ms": 0.483,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 281.28499999999974,
+            "medianMs": 0.005,
+            "p95Ms": 3.118,
+            "samples": 793
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 690,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.472912,
+          "ScriptDuration": 0.28331799999999996,
+          "LayoutDuration": 0.03556300000000001,
+          "RecalcStyleDuration": 0.02844000000000002,
+          "LayoutCount": 87,
+          "RecalcStyleCount": 231
+        },
+        "trace": {
+          "Paint": {
+            "count": 9428,
+            "totalThreadMs": 57.732000000004014,
+            "medianMs": 0.002,
+            "p95Ms": 0.004,
+            "samples": 9428
+          },
+          "RasterTask": {
+            "count": 288,
+            "totalThreadMs": 93.39299999999999,
+            "medianMs": 0.308,
+            "p95Ms": 0.42,
+            "samples": 288
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 23.71900000000002,
+            "medianMs": 0.007,
+            "p95Ms": 0.377,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 29.27499999999999,
+            "medianMs": 0.389,
+            "p95Ms": 0.525,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 291.84699999999975,
+            "medianMs": 0.005,
+            "p95Ms": 3.166,
+            "samples": 794
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 724,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8000000715255737,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4275719999999996,
+          "ScriptDuration": 0.26659999999999995,
+          "LayoutDuration": 0.030662000000000023,
+          "RecalcStyleDuration": 0.023982000000000003,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 229
+        },
+        "trace": {
+          "Paint": {
+            "count": 7501,
+            "totalThreadMs": 46.994000000002295,
+            "medianMs": 0.002,
+            "p95Ms": 0.004,
+            "samples": 7501
+          },
+          "RasterTask": {
+            "count": 183,
+            "totalThreadMs": 22.566999999999982,
+            "medianMs": 0.127,
+            "p95Ms": 0.193,
+            "samples": 183
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 19.973000000000003,
+            "medianMs": 0.007,
+            "p95Ms": 0.32,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 25.159000000000006,
+            "medianMs": 0.335,
+            "p95Ms": 0.492,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 793,
+            "totalThreadMs": 273.39499999999975,
+            "medianMs": 0.005,
+            "p95Ms": 3.04,
+            "samples": 793
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 620,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      }
+    ],
+    "errors": [],
+    "applicationRevision": "ac411cf"
+  },
+  "after": {
+    "date": "2026-12-02T23:29:50.173Z",
+    "hardware": "Apple M1 Max",
+    "viewport": [
+      1676,
+      907
+    ],
+    "dpr": 2,
+    "framebuffer": [
+      3352,
+      1814
+    ],
+    "gpu": {
+      "devices": [
+        {
+          "vendorId": 4203,
+          "deviceId": 0,
+          "vendorString": "Google Inc. (Apple)",
+          "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.5.1 (Build 25F80))",
+          "driverVendor": "Apple",
+          "driverVersion": "26.5.1"
+        }
+      ],
+      "featureStatus": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "enabled_on",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webnn": "disabled_off"
+      }
+    },
+    "method": "Installed headless Chrome, production bundle. Static Playroom or animated axes, 72 rAF steps with three synthetic pointer events per step, after 12 warmup frames. Two rounds in forward/reverse effect order. User Bloom values: 100% / 8 framebuffer px / 25% threshold. Other captured effects held constant. CDP main-thread metrics plus trace Paint/RasterTask/GPUTask wall durations. Summed parallel-thread task durations are workload, not frame latency or hardware GPU duration. rAF cadence is scheduling, not physical FPS or input-to-photon latency. One benchmark process; no concurrent agent test/capture run.",
+    "cases": [
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999955,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 1.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.25016,
+          "ScriptDuration": 0.113892,
+          "LayoutDuration": 0.017898,
+          "RecalcStyleDuration": 0.025907,
+          "LayoutCount": 73,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2618,
+            "totalThreadMs": 28.492999999999853,
+            "medianMs": 0.003,
+            "p95Ms": 0.018,
+            "samples": 2618
+          },
+          "RasterTask": {
+            "count": 131,
+            "totalThreadMs": 16.395999999999994,
+            "medianMs": 0.118,
+            "p95Ms": 0.24,
+            "samples": 131
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 25.91700000000001,
+            "medianMs": 0.008,
+            "p95Ms": 0.618,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 17.330000000000005,
+            "medianMs": 0.223,
+            "p95Ms": 0.293,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 156.26899999999992,
+            "medianMs": 0.006,
+            "p95Ms": 0.629,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 173,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 28,
+        "pointerPatches": 44,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999727,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 1.2999999523162842,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.230132,
+          "ScriptDuration": 0.095157,
+          "LayoutDuration": 0.016794000000000003,
+          "RecalcStyleDuration": 0.02394,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 27.36199999999984,
+            "medianMs": 0.003,
+            "p95Ms": 0.018,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 294,
+            "totalThreadMs": 109.42599999999995,
+            "medianMs": 0.367,
+            "p95Ms": 0.49,
+            "samples": 294
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 23.94300000000002,
+            "medianMs": 0.007,
+            "p95Ms": 0.454,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 16.254,
+            "medianMs": 0.215,
+            "p95Ms": 0.267,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 137.13100000000014,
+            "medianMs": 0.005,
+            "p95Ms": 0.511,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 28,
+        "pointerPatches": 44,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.5999999046325684,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.21375699999999997,
+          "ScriptDuration": 0.08932100000000001,
+          "LayoutDuration": 0.015490999999999998,
+          "RecalcStyleDuration": 0.020575999999999997,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 24.268999999999966,
+            "medianMs": 0.003,
+            "p95Ms": 0.018,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 109.88099999999991,
+            "medianMs": 0.36,
+            "p95Ms": 0.52,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.58899999999999,
+            "medianMs": 0.007,
+            "p95Ms": 0.146,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 14.953000000000005,
+            "medianMs": 0.21,
+            "p95Ms": 0.236,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 126.57800000000026,
+            "medianMs": 0.005,
+            "p95Ms": 0.436,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 28,
+        "pointerPatches": 44,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.5999999046325684,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.22332999999999992,
+          "ScriptDuration": 0.09078599999999998,
+          "LayoutDuration": 0.015522000000000001,
+          "RecalcStyleDuration": 0.020497,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 24.22099999999997,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 110.10999999999993,
+            "medianMs": 0.359,
+            "p95Ms": 0.512,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.523999999999994,
+            "medianMs": 0.007,
+            "p95Ms": 0.147,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.010999999999997,
+            "medianMs": 0.211,
+            "p95Ms": 0.233,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 125.29800000000037,
+            "medianMs": 0.005,
+            "p95Ms": 0.429,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 28,
+        "pointerPatches": 44,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.6000000238418579,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.22063300000000008,
+          "ScriptDuration": 0.08760600000000002,
+          "LayoutDuration": 0.015858999999999998,
+          "RecalcStyleDuration": 0.021347999999999992,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 24.701999999999902,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 293,
+            "totalThreadMs": 111.26299999999996,
+            "medianMs": 0.361,
+            "p95Ms": 0.521,
+            "samples": 293
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 21.362999999999996,
+            "medianMs": 0.007,
+            "p95Ms": 0.158,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.314999999999998,
+            "medianMs": 0.212,
+            "p95Ms": 0.241,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 125.94900000000007,
+            "medianMs": 0.005,
+            "p95Ms": 0.433,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 27,
+        "pointerPatches": 45,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.229236,
+          "ScriptDuration": 0.09389199999999998,
+          "LayoutDuration": 0.016092999999999996,
+          "RecalcStyleDuration": 0.021286,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 218
+        },
+        "trace": {
+          "Paint": {
+            "count": 2157,
+            "totalThreadMs": 24.7719999999999,
+            "medianMs": 0.003,
+            "p95Ms": 0.018,
+            "samples": 2157
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 109.34499999999993,
+            "medianMs": 0.361,
+            "p95Ms": 0.509,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 218,
+            "totalThreadMs": 21.318999999999978,
+            "medianMs": 0.007,
+            "p95Ms": 0.151,
+            "samples": 218
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.561999999999998,
+            "medianMs": 0.213,
+            "p95Ms": 0.246,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 131.7580000000002,
+            "medianMs": 0.005,
+            "p95Ms": 0.438,
+            "samples": 795
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 140,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 29,
+        "pointerPatches": 43,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 1.2999999523162842,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.234313,
+          "ScriptDuration": 0.09435100000000007,
+          "LayoutDuration": 0.016310999999999992,
+          "RecalcStyleDuration": 0.02434800000000001,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 26.75999999999986,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 294,
+            "totalThreadMs": 109.53800000000005,
+            "medianMs": 0.37,
+            "p95Ms": 0.504,
+            "samples": 294
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 24.387,
+            "medianMs": 0.007,
+            "p95Ms": 0.461,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 15.791000000000004,
+            "medianMs": 0.207,
+            "p95Ms": 0.272,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 133.47600000000023,
+            "medianMs": 0.005,
+            "p95Ms": 0.615,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 28,
+        "pointerPatches": 44,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "static Playroom + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 1.2000000476837158,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.22594199999999987,
+          "ScriptDuration": 0.09714699999999998,
+          "LayoutDuration": 0.017159000000000008,
+          "RecalcStyleDuration": 0.025866,
+          "LayoutCount": 72,
+          "RecalcStyleCount": 217
+        },
+        "trace": {
+          "Paint": {
+            "count": 2630,
+            "totalThreadMs": 29.340999999999894,
+            "medianMs": 0.003,
+            "p95Ms": 0.017,
+            "samples": 2630
+          },
+          "RasterTask": {
+            "count": 131,
+            "totalThreadMs": 15.749000000000006,
+            "medianMs": 0.118,
+            "p95Ms": 0.206,
+            "samples": 131
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 25.887000000000004,
+            "medianMs": 0.008,
+            "p95Ms": 0.469,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 16.615999999999993,
+            "medianMs": 0.219,
+            "p95Ms": 0.263,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 141.39300000000023,
+            "medianMs": 0.005,
+            "p95Ms": 0.559,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 174,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 27,
+        "pointerPatches": 45,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.459646,
+          "ScriptDuration": 0.2873899999999999,
+          "LayoutDuration": 0.03318599999999999,
+          "RecalcStyleDuration": 0.026712000000000014,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 229
+        },
+        "trace": {
+          "Paint": {
+            "count": 8405,
+            "totalThreadMs": 53.66100000000345,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 8405
+          },
+          "RasterTask": {
+            "count": 173,
+            "totalThreadMs": 22.349999999999994,
+            "medianMs": 0.124,
+            "p95Ms": 0.223,
+            "samples": 173
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 22.516000000000012,
+            "medianMs": 0.007,
+            "p95Ms": 0.369,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 27.576999999999995,
+            "medianMs": 0.39,
+            "p95Ms": 0.488,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 300.03600000000006,
+            "medianMs": 0.005,
+            "p95Ms": 3.318,
+            "samples": 795
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 707,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 73,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.7999999523162842,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.42708400000000024,
+          "ScriptDuration": 0.27160000000000006,
+          "LayoutDuration": 0.026658000000000015,
+          "RecalcStyleDuration": 0.019928,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 229
+        },
+        "trace": {
+          "Paint": {
+            "count": 6049,
+            "totalThreadMs": 41.29800000000074,
+            "medianMs": 0.002,
+            "p95Ms": 0.006,
+            "samples": 6049
+          },
+          "RasterTask": {
+            "count": 292,
+            "totalThreadMs": 83.145,
+            "medianMs": 0.265,
+            "p95Ms": 0.37,
+            "samples": 292
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 17.662999999999993,
+            "medianMs": 0.007,
+            "p95Ms": 0.292,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 23.07299999999999,
+            "medianMs": 0.318,
+            "p95Ms": 0.406,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 275.8690000000001,
+            "medianMs": 0.005,
+            "p95Ms": 3.101,
+            "samples": 794
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 604,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 73,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999999272,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.5999999046325684,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.36713700000000005,
+          "ScriptDuration": 0.24799899999999986,
+          "LayoutDuration": 0.019385999999999987,
+          "RecalcStyleDuration": 0.013603999999999977,
+          "LayoutCount": 81,
+          "RecalcStyleCount": 226
+        },
+        "trace": {
+          "Paint": {
+            "count": 3049,
+            "totalThreadMs": 25.798999999999932,
+            "medianMs": 0.003,
+            "p95Ms": 0.012,
+            "samples": 3049
+          },
+          "RasterTask": {
+            "count": 288,
+            "totalThreadMs": 75.718,
+            "medianMs": 0.244,
+            "p95Ms": 0.336,
+            "samples": 288
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 12.112999999999996,
+            "medianMs": 0.007,
+            "p95Ms": 0.199,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 16.749999999999996,
+            "medianMs": 0.223,
+            "p95Ms": 0.326,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 250.96399999999986,
+            "medianMs": 0.004,
+            "p95Ms": 2.979,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 394,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 72,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 0,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.5,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.36708700000000016,
+          "ScriptDuration": 0.24327600000000005,
+          "LayoutDuration": 0.019255999999999995,
+          "RecalcStyleDuration": 0.013482999999999967,
+          "LayoutCount": 81,
+          "RecalcStyleCount": 226
+        },
+        "trace": {
+          "Paint": {
+            "count": 3028,
+            "totalThreadMs": 25.13499999999975,
+            "medianMs": 0.002,
+            "p95Ms": 0.013,
+            "samples": 3028
+          },
+          "RasterTask": {
+            "count": 284,
+            "totalThreadMs": 75.348,
+            "medianMs": 0.245,
+            "p95Ms": 0.35,
+            "samples": 284
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 11.937999999999995,
+            "medianMs": 0.007,
+            "p95Ms": 0.186,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 16.557000000000002,
+            "medianMs": 0.215,
+            "p95Ms": 0.338,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 791,
+            "totalThreadMs": 246.84699999999992,
+            "medianMs": 0.005,
+            "p95Ms": 2.904,
+            "samples": 791
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 391,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 72,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.7000000476837158,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4155280000000001,
+          "ScriptDuration": 0.2647140000000001,
+          "LayoutDuration": 0.026289000000000007,
+          "RecalcStyleDuration": 0.01974999999999999,
+          "LayoutCount": 83,
+          "RecalcStyleCount": 228
+        },
+        "trace": {
+          "Paint": {
+            "count": 5434,
+            "totalThreadMs": 37.45900000000022,
+            "medianMs": 0.002,
+            "p95Ms": 0.006,
+            "samples": 5434
+          },
+          "RasterTask": {
+            "count": 285,
+            "totalThreadMs": 79.48300000000003,
+            "medianMs": 0.261,
+            "p95Ms": 0.358,
+            "samples": 285
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 16.395,
+            "medianMs": 0.007,
+            "p95Ms": 0.267,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 21.474999999999998,
+            "medianMs": 0.299,
+            "p95Ms": 0.378,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 268.4239999999998,
+            "medianMs": 0.005,
+            "p95Ms": 3.079,
+            "samples": 795
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 544,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 72,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": true,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4679690000000001,
+          "ScriptDuration": 0.28201199999999993,
+          "LayoutDuration": 0.03354099999999999,
+          "RecalcStyleDuration": 0.02637600000000001,
+          "LayoutCount": 85,
+          "RecalcStyleCount": 230
+        },
+        "trace": {
+          "Paint": {
+            "count": 8345,
+            "totalThreadMs": 53.697000000003676,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 8345
+          },
+          "RasterTask": {
+            "count": 285,
+            "totalThreadMs": 83.15300000000009,
+            "medianMs": 0.274,
+            "p95Ms": 0.363,
+            "samples": 285
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 21.63600000000002,
+            "medianMs": 0.006,
+            "p95Ms": 0.355,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 72,
+            "totalThreadMs": 27.332,
+            "medianMs": 0.377,
+            "p95Ms": 0.51,
+            "samples": 72
+          },
+          "FunctionCall": {
+            "count": 794,
+            "totalThreadMs": 287.1009999999999,
+            "medianMs": 0.005,
+            "p95Ms": 3.185,
+            "samples": 794
+          }
+        },
+        "appFrames": 72,
+        "changedLines": 699,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 72,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": true,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": true,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.4723090000000001,
+          "ScriptDuration": 0.2836979999999998,
+          "LayoutDuration": 0.03516200000000003,
+          "RecalcStyleDuration": 0.02813300000000002,
+          "LayoutCount": 86,
+          "RecalcStyleCount": 230
+        },
+        "trace": {
+          "Paint": {
+            "count": 9618,
+            "totalThreadMs": 59.639000000004586,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 9618
+          },
+          "RasterTask": {
+            "count": 288,
+            "totalThreadMs": 86.87800000000006,
+            "medianMs": 0.288,
+            "p95Ms": 0.371,
+            "samples": 288
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 23.915000000000035,
+            "medianMs": 0.006,
+            "p95Ms": 0.372,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 29.387,
+            "medianMs": 0.398,
+            "p95Ms": 0.528,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 296.26299999999947,
+            "medianMs": 0.005,
+            "p95Ms": 3.244,
+            "samples": 795
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 736,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 73,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": true,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      },
+      {
+        "workload": "animated axes + pointer",
+        "round": 1,
+        "bloom": false,
+        "fisheye": false,
+        "observedRaf": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000000728,
+          "samples": 71
+        },
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.8999999761581421,
+          "samples": 216
+        },
+        "over25MsIntervals": 0,
+        "metrics": {
+          "TaskDuration": 0.45506000000000046,
+          "ScriptDuration": 0.29081999999999963,
+          "LayoutDuration": 0.031100000000000017,
+          "RecalcStyleDuration": 0.02444200000000002,
+          "LayoutCount": 84,
+          "RecalcStyleCount": 228
+        },
+        "trace": {
+          "Paint": {
+            "count": 7344,
+            "totalThreadMs": 50.00400000000291,
+            "medianMs": 0.002,
+            "p95Ms": 0.005,
+            "samples": 7344
+          },
+          "RasterTask": {
+            "count": 184,
+            "totalThreadMs": 23.15400000000002,
+            "medianMs": 0.132,
+            "p95Ms": 0.167,
+            "samples": 184
+          },
+          "GPUTask": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "DrawFrame": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "CompositeLayers": {
+            "count": 0,
+            "totalThreadMs": 0,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "samples": 0
+          },
+          "UpdateLayoutTree": {
+            "count": 217,
+            "totalThreadMs": 20.707000000000008,
+            "medianMs": 0.007,
+            "p95Ms": 0.353,
+            "samples": 217
+          },
+          "Layout": {
+            "count": 73,
+            "totalThreadMs": 26.130999999999997,
+            "medianMs": 0.343,
+            "p95Ms": 0.507,
+            "samples": 73
+          },
+          "FunctionCall": {
+            "count": 795,
+            "totalThreadMs": 304.34799999999956,
+            "medianMs": 0.005,
+            "p95Ms": 3.45,
+            "samples": 795
+          }
+        },
+        "appFrames": 73,
+        "changedLines": 612,
+        "mapBuilds": 0,
+        "filterBuilds": 0,
+        "fullCompositions": 73,
+        "pointerPatches": 0,
+        "grid": [
+          174,
+          42
+        ],
+        "settings": {
+          "enabled": true,
+          "led": true,
+          "ledStrength": 0.12,
+          "ledPitch": 5,
+          "scanlines": true,
+          "scanlineStrength": 0.08,
+          "scanlinePitch": 8,
+          "vignette": true,
+          "vignetteStrength": 0.3,
+          "fisheye": false,
+          "fisheyeStrength": 0.08,
+          "bloom": false,
+          "bloomStrength": 1,
+          "bloomRadius": 8,
+          "bloomThreshold": 0.25
+        }
+      }
+    ],
+    "errors": [],
+    "applicationBundle": "/assets/computer-G4h4XRWv.js"
+  }
+}

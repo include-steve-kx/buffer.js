@@ -1,0 +1,382 @@
+{
+  "before": {
+    "date": "2026-12-02T03:45:38.409Z",
+    "method": "Headless Chrome,1676x963 CSS at DPR2,static application,105 synthetic pointer events at rAF cadence;15 warmup,90 handler/interval samples. Same current-user display configuration before/after. CDP counters cover all105 events and scheduled app work; no GPU or physical input-to-photon timing claim.",
+    "cases": [
+      {
+        "route": "/computer.html",
+        "fisheye": false,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.19999992847442627,
+          "p95Ms": 0.30000007152557373
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999932,
+          "p95Ms": 16.799999999999955
+        },
+        "appFrames": 2,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 106,
+          "RecalcStyleCount": 106,
+          "LayoutDuration": 0.005267,
+          "RecalcStyleDuration": 0.004081,
+          "TaskDuration": 0.076127
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": false,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999727
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 209,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.020751,
+          "RecalcStyleDuration": 0.008203,
+          "TaskDuration": 0.415709
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": true,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.30000007152557373
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999272
+        },
+        "appFrames": 3,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 106,
+          "RecalcStyleCount": 106,
+          "LayoutDuration": 0.006468999999999999,
+          "RecalcStyleDuration": 0.004741000000000002,
+          "TaskDuration": 0.08678699999999995
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": true,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 209,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.020949000000000002,
+          "RecalcStyleDuration": 0.008445999999999999,
+          "TaskDuration": 0.397826
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": false,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000045
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 107,
+          "RecalcStyleCount": 107,
+          "LayoutDuration": 0.003117,
+          "RecalcStyleDuration": 0.002428,
+          "TaskDuration": 0.48312900000000003
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": false,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.10000002384185791
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999727
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 209,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.017776,
+          "RecalcStyleDuration": 0.006736000000000001,
+          "TaskDuration": 0.5260909999999999
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": true,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 107,
+          "RecalcStyleCount": 107,
+          "LayoutDuration": 0.0031129999999999977,
+          "RecalcStyleDuration": 0.002353000000000001,
+          "TaskDuration": 0.46824
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": true,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "none",
+        "metrics": {
+          "LayoutCount": 209,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.017824,
+          "RecalcStyleDuration": 0.006656999999999998,
+          "TaskDuration": 0.4873820000000002
+        }
+      }
+    ]
+  },
+  "after": {
+    "date": "2026-12-02T04:00:22.906Z",
+    "method": "Headless Chrome,1676x963 CSS at DPR2,static application,105 synthetic pointer events at rAF cadence;15 warmup,90 handler/interval samples. Same current-user display configuration before/after. CDP counters cover all105 events and scheduled app work; no GPU or physical input-to-photon timing claim.",
+    "cases": [
+      {
+        "route": "/computer.html",
+        "fisheye": false,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.19999992847442627,
+          "p95Ms": 0.30000007152557373
+        },
+        "callbacks": {
+          "medianMs": 16.700000000000045,
+          "p95Ms": 16.700000000000045
+        },
+        "appFrames": 3,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 580.542, 648.5)",
+        "metrics": {
+          "LayoutCount": 3,
+          "RecalcStyleCount": 107,
+          "LayoutDuration": 0.000191,
+          "RecalcStyleDuration": 0.00585,
+          "TaskDuration": 0.079018
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": false,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000273
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 618.943, 648.5)",
+        "metrics": {
+          "LayoutCount": 104,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.019999,
+          "RecalcStyleDuration": 0.009302999999999999,
+          "TaskDuration": 0.350636
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": true,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.30000007152557373
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999272
+        },
+        "appFrames": 2,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 563.73, 659.547)",
+        "metrics": {
+          "LayoutCount": 1,
+          "RecalcStyleCount": 106,
+          "LayoutDuration": 0.0001439999999999983,
+          "RecalcStyleDuration": 0.006957,
+          "TaskDuration": 0.08326499999999998
+        }
+      },
+      {
+        "route": "/computer.html",
+        "fisheye": true,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 604.125, 659.985)",
+        "metrics": {
+          "LayoutCount": 104,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.020816,
+          "RecalcStyleDuration": 0.008986000000000004,
+          "TaskDuration": 0.343715
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": false,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.799999999999955
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 580.542, 648.5)",
+        "metrics": {
+          "LayoutCount": 3,
+          "RecalcStyleCount": 107,
+          "LayoutDuration": 0.000303,
+          "RecalcStyleDuration": 0.00329,
+          "TaskDuration": 0.452503
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": false,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.10000002384185791
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 618.943, 648.5)",
+        "metrics": {
+          "LayoutCount": 104,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.017929999999999998,
+          "RecalcStyleDuration": 0.007778,
+          "TaskDuration": 0.48476899999999995
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": true,
+        "motion": "within one cell",
+        "handler": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.10000002384185791
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.800000000000182
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 563.73, 659.547)",
+        "metrics": {
+          "LayoutCount": 2,
+          "RecalcStyleCount": 107,
+          "LayoutDuration": 0.00036600000000000174,
+          "RecalcStyleDuration": 0.003039,
+          "TaskDuration": 0.4735539999999999
+        }
+      },
+      {
+        "route": "/",
+        "fisheye": true,
+        "motion": "across cells",
+        "handler": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.10000002384185791
+        },
+        "callbacks": {
+          "medianMs": 16.699999999999818,
+          "p95Ms": 16.700000000000728
+        },
+        "appFrames": 104,
+        "mapBuilds": 0,
+        "cursorTransform": "matrix(1, 0, 0, 1, 604.125, 659.985)",
+        "metrics": {
+          "LayoutCount": 104,
+          "RecalcStyleCount": 209,
+          "LayoutDuration": 0.018174,
+          "RecalcStyleDuration": 0.0077,
+          "TaskDuration": 0.4830620000000001
+        }
+      }
+    ]
+  }
+}

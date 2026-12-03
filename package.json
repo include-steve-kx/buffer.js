@@ -1,0 +1,32 @@
+{
+  "name": "buffer-js",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Declarative, layered HTML character graphics and experiments",
+  "exports": "./src/index.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
+    "build": "vite build",
+    "test": "node scripts/test.mjs unit",
+    "test:browser": "node scripts/test.mjs browser",
+    "test:production": "node scripts/test.mjs production",
+    "test:all": "node --test tests/svg-input-bloom.test.js tests/cell-bloom.test.js tests/bloom-methods.test.js tests/window-interaction.test.js tests/account.test.js tests/core.test.js tests/computer.test.js tests/creative.test.js tests/display.test.js tests/menus.test.js tests/navigation.test.js tests/help.test.js tests/scrollbars.test.js tests/typography.test.js tests/test-runner.test.js tests/session.test.js tests/pointer-highlight.test.js tests/shuffle.test.js tests/login-return.test.js",
+    "test:browser:all": "playwright test",
+    "test:production:all": "npm run build && playwright test --config=playwright.production.config.js",
+    "verify:all": "npm run test:all && npm run test:production:all",
+    "verify": "npm run verify:all",
+    "benchmark": "node tests/benchmark.mjs",
+    "benchmark:bloom-methods": "node tests/benchmark-bloom-methods.mjs",
+    "benchmark:cell-bloom": "node tests/benchmark-cell-bloom.mjs",
+    "benchmark:svg-input-bloom": "node tests/benchmark-svg-input-bloom.mjs"
+  },
+  "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "quickjs-emscripten-core": "0.32.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "vite": "^8.4.0"
+  }
+}

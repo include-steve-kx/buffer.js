@@ -1,0 +1,1176 @@
+{
+  "date": "2026-12-03T02:23:29.878Z",
+  "viewport": [
+    1001,
+    777
+  ],
+  "dpr": 2,
+  "geometry": {
+    "points": [
+      {
+        "name": "Theme blue",
+        "color": "#10167d",
+        "background": {
+          "x": 279.7,
+          "y": 168
+        },
+        "halo": {
+          "x": 70.00000000000001,
+          "y": 168
+        },
+        "text": {
+          "x": 30.10000000000001,
+          "y": 84,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Middle gray",
+        "color": "#808080",
+        "background": {
+          "x": 606.0999999999999,
+          "y": 168
+        },
+        "halo": {
+          "x": 396.4,
+          "y": 168
+        },
+        "text": {
+          "x": 356.5,
+          "y": 84,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Dark green",
+        "color": "#07130c",
+        "background": {
+          "x": 932.5,
+          "y": 168
+        },
+        "halo": {
+          "x": 722.8,
+          "y": 168
+        },
+        "text": {
+          "x": 682.9000000000001,
+          "y": 84,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Light panel",
+        "color": "#bfc3cc",
+        "background": {
+          "x": 279.7,
+          "y": 420
+        },
+        "halo": {
+          "x": 70.00000000000001,
+          "y": 420
+        },
+        "text": {
+          "x": 30.10000000000001,
+          "y": 336,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Black",
+        "color": "#000000",
+        "background": {
+          "x": 606.0999999999999,
+          "y": 420
+        },
+        "halo": {
+          "x": 396.4,
+          "y": 420
+        },
+        "text": {
+          "x": 356.5,
+          "y": 336,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Theme purple",
+        "color": "#2d216b",
+        "background": {
+          "x": 932.5,
+          "y": 420
+        },
+        "halo": {
+          "x": 722.8,
+          "y": 420
+        },
+        "text": {
+          "x": 682.9000000000001,
+          "y": 336,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Red",
+        "color": "#ff0000",
+        "background": {
+          "x": 279.7,
+          "y": 672
+        },
+        "halo": {
+          "x": 70.00000000000001,
+          "y": 672
+        },
+        "text": {
+          "x": 30.10000000000001,
+          "y": 588,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Green",
+        "color": "#00ff00",
+        "background": {
+          "x": 606.0999999999999,
+          "y": 672
+        },
+        "halo": {
+          "x": 396.4,
+          "y": 672
+        },
+        "text": {
+          "x": 356.5,
+          "y": 588,
+          "width": 124.8,
+          "height": 21
+        }
+      },
+      {
+        "name": "Blue",
+        "color": "#0000ff",
+        "background": {
+          "x": 932.5,
+          "y": 672
+        },
+        "halo": {
+          "x": 722.8,
+          "y": 672
+        },
+        "text": {
+          "x": 682.9000000000001,
+          "y": 588,
+          "width": 124.8,
+          "height": 21
+        }
+      }
+    ],
+    "dpr": 2
+  },
+  "settings": {
+    "physicalSpread": 8,
+    "fisheye": false,
+    "otherMasks": false
+  },
+  "note": "Rendered screenshot samples from uniform panel interiors, 3 physical pixels outside a white block, and the darkest rasterized text stroke. PanelStrokeRatio is a rendered diagnostic, not a WCAG font/accessibility qualification. Screenshots taken after all timing runs.",
+  "visuals": [
+    {
+      "id": "off",
+      "bloom": false,
+      "method": "svg",
+      "strength": 1,
+      "threshold": 0.25,
+      "samples": [
+        {
+          "name": "Theme blue",
+          "input": "#10167d",
+          "background": [
+            16,
+            22,
+            125
+          ],
+          "halo": [
+            16,
+            22,
+            125
+          ],
+          "darkestTextLuminance": 0.02164646284144537,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Middle gray",
+          "input": "#808080",
+          "background": [
+            128,
+            128,
+            128
+          ],
+          "halo": [
+            128,
+            128,
+            128
+          ],
+          "darkestTextLuminance": 0.21586050011389923,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Dark green",
+          "input": "#07130c",
+          "background": [
+            7,
+            19,
+            12
+          ],
+          "halo": [
+            7,
+            19,
+            12
+          ],
+          "darkestTextLuminance": 0.005374600020577174,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Light panel",
+          "input": "#bfc3cc",
+          "background": [
+            191,
+            195,
+            204
+          ],
+          "halo": [
+            191,
+            195,
+            204
+          ],
+          "darkestTextLuminance": 0.014341625232924152,
+          "panelStrokeRatio": 9.242261527398673
+        },
+        {
+          "name": "Black",
+          "input": "#000000",
+          "background": [
+            0,
+            0,
+            0
+          ],
+          "halo": [
+            0,
+            0,
+            0
+          ],
+          "darkestTextLuminance": 0,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Theme purple",
+          "input": "#2d216b",
+          "background": [
+            45,
+            33,
+            107
+          ],
+          "halo": [
+            45,
+            33,
+            107
+          ],
+          "darkestTextLuminance": 0.02707138193123862,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Red",
+          "input": "#ff0000",
+          "background": [
+            255,
+            0,
+            0
+          ],
+          "halo": [
+            255,
+            0,
+            0
+          ],
+          "darkestTextLuminance": 0.2126,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Green",
+          "input": "#00ff00",
+          "background": [
+            0,
+            255,
+            0
+          ],
+          "halo": [
+            0,
+            255,
+            0
+          ],
+          "darkestTextLuminance": 0.7152,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Blue",
+          "input": "#0000ff",
+          "background": [
+            0,
+            0,
+            255
+          ],
+          "halo": [
+            0,
+            0,
+            255
+          ],
+          "darkestTextLuminance": 0.0722,
+          "panelStrokeRatio": 1
+        }
+      ]
+    },
+    {
+      "id": "original",
+      "bloom": true,
+      "method": "svg",
+      "strength": 1,
+      "threshold": 0.25,
+      "samples": [
+        {
+          "name": "Theme blue",
+          "input": "#10167d",
+          "background": [
+            16,
+            22,
+            125
+          ],
+          "halo": [
+            90,
+            96,
+            199
+          ],
+          "darkestTextLuminance": 0.02238321172583613,
+          "panelStrokeRatio": 0.9898215502348623
+        },
+        {
+          "name": "Middle gray",
+          "input": "#808080",
+          "background": [
+            128,
+            128,
+            128
+          ],
+          "halo": [
+            213,
+            213,
+            213
+          ],
+          "darkestTextLuminance": 0.21952619972926923,
+          "panelStrokeRatio": 0.9863994683297873
+        },
+        {
+          "name": "Dark green",
+          "input": "#07130c",
+          "background": [
+            7,
+            19,
+            12
+          ],
+          "halo": [
+            81,
+            93,
+            86
+          ],
+          "darkestTextLuminance": 0.005809940628287501,
+          "panelStrokeRatio": 0.9921995866182722
+        },
+        {
+          "name": "Light panel",
+          "input": "#bfc3cc",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "halo": [
+            255,
+            255,
+            255
+          ],
+          "darkestTextLuminance": 0.07941838592198566,
+          "panelStrokeRatio": 8.11322125924942
+        },
+        {
+          "name": "Black",
+          "input": "#000000",
+          "background": [
+            0,
+            0,
+            0
+          ],
+          "halo": [
+            85,
+            85,
+            85
+          ],
+          "darkestTextLuminance": 0.0003035269835488375,
+          "panelStrokeRatio": 0.9939660894225547
+        },
+        {
+          "name": "Theme purple",
+          "input": "#2d216b",
+          "background": [
+            45,
+            33,
+            107
+          ],
+          "halo": [
+            119,
+            107,
+            181
+          ],
+          "darkestTextLuminance": 0.028076067401805748,
+          "panelStrokeRatio": 0.9871319662477788
+        },
+        {
+          "name": "Red",
+          "input": "#ff0000",
+          "background": [
+            255,
+            0,
+            0
+          ],
+          "halo": [
+            255,
+            74,
+            74
+          ],
+          "darkestTextLuminance": 0.21283899714684637,
+          "panelStrokeRatio": 0.9990907089532347
+        },
+        {
+          "name": "Green",
+          "input": "#00ff00",
+          "background": [
+            0,
+            255,
+            0
+          ],
+          "halo": [
+            133,
+            255,
+            133
+          ],
+          "darkestTextLuminance": 0.7162470692858887,
+          "panelStrokeRatio": 0.9986335095717044
+        },
+        {
+          "name": "Blue",
+          "input": "#0000ff",
+          "background": [
+            0,
+            0,
+            255
+          ],
+          "halo": [
+            74,
+            74,
+            255
+          ],
+          "darkestTextLuminance": 0.0724816123353366,
+          "panelStrokeRatio": 0.9977007786722664
+        }
+      ]
+    },
+    {
+      "id": "original-zero-threshold",
+      "bloom": true,
+      "method": "svg",
+      "strength": 1,
+      "threshold": 0,
+      "samples": [
+        {
+          "name": "Theme blue",
+          "input": "#10167d",
+          "background": [
+            16,
+            22,
+            128
+          ],
+          "halo": [
+            92,
+            98,
+            202
+          ],
+          "darkestTextLuminance": 0.023668452304940954,
+          "panelStrokeRatio": 0.983119692571992
+        },
+        {
+          "name": "Middle gray",
+          "input": "#808080",
+          "background": [
+            156,
+            156,
+            156
+          ],
+          "halo": [
+            236,
+            236,
+            236
+          ],
+          "darkestTextLuminance": 0.33716361504833037,
+          "panelStrokeRatio": 0.9878292315729028
+        },
+        {
+          "name": "Dark green",
+          "input": "#07130c",
+          "background": [
+            7,
+            19,
+            12
+          ],
+          "halo": [
+            81,
+            93,
+            86
+          ],
+          "darkestTextLuminance": 0.005809940628287501,
+          "panelStrokeRatio": 0.9921995866182722
+        },
+        {
+          "name": "Light panel",
+          "input": "#bfc3cc",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "halo": [
+            255,
+            255,
+            255
+          ],
+          "darkestTextLuminance": 0.13394586241893147,
+          "panelStrokeRatio": 5.708201240257609
+        },
+        {
+          "name": "Black",
+          "input": "#000000",
+          "background": [
+            0,
+            0,
+            0
+          ],
+          "halo": [
+            85,
+            85,
+            85
+          ],
+          "darkestTextLuminance": 0.0003035269835488375,
+          "panelStrokeRatio": 0.9939660894225547
+        },
+        {
+          "name": "Theme purple",
+          "input": "#2d216b",
+          "background": [
+            45,
+            33,
+            110
+          ],
+          "halo": [
+            122,
+            110,
+            184
+          ],
+          "darkestTextLuminance": 0.030378281142966007,
+          "panelStrokeRatio": 0.9668520260042687
+        },
+        {
+          "name": "Red",
+          "input": "#ff0000",
+          "background": [
+            255,
+            0,
+            0
+          ],
+          "halo": [
+            255,
+            93,
+            93
+          ],
+          "darkestTextLuminance": 0.2142729800279245,
+          "panelStrokeRatio": 0.993669500272984
+        },
+        {
+          "name": "Green",
+          "input": "#00ff00",
+          "background": [
+            0,
+            255,
+            0
+          ],
+          "halo": [
+            139,
+            255,
+            139
+          ],
+          "darkestTextLuminance": 0.7162470692858887,
+          "panelStrokeRatio": 0.9986335095717044
+        },
+        {
+          "name": "Blue",
+          "input": "#0000ff",
+          "background": [
+            0,
+            0,
+            255
+          ],
+          "halo": [
+            81,
+            81,
+            255
+          ],
+          "darkestTextLuminance": 0.07332644934134644,
+          "panelStrokeRatio": 0.990866117143869
+        }
+      ]
+    },
+    {
+      "id": "soft",
+      "bloom": true,
+      "method": "svg-glow",
+      "strength": 1,
+      "threshold": 0.25,
+      "samples": [
+        {
+          "name": "Theme blue",
+          "input": "#10167d",
+          "background": [
+            29,
+            44,
+            250
+          ],
+          "halo": [
+            158,
+            165,
+            255
+          ],
+          "darkestTextLuminance": 0.09536728158004787,
+          "panelStrokeRatio": 0.9606496318627922
+        },
+        {
+          "name": "Middle gray",
+          "input": "#808080",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "halo": [
+            255,
+            255,
+            255
+          ],
+          "darkestTextLuminance": 1,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Dark green",
+          "input": "#07130c",
+          "background": [
+            20,
+            41,
+            25
+          ],
+          "halo": [
+            148,
+            162,
+            154
+          ],
+          "darkestTextLuminance": 0.022912863193683644,
+          "panelStrokeRatio": 0.9332764552093376
+        },
+        {
+          "name": "Light panel",
+          "input": "#bfc3cc",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "halo": [
+            255,
+            255,
+            255
+          ],
+          "darkestTextLuminance": 0.5312601756834,
+          "panelStrokeRatio": 1.806419988717604
+        },
+        {
+          "name": "Black",
+          "input": "#000000",
+          "background": [
+            0,
+            0,
+            0
+          ],
+          "halo": [
+            150,
+            150,
+            150
+          ],
+          "darkestTextLuminance": 0.003035269835488375,
+          "panelStrokeRatio": 0.9427688433583243
+        },
+        {
+          "name": "Theme purple",
+          "input": "#2d216b",
+          "background": [
+            91,
+            67,
+            213
+          ],
+          "halo": [
+            192,
+            177,
+            255
+          ],
+          "darkestTextLuminance": 0.11615040807692409,
+          "panelStrokeRatio": 0.9655439634126518
+        },
+        {
+          "name": "Red",
+          "input": "#ff0000",
+          "background": [
+            255,
+            0,
+            0
+          ],
+          "halo": [
+            255,
+            140,
+            140
+          ],
+          "darkestTextLuminance": 0.21498997146846355,
+          "panelStrokeRatio": 0.9909808984271393
+        },
+        {
+          "name": "Green",
+          "input": "#00ff00",
+          "background": [
+            0,
+            255,
+            0
+          ],
+          "halo": [
+            150,
+            255,
+            150
+          ],
+          "darkestTextLuminance": 0.7160644448491471,
+          "panelStrokeRatio": 0.9988715768562821
+        },
+        {
+          "name": "Blue",
+          "input": "#0000ff",
+          "background": [
+            0,
+            0,
+            255
+          ],
+          "halo": [
+            140,
+            140,
+            255
+          ],
+          "darkestTextLuminance": 0.07501612335336612,
+          "panelStrokeRatio": 0.9774739187408158
+        }
+      ]
+    },
+    {
+      "id": "soft-quarter-strength",
+      "bloom": true,
+      "method": "svg-glow",
+      "strength": 0.25,
+      "threshold": 0.25,
+      "samples": [
+        {
+          "name": "Theme blue",
+          "input": "#10167d",
+          "background": [
+            19,
+            27,
+            156
+          ],
+          "halo": [
+            52,
+            58,
+            169
+          ],
+          "darkestTextLuminance": 0.03438459160945026,
+          "panelStrokeRatio": 0.9862716530682315
+        },
+        {
+          "name": "Middle gray",
+          "input": "#808080",
+          "background": [
+            160,
+            160,
+            160
+          ],
+          "halo": [
+            174,
+            174,
+            174
+          ],
+          "darkestTextLuminance": 0.35153259950043936,
+          "panelStrokeRatio": 1
+        },
+        {
+          "name": "Dark green",
+          "input": "#07130c",
+          "background": [
+            10,
+            24,
+            15
+          ],
+          "halo": [
+            42,
+            55,
+            48
+          ],
+          "darkestTextLuminance": 0.008574224163149107,
+          "panelStrokeRatio": 0.9820509620740084
+        },
+        {
+          "name": "Light panel",
+          "input": "#bfc3cc",
+          "background": [
+            239,
+            244,
+            255
+          ],
+          "halo": [
+            244,
+            249,
+            255
+          ],
+          "darkestTextLuminance": 0.06454707205946855,
+          "panelStrokeRatio": 8.317287193602604
+        },
+        {
+          "name": "Black",
+          "input": "#000000",
+          "background": [
+            0,
+            0,
+            0
+          ],
+          "halo": [
+            37,
+            37,
+            37
+          ],
+          "darkestTextLuminance": 0.000607053967097675,
+          "panelStrokeRatio": 0.9880045582678582
+        },
+        {
+          "name": "Theme purple",
+          "input": "#2d216b",
+          "background": [
+            57,
+            41,
+            134
+          ],
+          "halo": [
+            82,
+            69,
+            149
+          ],
+          "darkestTextLuminance": 0.042470163182227516,
+          "panelStrokeRatio": 0.9924243122078913
+        },
+        {
+          "name": "Red",
+          "input": "#ff0000",
+          "background": [
+            255,
+            0,
+            0
+          ],
+          "halo": [
+            255,
+            35,
+            35
+          ],
+          "darkestTextLuminance": 0.21307799429369273,
+          "panelStrokeRatio": 0.9981830700246289
+        },
+        {
+          "name": "Green",
+          "input": "#00ff00",
+          "background": [
+            0,
+            255,
+            0
+          ],
+          "halo": [
+            37,
+            255,
+            37
+          ],
+          "darkestTextLuminance": 0.7153728889698293,
+          "panelStrokeRatio": 0.999774111452965
+        },
+        {
+          "name": "Blue",
+          "input": "#0000ff",
+          "background": [
+            0,
+            0,
+            255
+          ],
+          "halo": [
+            35,
+            35,
+            255
+          ],
+          "darkestTextLuminance": 0.07276322467067323,
+          "panelStrokeRatio": 0.9954121059284314
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "alphaProbe": {
+    "date": "2026-12-03T02:25:31.188Z",
+    "viewport": [
+      800,
+      400
+    ],
+    "dpr": 2,
+    "note": "Same white rectangle over the same visually black stage; only the filtered source background changes between transparent and opaque black. Both methods agree within two 8-bit steps with a transparent source. No LED, lens, scanline or vignette.",
+    "cases": [
+      {
+        "opaque": false,
+        "method": "svg",
+        "samples": [
+          {
+            "offset": 1,
+            "rgb": [
+              109,
+              109,
+              109
+            ]
+          },
+          {
+            "offset": 3,
+            "rgb": [
+              85,
+              85,
+              85
+            ]
+          },
+          {
+            "offset": 6,
+            "rgb": [
+              53,
+              53,
+              53
+            ]
+          },
+          {
+            "offset": 12,
+            "rgb": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "offset": 24,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 40,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "opaque": false,
+        "method": "svg-glow",
+        "samples": [
+          {
+            "offset": 1,
+            "rgb": [
+              109,
+              109,
+              109
+            ]
+          },
+          {
+            "offset": 3,
+            "rgb": [
+              85,
+              85,
+              85
+            ]
+          },
+          {
+            "offset": 6,
+            "rgb": [
+              53,
+              53,
+              53
+            ]
+          },
+          {
+            "offset": 12,
+            "rgb": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "offset": 24,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 40,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "opaque": true,
+        "method": "svg",
+        "samples": [
+          {
+            "offset": 1,
+            "rgb": [
+              109,
+              109,
+              109
+            ]
+          },
+          {
+            "offset": 3,
+            "rgb": [
+              85,
+              85,
+              85
+            ]
+          },
+          {
+            "offset": 6,
+            "rgb": [
+              53,
+              53,
+              53
+            ]
+          },
+          {
+            "offset": 12,
+            "rgb": [
+              15,
+              15,
+              15
+            ]
+          },
+          {
+            "offset": 24,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 40,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "opaque": true,
+        "method": "svg-glow",
+        "samples": [
+          {
+            "offset": 1,
+            "rgb": [
+              175,
+              175,
+              175
+            ]
+          },
+          {
+            "offset": 3,
+            "rgb": [
+              156,
+              156,
+              156
+            ]
+          },
+          {
+            "offset": 6,
+            "rgb": [
+              126,
+              126,
+              126
+            ]
+          },
+          {
+            "offset": 12,
+            "rgb": [
+              69,
+              69,
+              69
+            ]
+          },
+          {
+            "offset": 24,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 40,
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

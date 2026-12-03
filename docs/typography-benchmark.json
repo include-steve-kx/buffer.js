@@ -1,0 +1,428 @@
+{
+  "label": "current",
+  "measuredAt": "2026-12-02T21:05:16.735Z",
+  "cpu": "Apple M1 Max",
+  "method": "Installed headless Chrome, production bundle, fresh context per route/viewport, DPR 1. Twelve warmups and 100 samples. CPU composition, DOM update and forced layout; excludes paint/presentation, input latency and FPS claims. Display effects, idle and motion disabled for measurement. Playground is a frozen XYZ scene; desktop scenes advance a paused XYZ clock by 1/60 second per sample. First selection timings include font validation/loading and display-layout settlement, with the default font already used at startup. Font families share the requested size; their differing cell counts are intentional.",
+  "cases": [
+    {
+      "route": "/",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 18.699999928474426,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.3000000715255737,
+          "p95Ms": 2.600000023841858,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 480,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 10.700000047683716,
+          "warmSwitchP95Ms": 14.799999952316284,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 30.899999976158142,
+          "grid": [
+            180,
+            47
+          ],
+          "cell": [
+            8,
+            20
+          ],
+          "medianMs": 2.899999976158142,
+          "p95Ms": 3.200000047683716,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 519,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 12.5,
+          "warmSwitchP95Ms": 13.899999976158142,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 22.200000047683716,
+          "grid": [
+            140,
+            47
+          ],
+          "cell": [
+            10.24,
+            20
+          ],
+          "medianMs": 2.200000047683716,
+          "p95Ms": 2.4000000953674316,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 497,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 11.799999952316284,
+          "warmSwitchP95Ms": 16.200000047683716,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 4.100000023841858,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.40000009536743164,
+          "p95Ms": 0.7000000476837158,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 219,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.5999999046325684,
+          "warmSwitchP95Ms": 4.300000071525574,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 11.300000071525574,
+          "grid": [
+            32,
+            27
+          ],
+          "cell": [
+            12,
+            30
+          ],
+          "medianMs": 0.40000009536743164,
+          "p95Ms": 0.6000000238418579,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 230,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.8000000715255737,
+          "warmSwitchP95Ms": 4.899999976158142,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 10.299999952316284,
+          "grid": [
+            25,
+            27
+          ],
+          "cell": [
+            15.36,
+            30
+          ],
+          "medianMs": 0.30000007152557373,
+          "p95Ms": 0.5,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 228,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.4000000953674316,
+          "warmSwitchP95Ms": 6.300000071525574,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    },
+    {
+      "route": "/computer.html",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 12,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.9000000953674316,
+          "p95Ms": 3.6999999284744263,
+          "samples": 100,
+          "medianLineWrites": 6,
+          "spans": 372,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 11.300000071525574,
+          "warmSwitchP95Ms": 14.200000047683716,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 27.40000009536743,
+          "grid": [
+            180,
+            47
+          ],
+          "cell": [
+            8,
+            20
+          ],
+          "medianMs": 3.399999976158142,
+          "p95Ms": 4.100000023841858,
+          "samples": 100,
+          "medianLineWrites": 7,
+          "spans": 622,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 12.699999928474426,
+          "warmSwitchP95Ms": 16.299999952316284,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 25.700000047683716,
+          "grid": [
+            140,
+            47
+          ],
+          "cell": [
+            10.24,
+            20
+          ],
+          "medianMs": 2.700000047683716,
+          "p95Ms": 3.399999976158142,
+          "samples": 100,
+          "medianLineWrites": 5,
+          "spans": 367,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 11.699999928474426,
+          "warmSwitchP95Ms": 14.899999976158142,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    },
+    {
+      "route": "/computer.html",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 3.5,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.5,
+          "p95Ms": 0.7000000476837158,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 151,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.600000023841858,
+          "warmSwitchP95Ms": 4.099999904632568,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 17.200000047683716,
+          "grid": [
+            32,
+            27
+          ],
+          "cell": [
+            12,
+            30
+          ],
+          "medianMs": 0.5,
+          "p95Ms": 0.8000000715255737,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 277,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 4.100000023841858,
+          "warmSwitchP95Ms": 5.700000047683716,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 10.600000023841858,
+          "grid": [
+            25,
+            27
+          ],
+          "cell": [
+            15.36,
+            30
+          ],
+          "medianMs": 0.30000007152557373,
+          "p95Ms": 0.5,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 170,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.3000000715255737,
+          "warmSwitchP95Ms": 6.799999952316284,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    },
+    {
+      "route": "/playroom.html",
+      "width": 1440,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 16.299999952316284,
+          "grid": [
+            150,
+            45
+          ],
+          "cell": [
+            9.6,
+            21
+          ],
+          "medianMs": 2.9000000953674316,
+          "p95Ms": 3.5999999046325684,
+          "samples": 100,
+          "medianLineWrites": 6,
+          "spans": 372,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 12,
+          "warmSwitchP95Ms": 15,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 24.300000071525574,
+          "grid": [
+            180,
+            47
+          ],
+          "cell": [
+            8,
+            20
+          ],
+          "medianMs": 3.399999976158142,
+          "p95Ms": 4.100000023841858,
+          "samples": 100,
+          "medianLineWrites": 7,
+          "spans": 622,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 12.600000023841858,
+          "warmSwitchP95Ms": 16.800000071525574,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 23.700000047683716,
+          "grid": [
+            140,
+            47
+          ],
+          "cell": [
+            10.24,
+            20
+          ],
+          "medianMs": 2.600000023841858,
+          "p95Ms": 3.100000023841858,
+          "samples": 100,
+          "medianLineWrites": 5,
+          "spans": 367,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 11.399999976158142,
+          "warmSwitchP95Ms": 17.699999928474426,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    },
+    {
+      "route": "/playroom.html",
+      "width": 390,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "font": "ibm-plex-mono",
+          "switchMs": 8.199999928474426,
+          "grid": [
+            27,
+            26
+          ],
+          "cell": [
+            14.4,
+            31
+          ],
+          "medianMs": 0.5,
+          "p95Ms": 0.7999999523162842,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 151,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 3.700000047683716,
+          "warmSwitchP95Ms": 7.399999976158142,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "iosevka-fixed",
+          "switchMs": 19.799999952316284,
+          "grid": [
+            32,
+            27
+          ],
+          "cell": [
+            12,
+            30
+          ],
+          "medianMs": 0.5,
+          "p95Ms": 0.8000000715255737,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 277,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 4.5,
+          "warmSwitchP95Ms": 6.600000023841858,
+          "measurementsDuringWarmSwitches": 0
+        },
+        {
+          "font": "turret-road",
+          "switchMs": 19.90000009536743,
+          "grid": [
+            25,
+            27
+          ],
+          "cell": [
+            15.36,
+            30
+          ],
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.6000000238418579,
+          "samples": 100,
+          "medianLineWrites": 0,
+          "spans": 170,
+          "measurementsDuringRendering": 0,
+          "warmSwitchMedianMs": 4,
+          "warmSwitchP95Ms": 5.100000023841858,
+          "measurementsDuringWarmSwitches": 0
+        }
+      ]
+    }
+  ]
+}

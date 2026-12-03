@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-02",
+  "cpu": "Apple M1 Max",
+  "beforeSource": "c2eeb12e92f5c4d3382d6cb85058138bc728d4fc",
+  "before": {
+    "label": "before",
+    "measuredAt": "2026-12-02T06:30:35.517Z",
+    "method": "Installed headless Chrome, production preview, fresh contexts. Twelve warmups and 100 samples per fixture. CPU character composition, DOM update and forced layout; excludes paint/presentation and input latency. Display filters and idle/motion are disabled in fixtures only. Static windows retain identical content; Genie samples 10-455ms of a 480ms transition. Narrow viewport uses the same computer, not mobile hardware.",
+    "cases": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "characterSize": 16,
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "grid": [
+          150,
+          45
+        ],
+        "results": [
+          {
+            "name": "1 static window",
+            "medianMs": 1.2999999523162842,
+            "p95Ms": 1.600000023841858,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 189
+          },
+          {
+            "name": "1 Genie window",
+            "medianMs": 1.7000000476837158,
+            "p95Ms": 2.5,
+            "medianLineWrites": 10,
+            "samples": 100,
+            "spans": 189
+          },
+          {
+            "name": "6 static windows",
+            "medianMs": 3.4000000953674316,
+            "p95Ms": 3.799999952316284,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 261
+          },
+          {
+            "name": "6 Genie windows",
+            "medianMs": 3.899999976158142,
+            "p95Ms": 5.399999976158142,
+            "medianLineWrites": 11,
+            "samples": 100,
+            "spans": 261
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "characterSize": 24,
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "grid": [
+          27,
+          26
+        ],
+        "results": [
+          {
+            "name": "1 static window",
+            "medianMs": 0.30000007152557373,
+            "p95Ms": 0.5,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 78
+          },
+          {
+            "name": "1 Genie window",
+            "medianMs": 0.5,
+            "p95Ms": 0.8999999761581421,
+            "medianLineWrites": 4,
+            "samples": 100,
+            "spans": 96
+          },
+          {
+            "name": "6 static windows",
+            "medianMs": 0.9000000953674316,
+            "p95Ms": 1.2000000476837158,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 78
+          },
+          {
+            "name": "6 Genie windows",
+            "medianMs": 1.100000023841858,
+            "p95Ms": 1.7000000476837158,
+            "medianLineWrites": 4,
+            "samples": 100,
+            "spans": 96
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "label": "after",
+    "measuredAt": "2026-12-02T06:36:46.763Z",
+    "method": "Installed headless Chrome, production preview, fresh contexts. Twelve warmups and 100 samples per fixture. CPU character composition, DOM update and forced layout; excludes paint/presentation and input latency. Display filters and idle/motion are disabled in fixtures only. Static windows retain identical content; Genie samples 10-455ms of a 480ms transition. Narrow viewport uses the same computer, not mobile hardware.",
+    "cases": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 960
+        },
+        "characterSize": 16,
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "grid": [
+          150,
+          45
+        ],
+        "results": [
+          {
+            "name": "1 static window",
+            "medianMs": 1.2000000476837158,
+            "p95Ms": 1.5,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 189
+          },
+          {
+            "name": "1 Genie window",
+            "medianMs": 1.600000023841858,
+            "p95Ms": 2.299999952316284,
+            "medianLineWrites": 10,
+            "samples": 100,
+            "spans": 189
+          },
+          {
+            "name": "6 static windows",
+            "medianMs": 3.100000023841858,
+            "p95Ms": 3.5,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 262
+          },
+          {
+            "name": "6 Genie windows",
+            "medianMs": 3.600000023841858,
+            "p95Ms": 5,
+            "medianLineWrites": 12,
+            "samples": 100,
+            "spans": 262
+          }
+        ]
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "characterSize": 24,
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "grid": [
+          27,
+          26
+        ],
+        "results": [
+          {
+            "name": "1 static window",
+            "medianMs": 0.30000007152557373,
+            "p95Ms": 0.5999999046325684,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 78
+          },
+          {
+            "name": "1 Genie window",
+            "medianMs": 0.40000009536743164,
+            "p95Ms": 0.8000000715255737,
+            "medianLineWrites": 4,
+            "samples": 100,
+            "spans": 96
+          },
+          {
+            "name": "6 static windows",
+            "medianMs": 0.8000000715255737,
+            "p95Ms": 1.2000000476837158,
+            "medianLineWrites": 0,
+            "samples": 100,
+            "spans": 78
+          },
+          {
+            "name": "6 Genie windows",
+            "medianMs": 1,
+            "p95Ms": 1.600000023841858,
+            "medianLineWrites": 4,
+            "samples": 100,
+            "spans": 96
+          }
+        ]
+      }
+    ]
+  }
+}
