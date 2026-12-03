@@ -176,6 +176,41 @@ test('pending HTML preparation follows resize and disposal cancels its lens with
   expect(end).toEqual({result:null,children:0});
 });
 
+test('queued font changes retain only the active atlas and latest IME preparation',async({page})=>{
+  await fixture(page);
+  await page.evaluate(()=>{
+    const r=fixture.display.renderer,prepare=r.prepareTypography.bind(r);window.atlasTracking={live:0,peak:0,created:0};
+    r.prepareTypography=(...args)=>{const a=prepare(...args);if(a){atlasTracking.created++;atlasTracking.live++;atlasTracking.peak=Math.max(atlasTracking.peak,atlasTracking.live);const dispose=a.dispose.bind(a);a.dispose=()=>{if(!a.disposed)atlasTracking.live--;dispose();};}return a;};
+    fixture.element.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));window.queuedFonts=[];
+  });
+  for(const [index,size] of [18,20,22].entries()){
+    await page.evaluate(size=>{queuedFonts.push(fixture.setTypography({size}));},size);
+    await page.waitForFunction(n=>atlasTracking.created===n&&fixture.compositionWaiters.size>0,index+1);
+  }
+  const result=await page.evaluate(async()=>{
+    const sequential={...atlasTracking};fixture.element.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));await Promise.all(queuedFonts);
+    fixture.element.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));atlasTracking.peak=atlasTracking.live;const before=atlasTracking.created;
+    const parallel=[18,20,24].map(size=>fixture.setTypography({size}));
+    while(!fixture.compositionWaiters.size)await new Promise(r=>setTimeout(r,0));
+    const burst={created:atlasTracking.created-before,peak:atlasTracking.peak};
+    fixture.element.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));await Promise.all(parallel);fixture.buffer.draw();
+    const error=fixture.display.renderer.gl.getError(),size=fixture.typography.size;fixture.dispose();return{sequential,burst,error,size,live:atlasTracking.live};
+  });
+  expect(result.sequential.live).toBe(1);expect(result.sequential.peak).toBe(1);
+  expect(result.burst.created).toBe(1);expect(result.burst.peak).toBe(2);expect(result.error).toBe(0);expect(result.size).toBe(24);expect(result.live).toBe(0);
+});
+
+test('the original readiness promise waits for HTML after initial font preparation fails',async({page})=>{
+  await fixture(page);
+  const result=await page.evaluate(async()=>{
+    const Type=fixture.constructor,host=fixture.element;fixture.dispose();host.replaceChildren();
+    const load=FontFace.prototype.load;FontFace.prototype.load=()=>Promise.reject(Error('Forced initial font failure'));
+    const s=new Type(host,{renderer:'webgl2',font:'turret-road',fontSize:18});const originalReady=s.rendererReady;
+    try{return await originalReady;}finally{FontFace.prototype.load=load;s.dispose();}
+  });
+  expect(result).toMatchObject({requested:'webgl2',effective:'html',ready:true});expect(result.fallbackReason).toContain('Forced initial font failure');
+});
+
 test.describe('Retina typography',()=>{
   test.use({viewport:{width:1001,height:777},deviceScaleFactor:2});
   test('rendered glyph coverage and baselines match the HTML reference',async({page})=>{

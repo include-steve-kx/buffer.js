@@ -53,3 +53,14 @@ test('superseded and disposed typography preparations release GPU resources',asy
   assert.deepEqual(released,[200]);assert.deepEqual(commits,[400]);
   const d=c.set({weight:500});c.dispose();pending[2]();await d;assert.deepEqual(released,[200,500]);
 });
+
+test('superseding or disposing a font request releases resources before composition ends',async()=>{
+  const gates=[],released=[],commits=[];
+  const c=new TypographyController({prepare:async value=>({dispose:()=>released.push(value.weight)}),beforeCommit:()=>new Promise(resolve=>gates.push(resolve)),commit:value=>commits.push(value.weight)});
+  const a=c.set({weight:200});await new Promise(setImmediate);assert.equal(gates.length,1);
+  const b=c.set({weight:400});assert.deepEqual(released,[200]);
+  await new Promise(setImmediate);assert.equal(gates.length,2);
+  c.dispose();assert.deepEqual(released,[200,400]);
+  for(const resolve of gates)resolve();await Promise.all([a,b]);
+  assert.deepEqual(released,[200,400]);assert.deepEqual(commits,[]);
+});

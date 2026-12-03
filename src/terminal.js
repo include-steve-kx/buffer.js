@@ -46,9 +46,9 @@ export class TerminalScreen {
     this.onTypographyCommit = onTypographyCommit;
     this.fonts = fonts; this.composing = false; this.compositionWaiters = new Set();
     this.typographyController = new TypographyController({ initial: { font: this.fontId, size: fontSize, weight: fontWeight },
-      prepare: async value => {
+      prepare: async (value, request) => {
         const metrics=await prepareTypography(value,element.ownerDocument),display=this.display;
-        if(this.disposed)return metrics;
+        if(this.disposed||request?.isCurrent()===false)return metrics;
         const resource={display,atlas:display.kind==='webgl2'?display.prepareTypography(value):null};
         return {...metrics,resource,dispose(){resource.atlas?.dispose();resource.atlas=null;}};
       },
@@ -106,7 +106,7 @@ export class TerminalScreen {
       if(this.disposed)return null;
       if(this.fallbackReason)this.display.status='WebGL unavailable; using HTML. '+this.fallbackReason;
       this.onRendererChange(this.rendererInfo);return this.rendererInfo;
-    }).catch(error=>{this.fallback(error);return this.rendererInfo;});
+    }).catch(error=>{if(this.disposed)return null;this.fallback(error);return this.rendererReady;});
   }
   createDisplay(name) {
     if(name==='webgl2')try {

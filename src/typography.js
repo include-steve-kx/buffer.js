@@ -49,16 +49,20 @@ export class TypographyController {
   constructor({ initial = defaultTypography, prepare = prepareTypography, beforeCommit = async () => {}, commit = () => {} } = {}) {
     this.current = Object.freeze(resolveTypography(initial)); this.requested = this.current;
     this.prepare = prepare; this.beforeCommit = beforeCommit; this.commit = commit; this.serial = 0; this.pending = false; this.error = ""; this.disposed = false;
+    this.releasePrepared = null;
   }
   async set(patch) {
     if (this.disposed) return null;
     const next = Object.freeze(resolveTypography(patch, this.requested)), serial = ++this.serial;
+    this.releasePrepared?.(); this.releasePrepared = null;
     this.requested = next; this.pending = true; this.error = "";
     if (this.committed && ["font", "size", "weight"].every(key => next[key] === this.current[key])) { this.pending = false; return this.current; }
     let prepared;
+    const release = () => { prepared?.dispose?.(); prepared = null; };
     try {
-      const metrics = prepared = await this.prepare(next);
+      const metrics = prepared = await this.prepare(next, { isCurrent: () => !this.disposed && serial === this.serial });
       if (this.disposed || serial !== this.serial) return null;
+      this.releasePrepared = release;
       await this.beforeCommit(next);
       if (this.disposed || serial !== this.serial) return null;
       this.commit(next, metrics); prepared = null; this.current = next; this.committed = true; return next;
@@ -66,7 +70,7 @@ export class TypographyController {
       if (this.disposed || serial !== this.serial) return null;
       this.requested = this.current; this.error = `Could not load ${fontById(next.font).name}. Choose it again to retry. ${error.message}`;
       throw Error(this.error);
-    } finally { prepared?.dispose?.(); if (serial === this.serial) this.pending = false; }
+    } finally { release(); if (this.releasePrepared === release) this.releasePrepared = null; if (serial === this.serial) this.pending = false; }
   }
-  dispose() { this.disposed = true; this.serial++; this.pending = false; }
+  dispose() { this.disposed = true; this.serial++; this.pending = false; this.releasePrepared?.(); this.releasePrepared = null; }
 }
