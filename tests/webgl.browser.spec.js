@@ -94,6 +94,24 @@ test('unavailable WebGL falls back to HTML without changing the requested backen
   expect(await page.locator('[data-buffer-y]').count()).toBeGreaterThan(0);
 });
 
+test('shader failure releases its context, preserves the requested backend and remains retryable',async({page})=>{
+  await page.addInitScript(()=>{
+    window.failShaders=true;window.failedContextsReleased=0;const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind,...args){
+      const gl=get.call(this,kind,...args);if(kind==='webgl2'&&gl&&!gl.testPatched){
+        gl.testPatched=true;const parameter=gl.getShaderParameter.bind(gl),log=gl.getShaderInfoLog.bind(gl),extension=gl.getExtension.bind(gl);
+        gl.getShaderParameter=(s,p)=>failShaders&&p===gl.COMPILE_STATUS?false:parameter(s,p);
+        gl.getShaderInfoLog=s=>failShaders?'Test shader initialization failed':log(s);
+        gl.getExtension=name=>{const e=extension(name);return name==='WEBGL_lose_context'&&e?{loseContext(){failedContextsReleased++;e.loseContext();},restoreContext:()=>e.restoreContext()}:e;};
+      }return gl;
+    };
+  });
+  await ready(page);expect(await page.evaluate(()=>bufferComputer.screen.rendererInfo)).toMatchObject({requested:'webgl2',effective:'html',fallbackReason:'Test shader initialization failed'});
+  expect(await page.evaluate(()=>failedContextsReleased)).toBe(1);
+  await page.evaluate(async()=>{failShaders=false;await bufferComputer.screen.setRenderer('webgl2');bufferComputer.render();});
+  expect(await page.evaluate(()=>bufferComputer.screen.rendererInfo)).toMatchObject({effective:'webgl2',ready:true,fallbackReason:''});
+});
+
 test('rapid font and backend changes preserve the latest request and release old presentations',async({page})=>{
   await fixture(page);
   const r=await page.evaluate(async()=>{

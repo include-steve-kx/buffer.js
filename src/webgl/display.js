@@ -8,7 +8,14 @@ export class WebGLDisplaySurface {
     this.status='';this.builds=this.filterBuilds=0;this.activated=false;this.activeMethod='none';this.kind='webgl2';
     this.canvas=stage.ownerDocument.createElement('canvas');this.canvas.className='terminal-webgl';this.canvas.setAttribute('aria-hidden','true');
     this.canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    this.presentation=this.canvas;this.renderer=new WebGLCellRenderer(this.canvas,stage);
+    this.presentation=this.canvas;
+    try {this.renderer=new WebGLCellRenderer(this.canvas,stage);}
+    catch(error){
+      // No surface owns this context yet. Release it even when shader/program
+      // initialization fails, rather than depending on detached-canvas GC.
+      try {this.canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}
+      throw error;
+    }
     this.contextLost=e=>{
       e.preventDefault();this.lost=true;this.renderer.contextEpoch.invalid=true;this.status='Restoring WebGL';this.onChange();
       this.restoreTimer=setTimeout(()=>{if(this.lost&&!this.destroyed)this.onFailure(Error('WebGL context could not be restored.'));},1500);

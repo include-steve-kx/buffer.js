@@ -34,7 +34,9 @@ await mkdir('docs',{recursive:true});
 async function open(view,route='/computer.html?renderer=webgl2',origin=base){
  const start=performance.now(),page=await browser.newPage({viewport:{width:view.width,height:view.height},deviceScaleFactor:view.dpr});page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
- const startupMs=performance.now()-start;await signIn(page);
+ const startupMs=performance.now()-start;
+ const initialInfo=await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;await c.screen.rendererReady;return c.screen.rendererInfo;});
+ const readyMs=performance.now()-start;await signIn(page);
  await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;await c.screen.rendererReady;
   if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);}else c.state.paused=true;
   const original=c.buffer.draw.bind(c.buffer);window.bench={active:false,renderer:[],eventAge:[],handlers:[],lastMs:0,sequence:0,submitted:0};
@@ -45,7 +47,7 @@ async function open(view,route='/computer.html?renderer=webgl2',origin=base){
   stage.addEventListener('pointermove',e=>{if(bench.active){bench.handlerStart=performance.now();bench.eventStamp=e.timeStamp;bench.sequence++;}},{capture:true});
   stage.addEventListener('pointermove',()=>{if(bench.active)bench.handlers.push(performance.now()-bench.handlerStart);});
  });
- return{page,startupMs};
+ return{page,startupMs,readyMs,initialInfo};
 }
 
 async function setup(page,workload,backend,preset){
@@ -69,7 +71,11 @@ async function setup(page,workload,backend,preset){
     const w=c.openApp('terminal',{}, {animate:false});c.manager.maximize(w);window.benchWindow=w;
     w.data.shell.output=Array.from({length:600},(_,i)=>'entry '+i+'  0123456789 abcdefghijklmnopqrstuvwxyz');
    }
-   if(workload==='photo'){const w=c.openApp('photobooth',{}, {animate:false});c.manager.maximize(w);window.benchWindow=w;w.data.grid=true;c.photoCamera(w).demo();}
+   if(workload==='photo'){
+    const w=c.openApp('photobooth',{}, {animate:false});c.manager.maximize(w);window.benchWindow=w;w.data.grid=true;
+    const camera=c.photoCamera(w);camera.demo();const update=camera.update.bind(camera);camera.mode='fixture';
+    window.benchPhotoUpdate=frame=>{camera.mode='demo';camera.lastSample=-Infinity;update(frame*120,frame/60);camera.mode='fixture';};
+   }
   }else{
    c.windows.clear();c.state.inspector=false;c.setMode('automata');c.state.paused=true;c.state.simulationEnabled=true;c.automaton.setRule('B3678/S34678');c.automaton.clear();c.camera.home();c.camera.zoom=1;
    for(let y=-50;y<50;y++)for(let x=-100;x<100;x++)if(((Math.imul(x+100,374761393)^Math.imul(y+50,668265263))>>>0)%100<45)c.automaton.set(x,y,1);
@@ -81,7 +87,7 @@ async function setup(page,workload,backend,preset){
    if(workload==='window')w.bounds=c.manager.fit({x:20+Math.round(Math.sin(frame*.04)*12),y:8+Math.round(Math.cos(frame*.04)*4),width:75+Math.round(Math.sin(frame*.025)*12),height:27+Math.round(Math.cos(frame*.025)*5)});
    if(workload==='drawing'){w.data.camera.x=Math.sin(frame*.03)*12;w.data.camera.y=Math.cos(frame*.02)*8;w.data.camera.zoom=1+Math.sin(frame*.02)*.2;}
    if(workload==='terminal'){w.data.shell.output.push('render frame '+frame+' @ . : # %');if(w.data.shell.output.length>800)w.data.shell.output.shift();w.data.scroll=frame%160;}
-   if(workload==='photo')c.photoCamera(w).update(performance.now()+frame*120,frame/60);
+   if(workload==='photo')benchPhotoUpdate(frame);
    if(workload==='automata'){if(frame%32===0)c.automaton.restore(window.benchSeed);c.automaton.step();}
   };
   bench.active=false;c.render();
@@ -111,7 +117,7 @@ async function sample(page,workload,{measure=true,frames=null,warmFrames=warmup}
 async function pointerSample(page,warmFrames=warmup){
  await page.mouse.move(20,300);
  await page.evaluate(async warmup=>{bench.active=false;for(let i=0;i<warmup;i++)await new Promise(requestAnimationFrame);bench.renderer=[];bench.eventAge=[];bench.handlers=[];bench.sequence=bench.submitted=0;bench.active=true;bench.running=true;},warmFrames);
- const sampler=page.evaluate(async()=>{const intervals=[];let last;const start=performance.now();while(bench.running){const now=await new Promise(requestAnimationFrame);if(last!==undefined)intervals.push(now-last);last=now;}bench.active=false;return{intervals,renderer:bench.renderer,eventAge:bench.eventAge,handlers:bench.handlers,wallMs:performance.now()-start,frames:intervals.length};});
+ const sampler=page.evaluate(async()=>{const c=bufferComputer,initial=c.screen.rendererInfo.diagnostics,intervals=[];let last;const start=performance.now();while(bench.running){const now=await new Promise(requestAnimationFrame);if(last!==undefined)intervals.push(now-last);last=now;}bench.active=false;return{intervals,renderer:bench.renderer,eventAge:bench.eventAge,handlers:bench.handlers,wallMs:performance.now()-start,frames:intervals.length,initial,final:c.screen.rendererInfo.diagnostics};});
  const viewport=page.viewportSize(),start=performance.now();let events=0;
  while(performance.now()-start<seconds*1000){await page.mouse.move(40+(events*31)%(viewport.width-80),viewport.height*.55+Math.sin(events*.21)*viewport.height*.18);events++;const wait=start+events*(1000/120)-performance.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));}
  await page.evaluate(()=>{bench.running=false;});return{...await sampler,inputEvents:events};
@@ -170,12 +176,14 @@ try{
  }
  if(phase==='all'||phase==='diagnostics'){
   for(const backend of ['html','webgl2'])for(let round=0;round<5;round++){
-   const {page,startupMs}=await open(views[0],'/computer.html?renderer='+backend);
-   const changes=await page.evaluate(async()=>{const c=bufferComputer,times=[];for(const font of ['iosevka-fixed','victor-mono-italic','ibm-plex-mono']){const t=performance.now();await c.setSetting('font',font);times.push({font,ms:performance.now()-t});}return{fontChanges:times,info:c.screen.rendererInfo};});cold.push({backend,round,startupMs,...changes});await page.close();
+   const {page,startupMs,readyMs,initialInfo}=await open(views[0],'/computer.html?renderer='+backend);
+   const changes=await page.evaluate(async()=>{const c=bufferComputer,times=[];for(const font of ['iosevka-fixed','victor-mono-italic','ibm-plex-mono']){const t=performance.now();await c.setSetting('font',font);times.push({font,ms:performance.now()-t});}return{fontChanges:times,info:c.screen.rendererInfo};});cold.push({backend,round,startupMs,readyMs,initialInfo,...changes});await page.close();
   }
   const {page}=await open(views[1]);
   for(const preset of Object.keys(presets)){
-   await setup(page,'axes','webgl2',preset);await page.evaluate(()=>{bufferComputer.screen.display.renderer.profiling=true;});await sample(page,'axes',{frames:120});
+   await setup(page,'axes','webgl2',preset);await warm(page,'axes',120);
+   await page.evaluate(()=>{const r=bufferComputer.screen.display.renderer;r.timer.clear();r.timer.samples={};r.profiling=true;});await sample(page,'axes',{frames:120,warmFrames:0});
+   await page.evaluate(async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);const r=bufferComputer.screen.display.renderer;r.timer.poll();r.profiling=false;});
    gpu.push({preset,passes:await page.evaluate(()=>bufferComputer.screen.display.renderer.timer.samples)});
   }await page.close();
   const diagnostic=await open(views[1]),cdp=await diagnostic.page.context().newCDPSession(diagnostic.page);
