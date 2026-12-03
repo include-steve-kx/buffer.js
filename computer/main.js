@@ -164,7 +164,9 @@ function freshDocument(app, extension, folder) {
 function defaultsFor(app, data = {}) {
   if (isCreative(app)) {
     const folder=fs.stat("/Home")?.type==="dir"?"/Home":"/", draft=data.path?{}:freshDocument(applications.find(a=>a.id===app).name,".piece.json",folder);
-    return Object.assign(createCreative(app,Object.keys(data).length?data:undefined),draft,{fileId:data.fileId??null,fileVersion:data.fileVersion??null,documentCreated:data.documentCreated??draft.documentCreated??fs.stat(data.path)?.created??Date.now()});
+    // Host file metadata is outside the creative engine's bounded project data.
+    const {documentCreated,fileId,fileVersion,externalChanged,...state}=data;
+    return Object.assign(createCreative(app,Object.keys(state).length?state:undefined),draft,{fileId:fileId??null,fileVersion:fileVersion??null,documentCreated:documentCreated??draft.documentCreated??fs.stat(data.path)?.created??Date.now()});
   }
   if (app === "playroom") return createPlayroom(data);
   if (app === "photobooth") return createPhoto(data);
