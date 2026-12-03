@@ -1,6 +1,6 @@
 # Font sources and preparation
 
-These self-hosted fonts power the shared HTML stage. Only the selected weight and its small symbol supplement load. `manifest.json` records each shipped file's SHA-256, size, Unicode coverage and advances; the unit suite checks the binary hashes and verifies equal cell advances for the complete terminal repertoire.
+These self-hosted fonts power the shared HTML stage. Only the selected weight and its small symbol supplement load. `manifest.json` records each shipped file's SHA-256, size, Unicode coverage and advances; the unit suite checks the binary hashes and verifies equal cell advances for the complete terminal repertoire. The additional terminal families are documented in [TERMINAL-SOURCES.md](TERMINAL-SOURCES.md).
 
 | Selection | Source | Distribution |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Turret Road's original spacing is proportional. Its grid adaptation uses a 640-u
 
 **Buffer Plex Symbols** and **Buffer Road Symbols** are small, renamed Iosevka derivatives under the same SIL OFL. They supply characters absent from the selected face, including some CP437 art, menu arrows and box/block symbols. Their advances and line metrics match their primary font, avoiding platform-dependent fallback widths. Road's 800 supplement derives from Iosevka Bold; its primary Turret Road face is genuine Extra Bold. The supplements have no separate UI selection.
 
-The complete font payload is 677,340 bytes across 33 independently loaded files (see the manifest for authoritative sizes). The 229 MB upstream archive, unused styles and temporary source files are not shipped. IBM VGA was removed at the user's request; it is not part of the catalog or assets.
+The original three-family font payload is 677,340 bytes across 33 independently loaded files (see the manifest for authoritative sizes). The 229 MB upstream archive, unused styles and temporary source files are not shipped. IBM VGA was removed at the user's request; it is not part of the catalog or assets.
 
 To regenerate, obtain the pinned Iosevka archive and the six Turret Road TTFs from the links above, retain the original complete Plex WOFF2 files, then run:
 

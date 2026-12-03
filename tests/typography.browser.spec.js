@@ -1,6 +1,7 @@
 import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
+import { fonts } from "../src/fonts.js";
 
 const routes = ["/", "/computer.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
 async function settle(page) { await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; await c.screen.typographyReady; await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render(); }); }
@@ -72,7 +73,7 @@ test("every offered weight uses a real face and all style runs stay on measured 
     }
     return result;
   });
-  expect(result.length).toBe(20);
+  expect(result.length).toBe(fonts.reduce((sum, font) => sum + font.weights.length, 0));
   for (const item of result) { expect(item.loaded, item.font + item.weight).toBe(true); expect(item.delta, item.font + item.weight).toBeLessThan(.04); if (item.font === "ibm-plex-mono") expect(item.cols).toBe(150); }
 });
 

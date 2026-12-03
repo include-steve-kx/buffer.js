@@ -33,6 +33,20 @@ test("font settings validate strictly while old or unknown saved settings restor
   for (const patch of [{ font: "__proto__" }, { font: "unknown" }, { font: "turret-road", weight: 600 }, { size: NaN }, { size: 9 }, { size: 25 }, { weight: "300" }]) assert.throws(() => resolveTypography(patch));
   assert.equal(fontById("constructor"), undefined);
 });
+test("article terminal families expose genuine weights and safe family defaults", () => {
+  for (const id of ["vt323", "source-code-pro", "dejavu-sans-mono", "liberation-mono", "hack", "victor-mono", "victor-mono-italic", "fantasque-sans-mono", "jetbrains-mono", "inconsolata"]) {
+    const font = fontById(id);
+    assert.ok(font, id); assert.ok(Object.isFrozen(font.weights));
+    assert.deepEqual(Object.keys(font.files).map(Number), font.weights);
+    assert.equal(restoredTypography({ font: id }).font, id);
+    assert.equal(resolveTypography({ font: id }).weight, font.weights.includes(300) ? 300 : 400);
+  }
+  assert.equal(resolveTypography({ font: "source-code-pro", weight: 900 }).weight, 900);
+  assert.equal(resolveTypography({ font: "hack" }, { font: "source-code-pro", size: 18, weight: 900 }).weight, 400);
+  assert.equal(resolveTypography({ font: "vt323" }, { font: "hack", size: 18, weight: 700 }).weight, 400);
+  assert.throws(() => resolveTypography({ font: "vt323", weight: 300 }));
+  assert.equal(fontById("ibm-vga"), undefined);
+});
 test("rapid typography requests merge desired fields and only the latest result commits", async () => {
   const pending = [], committed = [];
   const controller = new TypographyController({ prepare: value => { const d = deferred(); pending.push({ value, ...d }); return d.promise; }, commit: value => committed.push(value) });

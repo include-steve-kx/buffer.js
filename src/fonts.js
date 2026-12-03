@@ -1,4 +1,6 @@
-export const fontWeights = Object.freeze({ 100: "Thin", 200: "Extra light", 300: "Light", 400: "Regular", 500: "Medium", 600: "Semi bold", 700: "Bold", 800: "Extra bold" });
+import { terminalFonts } from "./terminal-fonts.js";
+
+export const fontWeights = Object.freeze({ 100: "Thin", 200: "Extra light", 300: "Light", 400: "Regular", 500: "Medium", 600: "Semi bold", 700: "Bold", 800: "Extra bold", 900: "Black" });
 const weights = Object.freeze([100, 200, 300, 400, 500, 600, 700]);
 const faces = (directory, prefix, suffix = ".woff2") => Object.fromEntries(["Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold"].map((name, i) => [(i + 1) * 100, `${directory}/${prefix}${name}${suffix}`]));
 export const fonts = Object.freeze([
@@ -10,7 +12,8 @@ export const fonts = Object.freeze([
     files: Object.fromEntries([[200,"ExtraLight"],[300,"Light"],[400,"Regular"],[500,"Medium"],[700,"Bold"],[800,"ExtraBold"]].map(([w, name]) => [w, `turret-road/BufferRoadGrid-${name}.woff2`])),
     supplement: { family: "Buffer Road Symbols", files: Object.fromEntries([[200,"ExtraLight"],[300,"Light"],[400,"Regular"],[500,"Medium"],[700,"Bold"],[800,"ExtraBold"]].map(([w,name]) => [w, `symbols/Road-${name}.woff2`])) },
     note: "Futuristic lettering adapted to fixed cells. Light is the default weight." },
-].map(font => Object.freeze({ ...font, files: Object.freeze(font.files), supplement: font.supplement && Object.freeze({ ...font.supplement, files: Object.freeze(font.supplement.files) }) })));
+  ...terminalFonts,
+].map(font => Object.freeze({ ...font, weights: Object.freeze([...font.weights]), files: Object.freeze(font.files), supplement: font.supplement && Object.freeze({ ...font.supplement, files: Object.freeze(font.supplement.files) }) })));
 export const defaultTypography = Object.freeze({ font: "ibm-plex-mono", size: 16, weight: 300 });
 export const fontById = id => fonts.find(font => font.id === id);
 // Printable ASCII, CP437 artwork, and the interface's additional symbols.
