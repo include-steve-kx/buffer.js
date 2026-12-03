@@ -21,21 +21,25 @@ The master **Display effects enabled** switch bypasses all five without losing t
 Open **View > Display effects > Bloom**, or use the same submenu in Settings / Display settings.
 
 - **Enabled** turns the glow on or off without changing the other effects.
+- **Method:** SVG reference (default), SVG soft glow, GPU Gaussian, GPU Dual Kawase or GPU mipmap. The GPU methods require native HTML capture; unavailable implementations keep SVG running and report the fallback in this menu.
+- **Glow resolution:** Half or Quarter for GPU modes. Only the glow is reduced; source text and the sharp base retain full physical display resolution.
 - **Strength:** 0–150%. Higher values add more light; the original glyph image remains underneath.
 - **Spread (framebuffer px):** 1–16 physical pixels in the menu. Larger values make a wider halo. The renderer divides this by DPR; character size and canvas zoom do not change its physical scale.
-- **Brightness threshold:** 0–100%. Only source pixels above this linear-light brightness level contribute to the glow. Lower thresholds include more midtones. At 100%, no pixels contribute.
+- **Brightness threshold:** 0–100%. Only source pixels above this linear-light brightness level contribute to the glow. Lower thresholds include more midtones. At 100%, no pixels contribute. SVG soft glow deliberately omits threshold extraction and disables this control.
 
 The defaults are 100% strength, 8px spread and 25% threshold. Strong settings can wash out contrast, as with other display experiments. Bloom settings persist with each interface's normal preferences/project. The controls, like the rest of the interface, remain characters in the shared stage.
 
 ![Bloom controls in the shared character menus](images/bloom-controls.png)
 
-This control screenshot predates the latest default values; the controls themselves are unchanged. See [interaction performance](display-performance.md) for on/off measurements, the passive-pointer optimization and remaining filter costs.
+This control screenshot predates the latest default values and method selector. See [the method comparison](bloom-methods.md) for current measurements, and [interaction performance](display-performance.md) for the earlier passive-pointer optimization.
 
 On small grids, open View through **»** when it does not fit in the top bar. Overlapping cascades open with a click/tap and show **< Back** in their header, so an automatically opened submenu cannot cover the next control. Adjacent wide-screen cascades still open on hover. **Arrow Left** returns to the parent; **Arrow Right** opens a selected branch.
 
 Bloom extracts a luminance-based mask from the already-warped source in linear RGB, multiplies it by the original source coverage, blurs the colored result, then adds that light to the original image in display sRGB. The final blend keeps the original DOM colors out of an 8-bit linear round trip, avoiding banded dark shadows. This is a practical display-space glow composite, rather than a claim of full HDR/photometric rendering. Source-alpha multiplication preserves antialiased glyph edges. Spread specifies the Gaussian standard deviation; most of the halo lies within about three times that value. The existing LED, scanline and vignette overlays follow the filtered image. The detached cursor remains outside the filter.
 
-Fisheye and bloom share one SVG filter. Lens primitives explicitly retain sRGB map sampling; bloom primitives use linear RGB. Changing bloom strength, spread or threshold updates attributes in place without encoding another lens image or rebuilding glyph DOM. Disabling bloom removes its blur path; disabling the master removes the complete filter. Strength 0, spread 0 through the API, or threshold 100% also remove the bloom path. There is no JavaScript image readback, second character layer, visible canvas or WebGL renderer.
+In the reference mode, fisheye and bloom share one SVG filter. Lens primitives explicitly retain sRGB map sampling; bloom primitives use linear RGB. Changing bloom strength, spread or threshold updates attributes in place without encoding another lens image or rebuilding glyph DOM. SVG soft glow reduces the Bloom graph from four primitives to blur/add, at the cost of including dark surfaces. Disabling bloom removes its blur path; disabling the master removes the complete filter. Strength 0, spread 0 through the API, or threshold 100% also remove the thresholded bloom path.
+
+The GPU alternatives mount the same HTML presentation inside a drawable canvas, snapshot it with `GPUQueue.drawElementImageToTexture` during the browser's `paint` event, and filter its pixels with WebGPU. No glyph atlas, per-cell brightness calculation, duplicate text tree, serialization or JavaScript image readback is used. A full-resolution warp/base and final composite surround a half- or quarter-resolution bright pass and blur. Gaussian uses paired bilinear samples in two separable passes; Dual Kawase uses down/up filters; mipmap blends several spatial scales. The latter kernels approximate the requested spread and differ visually from the reference Gaussian. Static HTML does not schedule continuous paints. Resource limits, initialization errors and device loss restore the original DOM/SVG path. See [implementation and measured tradeoffs](bloom-methods.md).
 
 For slower hardware, turning bloom off removes its filtering cost. Lowering a nonzero strength changes its appearance, and does not guarantee a cheaper blur. The new benchmark keeps the other four effects fixed and compares bloom off/default/wide glow: `node tests/benchmark-bloom.mjs` against a production preview on port 5183. It records CPU/DOM/layout separately from observed animation-callback intervals; those intervals do not establish GPU time or physical display FPS.
 
@@ -53,7 +57,7 @@ Three empty overlay spans paint repeating red/green/blue bulb triads, scan lines
 
 The spans have `pointer-events: none`, contain no UI text and add no elements per bulb or stripe. LED and scan pitch are specified in **physical framebuffer pixels**: CSS background sizes divide that pitch by the current device-pixel ratio. Resize/resolution listeners and a lightweight scheduler check keep them current when moving between displays or changing browser zoom. Typography continues using its existing independent character-size control.
 
-Fisheye uses a hidden, zero-size SVG filter on the presentation group. It is not a WebGL or canvas text renderer. A detached 129×129 canvas encodes a small static RG displacement map as PNG only when viewport geometry or lens strength requires it. It never enters the DOM and is not used to draw a frame. New maps are preloaded and versioned before activation; canceled requests cannot replace newer settings. Ordinary text animation and changes to the other effects reuse the existing map. No scene pixels are read back during animation.
+In SVG modes, fisheye uses a hidden, zero-size filter on the presentation group. A detached 129×129 canvas encodes a small static RG displacement map as PNG only when viewport geometry or lens strength requires it. That encoder never enters the DOM and does not draw frames. Native GPU Bloom modes sample the same map in their pixel warp pass. New maps are preloaded and versioned before activation; canceled requests cannot replace newer settings. Ordinary text animation and changes to the other effects reuse the existing map. No scene pixels are read back during animation.
 
 The masks sit **after** the warp, so their bulb/band spacing stays anchored to the physical screen. They also treat menus, windows and selection marks as part of the simulated display. The cursor stays crisp and unwarped. Its fixed 16px image moves with `translate3d` on a small composited layer; pointer events no longer write layout-driving left/top values before the grid's bounds read. This applies to the normal and fullscreen mount and preserves each status icon's hotspot.
 
@@ -65,7 +69,7 @@ This is a bounded lens which fades to zero at the outer rectangle. It magnifies 
 
 `TerminalScreen.point()` converts the displayed pointer to source grid coordinates. `client()` numerically solves the reverse direction for controls and tests, using a damped two-dimensional solve that handles narrow/tall viewports. `relative()` provides unbounded source coordinates for captured drags. Painting, cell highlights, window dragging/resizing, selection, world panning, pinch and anchored zoom use this common coordinate system. Changing the lens cancels an active gesture and recomputes hover from the last physical pointer position. Character-size and viewport changes recalculate layout and picking together.
 
-Setting strength to zero or switching off fisheye removes the SVG and restores the identity transform. The master bypass also hides all masks. Resizing discards a stale lens before preparing the new one; disposal cancels pending loads, releases the filter, removes presentation layers and detaches input/resolution listeners. If map creation fails, the lens stays flat and the app reports the problem; the three CSS effects remain usable.
+Setting lens strength to zero or switching off fisheye removes its warp and restores the identity transform; an active Bloom method may retain its own filter/backend. The master bypass hides all masks and releases both SVG and GPU presentation. Resizing discards a stale lens before preparing the new one; disposal cancels pending loads, releases resources, removes presentation layers and detaches input/resolution listeners. If map creation fails, the lens stays flat and the app reports the problem; the three CSS effects remain usable.
 
 ## API
 
@@ -92,7 +96,7 @@ await bufferComputer.setSetting("display", {
 });
 ```
 
-The core exports `DisplaySurface`, `displayDefaults` and `displaySettings`. A `TerminalScreen` owns `screen.display`; `configure(partial)` applies validated presentation settings, and `screen.display.ready` tracks the latest pending lens build. The public app APIs should be preferred when changing a running desktop so its saved settings stay synchronized. Computer and Playroom keep their existing separate session settings; project files for the playground include the display configuration and remain compatible with older projects that omit it.
+The core exports `DisplaySurface`, `displayDefaults` and `displaySettings`. A `TerminalScreen` owns `screen.display`; `configure(partial)` applies validated presentation settings, and `screen.display.ready` tracks the latest pending lens/backend update. `activeMethod` reports the actual method, including SVG fallback. For example, `{ bloomMethod: 'gpu-dual', bloomScale: 0.25 }` selects quarter-resolution Dual Kawase. The public app APIs should be preferred when changing a running desktop so its saved settings stay synchronized. Playroom runs inside Computer's shared session; playground project files include their display configuration and remain compatible with older projects that omit it.
 
 ## Browser behavior and performance
 

@@ -1,5 +1,7 @@
 # Bloom, fisheye and pointer performance
 
+Follow-up: [five implemented Bloom methods and the 120-case comparison](bloom-methods.md). The original SVG remains the default; native GPU filters reduced blur-pass cost at quarter resolution but did not demonstrate an overall interaction improvement after HTML capture was included.
+
 Measured December 2, 2026 on an Apple M1 Max with installed Chrome and the production bundle. The live source settings were read from the user's Chrome tab at `/computer.html?app=playroom`: **Bloom on, 100% strength, 8 framebuffer pixels, 25% threshold**. These are now the shared defaults. Other effects and explicit saved preferences are preserved.
 
 ## What the effects cost

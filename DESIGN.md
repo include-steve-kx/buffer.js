@@ -352,3 +352,7 @@ The shared stage adds the article-inspired terminal families and Victor Mono Ita
 ### Window interaction — December 2, 2026
 
 Hover feedback belongs to the active, foremost window. All four frame edges and corners resize with matching sourced pixel cursors. Thin top/bottom hit strips retain the established title/footer layout and button targets. Existing fonts, palettes, shadows, Dock layering and display effects remain authoritative. See [window behavior](docs/window-interaction.md).
+
+### Pixel Bloom alternatives — December 2, 2026
+
+The existing shared-grid Bloom menu gains a method selector and Half/Quarter glow resolution. Preserve SVG reference as the default. Native HTML-capture GPU modes filter pixels from the same browser-rasterized text, keeping the sharp base at full physical resolution; unsupported browsers show SVG fallback. No new palette, typography, window chrome or cell-based lighting is introduced. SVG soft glow has no brightness threshold and can lift dark surfaces; its disabled threshold control explains that difference. See [the method comparison](docs/bloom-methods.md).
