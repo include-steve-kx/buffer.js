@@ -94,3 +94,38 @@ test('destination identities and identity-based rename prevent stale-path operat
  await rejects(a.importFiles([{name:'imported',content:'I'}],'/Home/Destination',{expectedParentId:dest}),'CONFLICT');
  await b.rename({id:source},'moved-source');await a.rename({id:source},'renamed');assert.equal(a.read('/Home/renamed'),'S');assert.equal(a.stat('/Home/source'),undefined);
 });
+test('Desktop migration is stable, preserves occupied names and follows ancestor moves', async () => {
+ const adapter=new MemoryFiles([['/',{type:'dir'}],['/Home',{type:'dir'}],['/Home/Desktop',{type:'file',content:'user-owned'}]]),fs=await disk(adapter);
+ assert.equal(fs.desktopPath,'/Home/Desktop 2');assert.equal(fs.read('/Home/Desktop'),'user-owned');const desktop=fs.stat(fs.desktopPath).id;
+ assert.ok(fs.list(fs.desktopPath).some(e=>e.name==='Home.shortcut.json'));assert.ok(fs.list(fs.desktopPath).some(e=>e.name==='Playroom.shortcut.json'));
+ await rejects(fs.trash(fs.desktopPath),'PROTECTED');await rejects(fs.remove('/Home',true),'PROTECTED');
+ await fs.copy('/Home','/Renamed Home',true);assert.equal(fs.desktopPath,'/Renamed Home/Desktop 2');assert.equal(fs.stat(fs.desktopPath).id,desktop);
+ await fs.undo();assert.equal(fs.desktopPath,'/Home/Desktop 2');const next=await disk(adapter);assert.equal(next.stat(next.desktopPath).id,desktop);
+});
+test('Trash resolves duplicate display names with deletion timestamps and restores original names', async () => {
+ const fs=await disk();await fs.write('/Home/Sketch.ascii.json','first');const [first]=await fs.trash('/Home/Sketch.ascii.json');
+ await fs.write('/Home/Sketch.ascii.json','second');const [second]=await fs.trash('/Home/Sketch.ascii.json');
+ assert.equal(fs.info(first).name,'Sketch.ascii.json');assert.match(fs.info(second).name,/^Sketch \(deleted \d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2}-\d{3}\)\.ascii\.json$/);
+ assert.equal(fs.info(second).originalPath,'/Home/Sketch.ascii.json');assert.equal(fs.read(first),'first');assert.equal(fs.read(second),'second');
+ assert.deepEqual(await fs.restoreTrash(second),['/Home/Sketch.ascii.json']);assert.equal(fs.read('/Home/Sketch.ascii.json'),'second');
+ await rejects(fs.restoreTrash(first),'EXISTS');assert.deepEqual(await fs.restoreTrash(first,{collision:'keep-both'}),['/Home/Sketch 2.ascii.json']);
+});
+test('legacy duplicate Trash labels are migrated once without losing contents', async () => {
+ const fs=await disk();await fs.write('/Home/a.txt','A');await fs.trash('/Home/a.txt');await fs.write('/Home/a.txt','B');await fs.trash('/Home/a.txt');
+ const old=fs.snapshot();for(const [,e] of old)if(e.trash)delete e.trash.name;
+ const next=await disk(new MemoryFiles(old)),list=next.list(next.trashPath);assert.equal(new Set(list.map(e=>e.name)).size,2);assert.deepEqual(list.map(e=>next.read(e.path)).sort(),['A','B']);
+});
+test('interactive creation, rename and imports support reviewed name conflicts', async () => {
+ const fs=await disk();await fs.mkdir('/Home/Folder');await rejects(fs.mkdir('/Home/Folder'),'EXISTS');assert.equal(await fs.mkdir('/Home/Folder',{collision:'keep-both'}),'/Home/Folder 2');
+ await fs.write('/Home/a.txt','A');await fs.write('/Home/b.txt','B');let conflict;try{await fs.rename('/Home/a.txt','b.txt');}catch(e){conflict=e;}
+ assert.equal(conflict.code,'EXISTS');await fs.rename('/Home/a.txt','b.txt',{collision:'replace',expectedTargets:conflict.targets});assert.equal(fs.read('/Home/b.txt'),'A');assert.equal(fs.read(fs.list(fs.trashPath)[0].path),'B');
+ await rejects(fs.importFiles([{name:'b.txt',content:'new'}],'/Home',{collision:'error'}),'EXISTS');assert.equal(fs.read('/Home/b.txt'),'A');
+ const paths=await fs.importFiles([{name:'b.txt',content:'new'}],'/Home',{collision:'keep-both'});assert.deepEqual(paths,['/Home/b 2.txt']);
+ const created=12345678;await fs.write('/Home/draft.txt','D',{createdAt:created});await fs.write('/Home/draft.txt','Edit',{createdAt:987654321});assert.equal(fs.stat('/Home/draft.txt').created,created);
+});
+test('same-millisecond Trash collisions stay distinct and keep the original restore name', async () => {
+ const fs=await disk(),now=Date.now;Date.now=()=>1700000000000;
+ try {for(const text of ['A','B','C']){await fs.write('/Home/equal.txt',text);await fs.trash('/Home/equal.txt');}}
+ finally {Date.now=now;}
+ const items=fs.list(fs.trashPath);assert.equal(new Set(items.map(e=>e.name)).size,3);assert.ok(items.some(e=>/ 2\.txt$/.test(e.name)));assert.ok(items.every(e=>e.trash.originalPath==='/Home/equal.txt'));
+});

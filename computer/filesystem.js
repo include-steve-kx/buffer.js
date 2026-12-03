@@ -1,11 +1,12 @@
 import { seedFiles } from "./examples.js";
+import { fileTimestamp } from "./file-names.js";
 
 export const diskLimits = Object.freeze({ entries: 4096, bytes: 8 * 1024 * 1024, path: 1024, name: 255 });
 const encoder = new TextEncoder(), bytes = text => encoder.encode(text).length;
 const names = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const uid = () => globalThis.crypto?.randomUUID?.() ?? "vfs-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
 const clone = e => e && { ...e, ...(e.trash ? { trash: { ...e.trash } } : {}) };
-const same = (a, b) => a === b || !!a && !!b && a.id === b.id && a.type === b.type && a.content === b.content && a.system === b.system && a.trashPath === b.trashPath && JSON.stringify(a.trash) === JSON.stringify(b.trash);
+const same = (a, b) => a === b || !!a && !!b && a.id === b.id && a.type === b.type && a.content === b.content && a.system === b.system && a.trashPath === b.trashPath && a.desktopId === b.desktopId && a.desktopPath === b.desktopPath && JSON.stringify(a.trash) === JSON.stringify(b.trash);
 const inside = (path, root) => path === root || path.startsWith(root + "/");
 const timestamp = value => Number.isFinite(value) && value >= 0 ? value : Date.now();
 
@@ -68,11 +69,21 @@ function collisionError(conflicts, targets) {
   fail("EXISTS", conflicts.length === 1 ? "An item named " + fileName(conflicts[0].to) + " already exists here." : conflicts.length + " items already exist in this location.", { conflicts, targets });
 }
 function topPaths(paths) { return [...new Set(paths)].sort((a, b) => a.length - b.length).filter((p, i, all) => !all.slice(0, i).some(parent => inside(p, parent))); }
+function trashName(original, deletedAt, used) {
+  if (!used.has(original)) return original;
+  let [stem, ext] = splitName(original);
+  if (bytes(ext) > 64) { stem = original; ext = ""; }
+  const suffix = " (deleted " + fileTimestamp(deletedAt) + ")";
+  const chars = Array.from(stem);
+  while (bytes(chars.join("") + suffix + ext) > diskLimits.name) chars.pop();
+  const candidate = chars.join("") + suffix + ext;
+  return used.has(candidate) ? uniqueName(candidate, name => used.has(name)) : candidate;
+}
 
 export class IndexedFiles {
   async load() {
     if (!this.db) this.db = await new Promise((resolve, reject) => {
-      let canceled = false; const r = indexedDB.open("buffer-computer-v1", 2);
+      let canceled = false; const r = indexedDB.open("buffer-computer-v1", 3);
       r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("state")) r.result.createObjectStore("state"); };
       r.onsuccess = () => { if (canceled) r.result.close(); else resolve(r.result); }; r.onerror = () => reject(r.error);
       r.onblocked = () => { canceled = true; reject(new Error("Close older computer tabs to open storage.")); };
@@ -113,7 +124,7 @@ export class VirtualFileSystem {
     this.listCache = new Map(); this.revision = 0; this.disposed = false;
     this.ready = this.init();
     if (adapter instanceof IndexedFiles && typeof BroadcastChannel !== "undefined") {
-      this.channel = new BroadcastChannel("buffer-computer-files-v2");
+      this.channel = new BroadcastChannel("buffer-computer-files-v3");
       this.channel.onmessage = () => this.refresh().catch(() => {});
     }
   }
@@ -140,9 +151,15 @@ export class VirtualFileSystem {
       if (raw.type === "file") { entry.content = raw.content; entry.size = bytes(raw.content); }
       if (raw.system) { if (!["root", "trash"].includes(raw.system)) fail("INVALID_DATA", "Unknown system folder."); entry.system = raw.system; }
       if (raw.trashPath) entry.trashPath = raw.trashPath;
+      if (raw.desktopId !== undefined) entry.desktopId = raw.desktopId;
+      if (raw.desktopPath !== undefined) entry.desktopPath = raw.desktopPath;
       if (raw.trash) {
         if (typeof raw.trash.originalPath !== "string" || normalizePath(raw.trash.originalPath, "/") !== raw.trash.originalPath || raw.trash.originalPath === "/" || !Number.isFinite(raw.trash.deletedAt)) fail("INVALID_DATA", "Invalid Trash metadata.");
         entry.trash = { originalPath: raw.trash.originalPath, deletedAt: raw.trash.deletedAt };
+        if (raw.trash.name !== undefined) {
+          if (typeof raw.trash.name !== "string" || !raw.trash.name || /[\/\x00-\x1f\x7f]/.test(raw.trash.name) || raw.trash.name.length > 2048) fail("INVALID_DATA", "Invalid Trash display name.");
+          entry.trash.name = raw.trash.name;
+        }
       }
       map.set(path, entry);
     }
@@ -155,10 +172,38 @@ export class VirtualFileSystem {
     }
     if (typeof trash !== "string" || !/^\/\.Trash(?: \d+)?$/.test(trash) || map.get(trash)?.type !== "dir" || map.get(trash)?.system !== "trash") fail("INVALID_DATA", "Invalid Trash folder.");
     map.set("/", { ...map.get("/"), system: "root", trashPath: trash });
+    // Migrate once. Shortcut files preserve the former desktop affordances;
+    // their stable targets continue to work when folders are moved or renamed.
+    const root = map.get("/"); let desktop;
+    if (root.desktopId !== undefined) {
+      desktop = [...map].find(([, e]) => e.id === root.desktopId)?.[0];
+      if (!desktop || map.get(desktop).type !== "dir" || inside(desktop, trash)) fail("INVALID_DATA", "Missing Desktop folder.");
+    } else {
+      const parent = map.get("/Home")?.type === "dir" ? "/Home" : "/";
+      desktop = normalizePath("Desktop", parent);
+      if (map.has(desktop) && map.get(desktop).type !== "dir") desktop = normalizePath(uniqueName("Desktop", n => map.has(normalizePath(n, parent))), parent);
+      const now = Date.now();
+      if (!map.has(desktop)) map.set(desktop, { type:"dir", id:uid(), created:now, modified:now, version:1 });
+      const shortcuts = [...map].filter(([p,e]) => parentPath(p) === "/" && p !== "/" && p !== desktop && e.type === "dir" && !e.system)
+        .map(([p,e]) => [fileName(p), { targetId:e.id }]);
+      shortcuts.push(["Playroom", { app:"playroom" }]);
+      for (const [name, target] of shortcuts) {
+        const path = normalizePath(name + ".shortcut.json", desktop);
+        if (!map.has(path)) { const content = JSON.stringify({ version:1, type:"desktop-shortcut", ...target }); map.set(path, { type:"file", id:uid(), created:now, modified:now, version:1, content, size:bytes(content) }); }
+      }
+    }
+    map.set("/", { ...root, desktopId:map.get(desktop).id, desktopPath:desktop });
+    const trashNames = new Set();
+    for (const [p,e] of map) if (parentPath(p) === trash && e.trash) {
+      let name = e.trash.name ?? fileName(e.trash.originalPath);
+      if (trashNames.has(name)) name = trashName(fileName(e.trash.originalPath), e.trash.deletedAt, trashNames);
+      trashNames.add(name); map.set(p, { ...e, trash:{ ...e.trash, name } });
+    }
     for (const [path, e] of map) {
       if (path !== "/" && map.get(parentPath(path))?.type !== "dir") fail("INVALID_DATA", "Missing parent folder: " + path);
       if (path.length > (inside(path, trash) ? 2048 : diskLimits.path)) fail("INVALID_NAME", "Use a shorter folder path (up to 1,024 characters).");
       if (e.system && !(path === "/" && e.system === "root" || path === trash && e.system === "trash")) fail("INVALID_DATA", "Invalid protected folder.");
+      if (path !== "/" && (e.desktopId !== undefined || e.desktopPath !== undefined)) fail("INVALID_DATA", "Invalid Desktop metadata.");
       if (e.trash && (parentPath(path) !== trash || inside(e.trash.originalPath, trash))) fail("INVALID_DATA", "Invalid Trash item.");
       if (parentPath(path) === trash && !e.trash) fail("INVALID_DATA", "Trash items require their original location.");
       if (e.trash) Object.freeze(e.trash); Object.freeze(e);
@@ -172,12 +217,13 @@ export class VirtualFileSystem {
     this.usage = { bytes: bytes(JSON.stringify([...map])), limit: diskLimits.bytes, count: map.size, maxEntries: diskLimits.entries };
   }
   get trashPath() { return this.entries.get("/").trashPath; }
+  get desktopPath() { return this.entries.get("/").desktopPath; }
   isTrash(path, map = this.entries) { return inside(normalizePath(path), map.get("/").trashPath); }
   displayPath(path) {
     const p = normalizePath(path); if (!this.isTrash(p)) return p;
     if (p === this.trashPath) return "Trash";
     let top = p; while (parentPath(top) !== this.trashPath) top = parentPath(top);
-    return "Trash/" + fileName(this.entries.get(top)?.trash?.originalPath ?? top) + p.slice(top.length);
+    return "Trash/" + (this.entries.get(top)?.trash?.name ?? fileName(top)) + p.slice(top.length);
   }
   stat(path) { return this.entries.get(normalizePath(path)); }
   findById(id) { const e = this.ids.get(id); return e && { ...e }; }
@@ -191,7 +237,7 @@ export class VirtualFileSystem {
     if (this.entries.get(p)?.type !== "dir") fail("NOT_FOUND", "Folder not found: " + p);
     const key = JSON.stringify([p, hidden, query, sort, descending]);
     if (this.listCache.has(key)) return this.listCache.get(key);
-    const items = [...this.entries].filter(([k]) => k !== p && parentPath(k) === p).map(([path, e]) => Object.freeze({ path, name: e.trash ? fileName(e.trash.originalPath) : fileName(path), ...e }))
+    const items = [...this.entries].filter(([k]) => k !== p && parentPath(k) === p).map(([path, e]) => Object.freeze({ path, name: e.trash ? e.trash.name : fileName(path), ...e }))
       .filter(e => (hidden || !e.name.startsWith(".")) && e.name.toLowerCase().includes(query.toLowerCase()));
     items.sort((a, b) => {
       if (a.type !== b.type) return a.type === "dir" ? -1 : 1;
@@ -205,7 +251,7 @@ export class VirtualFileSystem {
     const contents = [...this.entries].filter(([k]) => k.startsWith(p === "/" ? "/" : p + "/") && k !== p);
     let top = p; while (parentPath(top) !== this.trashPath && top !== "/" && top !== this.trashPath) top = parentPath(top);
     const original = this.entries.get(top)?.trash;
-    return { path: p, name: e.trash ? fileName(e.trash.originalPath) : fileName(p), ...e,
+    return { path: p, name: e.trash ? e.trash.name : fileName(p), ...e,
       size: e.type === "file" ? e.size : contents.reduce((n, [, c]) => n + (c.size ?? 0), 0),
       files: contents.filter(([, c]) => c.type === "file").length, folders: contents.filter(([, c]) => c.type === "dir").length,
       originalPath: original ? original.originalPath + p.slice(top.length) : null, deletedAt: original?.deletedAt };
@@ -268,13 +314,13 @@ export class VirtualFileSystem {
       this.expect(e, options.collision === "keep-both" ? {} : options);
       if (m.get(parentPath(target))?.type !== "dir") fail("NO_PARENT", "Choose an existing destination folder.");
       this.expect(m.get(parentPath(target)), { expectedId: options.expectedParentId });
+      if (options.createOnly && e) collisionError([conflict(target, e, { sourceType:"file" })], { [target]: { id: e.id, version: e.version } });
       if (e?.type === "dir") fail("IS_DIRECTORY", "A folder uses that name. Choose another name.");
-      if (options.createOnly && e) collisionError([conflict(target, e)], { [target]: { id: e.id, version: e.version } });
       validateName(fileName(target));
       if (typeof content !== "string") fail("INVALID_DATA", "File contents must be text.");
       if (options.backup && e) this.trashTree(m, target, true);
       const text = (options.append ? e?.content ?? "" : "") + content;
-      m.set(target, { type: "file", id: e?.id ?? uid(), created: e?.created ?? Date.now(), modified: Date.now(), version: (e?.version ?? 0) + 1, content: text });
+      m.set(target, { type: "file", id: e?.id ?? uid(), created: e?.created ?? timestamp(options.createdAt), modified: Date.now(), version: (e?.version ?? 0) + 1, content: text });
       return target;
     }, { type: "write", path: p, label: options.append ? "Append file" : "Save file" }, { history: options.history });
   }
@@ -296,18 +342,33 @@ export class VirtualFileSystem {
     return this.mutate(m => {
       this.writable(m, dest); if (m.get(dest)?.type !== "dir") fail("NO_PARENT", "Import folder no longer exists.");
       this.expect(m.get(dest), { expectedId: options.expectedParentId });
-      return files.map(({ name, content }) => {
-        validateName(name); if (typeof content !== "string" || bytes(content) > 128000) fail("INVALID_DATA", "Import text files up to 128 KB each.");
-        let path = normalizePath(name, dest);
-        if (m.has(path)) path = normalizePath(uniqueName(name, n => m.has(normalizePath(n, dest))), dest);
-        m.set(path, { type: "file", id: uid(), created: Date.now(), modified: Date.now(), version: 1, content }); return path;
+      const policy=options.collision ?? "keep-both", reserved=new Set(), conflicts=[], targets={}, planned=[];
+      if (!["keep-both", "error", "replace"].includes(policy)) fail("INVALID_DATA", "Unknown duplicate-name choice.");
+      for (const {name,content} of files) {
+        validateName(name);if(typeof content!=="string"||bytes(content)>128000)fail("INVALID_DATA","Import text files up to 128 KB each.");
+        let path=normalizePath(name,dest),existing=m.get(path);
+        if(existing||reserved.has(path)) {
+          if(policy==="keep-both")path=normalizePath(uniqueName(name,n=>m.has(normalizePath(n,dest))||reserved.has(normalizePath(n,dest))),dest);
+          else {conflicts.push(conflict(path,existing,{sourceType:"file",inBatch:reserved.has(path)}));targets[path]=existing?{id:existing.id,version:existing.version}:null;}
+        }
+        reserved.add(path);planned.push({path,content});
+      }
+      if(conflicts.length && (policy!=="replace" || conflicts.some(c=>c.existingType!=="file"||c.inBatch||options.expectedTargets&&(options.expectedTargets[c.to]?.id!==c.id||options.expectedTargets[c.to]?.version!==c.version))))collisionError(conflicts,targets);
+      return planned.map(({path,content})=>{
+        if(m.has(path))this.trashTree(m,path);
+        m.set(path,{type:"file",id:uid(),created:Date.now(),modified:Date.now(),version:1,content});return path;
       });
     }, { type: "import", label: "Import files" });
   }
-  mkdir(path, { recursive = false, expectedParentId } = {}) {
-    const p = normalizePath(path);
+  mkdir(path, { recursive = false, expectedParentId, collision = "error" } = {}) {
+    const requested = normalizePath(path);
     return this.mutate(m => {
-      this.writable(m, p); if (recursive && m.get(p)?.type === "dir") return p; if (m.has(p)) fail("EXISTS", "Already exists: " + p);
+      let p = requested;
+      this.writable(m, p); if (recursive && m.get(p)?.type === "dir") return p;
+      if (m.has(p)) {
+        if (collision === "keep-both") p = normalizePath(uniqueName(fileName(p), n => m.has(normalizePath(n, parentPath(p)))), parentPath(p));
+        else collisionError([conflict(p, m.get(p), { sourceType:"dir" })], { [p]:{ id:m.get(p).id, version:m.get(p).version } });
+      }
       this.expect(m.get(parentPath(p)), { expectedId: expectedParentId });
       let current = "";
       for (const segment of p.split("/").filter(Boolean)) {
@@ -315,7 +376,7 @@ export class VirtualFileSystem {
         if (m.has(current) || !recursive && current !== p) fail("NO_PARENT", "Parent folder not found.");
         validateName(segment); m.set(current, { type: "dir", id: uid(), created: Date.now(), modified: Date.now(), version: 1 });
       } return p;
-    }, { type: "mkdir", path: p, label: "New folder" });
+    }, { type: "mkdir", path: requested, label: "New folder" });
   }
   remove(path, recursive = false) {
     const p = normalizePath(path);
@@ -325,6 +386,7 @@ export class VirtualFileSystem {
     return this.mutate(m => {
       for (const p of this.sources(m, paths)) {
         if (m.get(p).system) fail("PROTECTED", "Cannot remove the virtual root or Trash.");
+        this.protectDesktop(m, p);
         const children = [...m.keys()].filter(k => k.startsWith(p + "/"));
         if (children.length && !recursive) fail("NOT_EMPTY", "Folder is not empty. Use rm -r.");
         for (const k of [p, ...children]) m.delete(k);
@@ -340,12 +402,18 @@ export class VirtualFileSystem {
     return topPaths(paths);
   }
   tree(map, path) { return [...map].filter(([p]) => inside(p, path)).map(([p, e]) => [p.slice(path.length), clone(e)]); }
+  protectDesktop(map, path) {
+    if (inside(map.get("/").desktopPath, path)) fail("PROTECTED", "Keep the Desktop folder and its parent folders. Its contents can be moved or deleted.");
+  }
   trashTree(map, from, backup = false) {
     if (map.get(from)?.system) fail("PROTECTED", "Cannot move the virtual root or Trash.");
+    this.protectDesktop(map, from);
     const target = map.get("/").trashPath + "/" + uid();
+    const deletedAt = Date.now(), used = new Set([...map].filter(([p]) => parentPath(p) === map.get("/").trashPath).map(([,e]) => e.trash.name));
+    const name = trashName(fileName(from), deletedAt, used);
     for (const [suffix, raw] of this.tree(map, from)) {
       const e = { ...raw, ...(backup ? { id: uid() } : {} ) };
-      if (!suffix) e.trash = { originalPath: from, deletedAt: Date.now() };
+      if (!suffix) e.trash = { originalPath: from, deletedAt, name };
       map.set(target + suffix, e); if (!backup) map.delete(from + suffix);
     } return target;
   }
@@ -393,13 +461,13 @@ export class VirtualFileSystem {
     const a = normalizePath(from), b = normalizePath(to);
     return this.mutate(m => { if (a === b) fail("INVALID_DESTINATION", "Choose a different destination."); this.writable(m, a); return this.plans(m, [{ from: a, to: b }], { ...options, move })[0]; }, { type: move ? "move" : "copy", from: a, to: b, label: move ? "Move item" : "Copy item" });
   }
-  rename(input, name) {
+  rename(input, name, options = {}) {
     validateName(name);
     return this.mutate(m => {
       const [from] = this.sources(m, [input]); this.writable(m, from);
       const to = normalizePath(name, parentPath(from));
       if (to === from) return from;
-      return this.plans(m, [{ from, to }], { move: true })[0];
+      return this.plans(m, [{ from, to }], { ...options, move: true })[0];
     }, { type: "rename", label: "Rename item" });
   }
   transfer(paths, folder, options = {}) {
