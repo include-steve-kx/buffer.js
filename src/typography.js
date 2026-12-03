@@ -49,17 +49,18 @@ export class TypographyController {
     const next = Object.freeze(resolveTypography(patch, this.requested)), serial = ++this.serial;
     this.requested = next; this.pending = true; this.error = "";
     if (this.committed && ["font", "size", "weight"].every(key => next[key] === this.current[key])) { this.pending = false; return this.current; }
+    let prepared;
     try {
-      const metrics = await this.prepare(next);
+      const metrics = prepared = await this.prepare(next);
       if (this.disposed || serial !== this.serial) return null;
       await this.beforeCommit(next);
       if (this.disposed || serial !== this.serial) return null;
-      this.commit(next, metrics); this.current = next; this.committed = true; return next;
+      this.commit(next, metrics); prepared = null; this.current = next; this.committed = true; return next;
     } catch (error) {
       if (this.disposed || serial !== this.serial) return null;
       this.requested = this.current; this.error = `Could not load ${fontById(next.font).name}. Choose it again to retry. ${error.message}`;
       throw Error(this.error);
-    } finally { if (serial === this.serial) this.pending = false; }
+    } finally { prepared?.dispose?.(); if (serial === this.serial) this.pending = false; }
   }
   dispose() { this.disposed = true; this.serial++; this.pending = false; }
 }
