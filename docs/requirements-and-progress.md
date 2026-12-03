@@ -178,3 +178,13 @@ The typography implementation passes 107 unit checks, the production build and a
 | 40 | Bloom documentation revision | Controls, original production screenshots, source/verification details and nine benchmark cases. |
 
 117 unit tests and the production build pass, with 21 final bloom browser checks and a separate clean 15-case menu matrix across Chrome, WebKit and Firefox. The [verification report](bloom-validation.md) records broader-run scope, resolved fixture/visual findings and CPU/callback measurements without claiming GPU timings or display FPS.
+
+## Follow-up: virtual filesystem on the WebGL branch
+
+| Commit | Change |
+| --- | --- |
+| [`83635a3`](https://github.com/include-steve-kx/buffer.js/commit/83635a3) | Transactional disk, stable identities, safe tree operations, recoverable Trash and checked file history. |
+| [`632cd8b`](https://github.com/include-steve-kx/buffer.js/commit/632cd8b) | Shared Save/Open dialogs, folder chooser, Files actions and clipboard, Trash app, all document integrations, tab/destination conflict protection and focused regressions. |
+| [`b34e6ba`](https://github.com/include-steve-kx/buffer.js/commit/b34e6ba) | Keep filter prompts readable with the default display effects, using existing theme ink. |
+
+[Research, feature guide and exact validation](virtual-filesystem.md). These changes remain on `codex/webgl-renderer`; the original HTML checkout and port 5180 were preserved.

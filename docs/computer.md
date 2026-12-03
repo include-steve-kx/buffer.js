@@ -1,12 +1,12 @@
 # Computer
 
-Open **http://127.0.0.1:5180/computer.html** with `npm run dev`. This is the single computer page; Playroom is an app inside it. The graphics playground remains at `/`; the original software 3D example remains at `/classic.html`.
+Open **[http://127.0.0.1:5184/computer.html](http://127.0.0.1:5184/computer.html)** with `npm run dev -- --port 5184` on this experimental branch. This is the single computer page; Playroom is an app inside it. The graphics playground remains at `/`; the original software 3D example remains at `/classic.html`.
 
 The former `/playroom.html` URL redirects to `/computer.html?app=playroom`, preserving other query parameters and bookmarks. Production also emits a small static redirect for hosts without server-side routing; it contains no second stage or app runtime. `?app=<app-id>` can open another registered app in the same desktop.
 
-Old Computer and Playroom sessions merge once into one saved workspace. Different unsaved window contents survive; identical cross-page windows are not duplicated. Computer preferences win when entering Computer, and Playroom preferences win when first entering through its old link. Later visits use the unified preferences. Retained piece states and folder positions merge with that same priority; both original records remain untouched as backups. Up to 36 windows restore, replacing the previous 18-window bound so two prior workspaces can fit. The virtual disk and account were already shared and are unchanged.
+Old Computer and Playroom sessions merge once into one saved workspace. Different unsaved window contents survive; identical cross-page windows are not duplicated. Computer preferences win when entering Computer, and Playroom preferences win when first entering through its old link. Later visits use the unified preferences. Retained piece states and folder positions merge with that same priority; both original records remain untouched as backups. Up to 36 windows restore, replacing the previous 18-window bound so two prior workspaces can fit. The virtual disk and account were already shared. The filesystem now migrates the same disk in place to add stable identities, metadata and Trash.
 
-The computer renders its folders, Dock, windows, menus, controls, editor, Terminal, launch particles, dimming and screensaver into one HTML character Buffer. Its visible exception is one detached HTML cursor image with a continuous pixel position. No visible canvas, WebGL, iframe application UI or native terminal renderer is used. Photo Booth samples camera input offscreen; its entire visible output is text.
+The computer composes its folders, Dock, windows, menus, controls, editor, Terminal, launch particles, dimming and screensaver into one character Buffer. This branch presents it through WebGL by default, with HTML available through View > Renderer. The independent cursor and invisible text inputs remain outside stage painting. Photo Booth samples camera input offscreen; its visible output remains characters.
 
 **View > Display effects** (also available in Settings) controls repeating RGB bulbs, scan lines, vignette and fisheye for the entire character display. All four start enabled with the user's selected defaults (12% LED / 5 physical px, 8% scan / 8 px, 30% vignette, 8% lens). The lens uses a hidden SVG filter, and input conversion follows its displacement map so controls, dragging and cell highlights remain aligned. The vintage pointer stays outside the filtered layer and moves by transform. Computer and Playroom persist their display settings separately. See [display effects](display-effects.md) for controls, defaults, architecture and limits.
 
@@ -38,11 +38,21 @@ Windows cast distance-fading multiplying shadows around all edges onto the share
 
 Drag a title to move a window; drag its bottom-right corner to resize. `[+]` fills the desktop work area and restores the prior rectangle on the next activation. Windows can extend beneath the Dock; its own drawing and hit regions stay above them. `[-]` minimizes while preserving the document. Minimize styles are Scale and a character-strip adaptation of Genie. Restore reverses the transition; reactivating midway through minimize reverses from the current visibility. Program windows belong to their launching Code/Terminal app, so their Dock indicators, window lists and restore target remain meaningful.
 
-The Dock is five cells tall at rest, with compact icons and captions below them. Hover enlarges the target upward to seven cells total while its caption stays anchored; names participate in the same hover/click region. Launcher and the original six apps are pinned. Other running apps appear temporarily and remain restorable. On narrow grids, `<`/`>` pages the Dock. All 47 built-in stamps now use compact drawings; `sprite.originalArt` retains each older detailed version. Existing drawings and imported art retain their authored dimensions.
+The Dock is five cells tall at rest, with compact icons and captions below them. Hover enlarges the target upward to seven cells total while its caption stays anchored; names participate in the same hover/click region. Launcher, the original six apps and Trash are pinned. Other running apps appear temporarily and remain restorable. On narrow grids, `<`/`>` pages the Dock. All 47 built-in stamps now use compact drawings; `sprite.originalArt` retains each older detailed version. Existing drawings and imported art retain their authored dimensions.
 
 Launching selects the icon immediately, emits a short pool of theme-colored sparks, bounces with decreasing displacement and reveals the window. System Reduce Motion and the Animation setting omit this movement. All animation is cell-array composition; the final HTML text remains on the same grid. Genie is an ASCII adaptation, not a pixel-identical reproduction of macOS.
 
 Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is chosen. Creative windows retain their latest workspace when closed; More > Save also writes a portable project. Quit processes unsaved windows in sequence. Saved session state includes windows, restored bounds, minimized state, unsaved editor buffers, drawings and settings. Program previews survive reload as static cells; use Run or Code/Terminal to execute their saved source again. Workers are not restarted automatically on reload.
+
+## Files and saving
+
+Save a new document by choosing a folder and filename; create folders directly in the Save dialog. Subsequent Save updates that file. Save As (Ctrl/Command+Shift+S) chooses a new name or location. Open file (Ctrl/Command+O) uses the same folder browser.
+
+Files offers selection, filtering, sorting and a location field. Actions, right-click and the File/Edit menus expose New File/Folder, rename, Move to, Cut/Copy/Paste, Duplicate, information and import/export. Shift-click selects a range; Command-click adds entries on Mac. Delete moves a selection to Trash, where Restore recovers it. Permanent deletion and Empty Trash require confirmation. File undo/redo is separate from text/drawing undo.
+
+Duplicate names offer Keep both, Cancel, or explicit file replacement; the replaced file is retained in Trash. Folders are never merged implicitly. Other tabs transact against the latest stored disk. Dirty editors retain their text and request review if the saved file changed elsewhere.
+
+The browser-only text disk allows 4,096 entries and 8 MiB including metadata/Trash. Export virtual disk backs up the whole disk. Its storage belongs to the origin: this branch on port 5184 has a separate disk from port 5180. [Research, exact policies, APIs and verification](virtual-filesystem.md).
 
 ## Idle and screensaver
 
