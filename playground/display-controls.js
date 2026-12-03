@@ -13,7 +13,7 @@ export function displayEffectItems(settings, apply, status = '') {
     effect('Scan lines', 'scanlines', 'scanlineStrength', 'scanlinePitch'),
     { label: 'Bloom', checked: settings.bloom, tooltip: 'A soft glow around bright characters and surfaces. Picking stays aligned.', children: [
       { label: 'Enabled', checked: settings.bloom, action: () => apply({ bloom: !settings.bloom }) },
-      ...(status.startsWith('GPU Bloom unavailable') ? [{ label: 'SVG fallback active', disabled: true, tooltip: 'The selected GPU method is unavailable. SVG keeps the display usable.' }] : []),
+      ...(/^(GPU|Cell) Bloom unavailable/.test(status) ? [{ label: 'SVG fallback active', disabled: true, tooltip: 'The selected method is unavailable. SVG keeps the display usable.' }] : []),
       { label: 'Method', children: bloomMethods.map(method => ({ label: method.name, tooltip: method.note, checked: settings.bloomMethod === method.id, action: () => apply({ bloomMethod: method.id }) })) },
       { label: 'Glow resolution', disabled: !settings.bloomMethod.startsWith('gpu-'), tooltip: 'GPU modes only. Sharp text keeps full display resolution.', children: [
         { label: 'Half', checked: settings.bloomScale === 0.5, action: () => apply({ bloomScale: 0.5 }) },

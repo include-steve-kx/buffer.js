@@ -7,7 +7,7 @@ import {displayEffectItems} from '../playground/display-controls.js';
 
 test('Bloom methods retain the SVG reference default and safely restore old profiles',()=>{
  const old=displaySettings({bloom:true,bloomStrength:.75});assert.equal(old.bloomMethod,'svg');assert.equal(old.bloomScale,.5);
- assert.equal(bloomMethods.length,5);assert.equal(displayDefaults.bloomRadius,8);
+ assert.equal(bloomMethods.length,7);assert.equal(displayDefaults.bloomRadius,8);
  for(const method of bloomMethods)assert.equal(displaySettings({bloomMethod:method.id}).bloomMethod,method.id);
 });
 test('Bloom method and resolution validation rejects invalid inputs without changing settings',()=>{
