@@ -4,7 +4,7 @@ import {displayDefaults,displaySettings,bloomParameters,buildLensMap,lensOffset,
 import { displayEffectItems } from '../playground/display-controls.js';
 
 test('display defaults preserve the captured user configuration and validate independently before replacement',()=>{
- assert.deepEqual(displayDefaults,{enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08,bloom:true,bloomStrength:1,bloomRadius:8,bloomThreshold:.25});
+ assert.deepEqual(displayDefaults,{enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08,bloom:true,bloomStrength:1,bloomRadius:8,bloomThreshold:.25,bloomMethod:'svg',bloomScale:.5});
  const next=displaySettings({fisheye:true,ledPitch:8});assert.equal(next.ledPitch,8);assert.equal(displayDefaults.ledPitch,5);
  for(const bad of[{led:'yes'},{ledPitch:3.5},{scanlinePitch:0},{fisheyeStrength:.36},{vignetteStrength:NaN},{unknown:1},null,[]])assert.throws(()=>displaySettings(bad));
  assert.deepEqual(displaySettings(),displayDefaults);

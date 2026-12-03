@@ -486,7 +486,7 @@ function paintEffect(target, r, id, seconds, view = null) {
 const ctx = {
   get fs() { return fs; }, get jobs() { return jobs; }, get theme() { return theme; }, get time() { return time; }, settings,
   get manager() { return manager; }, screen, creative, photoCamera, startCamera, capturePhoto,
-  displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value))),
+  displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value)), screen.display.status),
   applications, music, activateApp, openNote, findInNote, focusInput, traceGraph, openExternal, openAudio: () => { audioInput.value = ""; audioInput.click(); },
   account, accountDraft, saveAccount,
   changed, persist, menu, prompt, confirm, showHelp, showAppHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,

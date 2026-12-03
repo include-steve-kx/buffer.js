@@ -1,4 +1,5 @@
 import { displayDefaults, displaySettings, bloomParameters, buildLensMap, displayToSource, sourceToDisplay } from './display-model.js';
+import { NativeBloom } from './native-bloom.js';
 let serial = 0;
 const ns = 'http://www.w3.org/2000/svg';
 const svgNode = (name, attrs = {}) => { const node = document.createElementNS(ns, name); for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, String(v)); return node; };
@@ -6,8 +7,9 @@ const attributes = (node, attrs) => { for (const [key, value] of Object.entries(
 export class DisplaySurface {
   constructor(stage, onChange = () => {}) {
     this.stage = stage; this.onChange = onChange; this.settings = { ...displayDefaults }; this.width = this.height = 0; this.dpr = 1;
-    this.request = 0; this.map = null; this.ready = Promise.resolve(); this.status = ''; this.builds = 0; this.destroyed = false; this.activated = false;
+    this.request = 0; this.map = null; this.ready = this.lensReady = Promise.resolve(); this.status = ''; this.builds = 0; this.destroyed = false; this.activated = false;
     this.filterBuilds = 0; this.filterKind = ''; this.nodes = {}; this.lensUrl = null;
+    this.backendEpoch=0;this.nativeGeneration=0;this.activeMethod='none';this.nativeError='';
     this.presentation = document.createElement('div'); this.presentation.className = 'terminal-presentation'; this.presentation.setAttribute('aria-hidden', 'true');
     this.ink = document.createElement('div'); this.ink.className = 'terminal-ink'; this.presentation.append(this.ink);
     this.texture = document.createElement('div'); this.texture.className = 'terminal-display-texture'; this.texture.setAttribute('aria-hidden', 'true');
@@ -29,15 +31,38 @@ export class DisplaySurface {
     this.ink.style.left = gapX + 'px'; this.ink.style.top = gapY + 'px'; this.updateTexture();
     if (resized) { this.cancelMap(); if (this.activated && this.settings.enabled && this.settings.fisheye && this.settings.fisheyeStrength > 0) this.prepareLens(); }
     else this.syncFilter();
+    if(this.wantsNative()&&!this.gpu&&!this.nativeError){const epoch=++this.backendEpoch;this.ready=Promise.resolve(this.lensReady).then(()=>this.selectBackend(epoch));}
   }
   configure(value) {
     if (this.destroyed) return Promise.resolve(false);
-    const next = displaySettings(value, this.settings), previous = this.settings; this.activated = true; this.settings = next; this.updateTexture();
+    const next = displaySettings(value, this.settings), previous = this.settings, epoch=++this.backendEpoch; this.activated = true; this.settings = next; this.updateTexture();
+    if(next.bloomMethod!==previous.bloomMethod||!previous.enabled&&next.enabled||!previous.bloom&&next.bloom){this.nativeError='';this.status='';}
+    if(!this.wantsNative())this.stopNative();
     const active = next.enabled && next.fisheye && next.fisheyeStrength > 0;
-    if (!active) { this.cancelMap(); this.status = ''; this.ready = Promise.resolve(false); this.onChange(); }
+    if (!active) { this.cancelMap(); this.status = ''; this.lensReady = Promise.resolve(false); this.onChange(); }
     else if (next.fisheyeStrength !== previous.fisheyeStrength || !this.map && !this.pending) { this.cancelMap(); this.prepareLens(); }
     else { this.syncFilter(); this.onChange(); }
+    // SVG edits reuse pending lens work, including its public promise identity.
+    // Native setup additionally waits for capture/backend initialization.
+    this.ready=this.wantsNative()?Promise.resolve(this.lensReady).then(()=>this.selectBackend(epoch)):this.lensReady;
     return this.ready;
+  }
+  wantsNative(){return this.width>0&&this.height>0&&this.settings.bloomMethod.startsWith('gpu-')&&bloomParameters(this.settings,this.dpr).active;}
+  fallbackStatus(){return this.nativeError?'GPU Bloom unavailable; using SVG. '+this.nativeError:'';}
+  stopNative(){this.nativeGeneration++;for(const renderer of new Set([this.gpu,this.nativeCandidate]))renderer?.dispose();this.gpu=this.nativeCandidate=null;this.nativePromise=null;delete this.stage.dataset.nativeBloom;}
+  async selectBackend(epoch){
+    if(this.destroyed||epoch!==this.backendEpoch)return false;
+    if(!this.wantsNative()){this.stopNative();this.syncFilter();return false;}
+    if(this.nativeError){this.status=this.fallbackStatus();return false;}
+    try{
+      if(!this.nativePromise){const generation=this.nativeGeneration;this.nativePromise=NativeBloom.create(this.stage,this.presentation,reason=>{
+        if(this.destroyed)return;this.nativeError=reason;this.stopNative();this.syncFilter();this.status='GPU Bloom unavailable; using SVG. '+reason;this.onChange();
+      }).then(renderer=>{if(this.destroyed||generation!==this.nativeGeneration){renderer.dispose();return null;}this.nativeCandidate=renderer;return renderer;});}
+      const renderer=await this.nativePromise;
+      if(!renderer||this.destroyed||epoch!==this.backendEpoch)return false;
+      this.gpu=renderer;this.status='';this.clearFilter();this.syncFilter();if(!renderer.attached)renderer.attach();
+      return await renderer.whenPainted();
+    }catch(error){if(this.destroyed||epoch!==this.backendEpoch)return false;this.nativeError=error.message;this.stopNative();this.syncFilter();this.status='GPU Bloom unavailable; using SVG. '+error.message;this.onChange();return false;}
   }
   cancelMap() {
     this.request++; this.pending?.cancel(); this.pending = null;
@@ -50,6 +75,11 @@ export class DisplaySurface {
   }
   syncFilter() {
     const bloom = bloomParameters(this.settings, this.dpr), lens = !!(this.settings.enabled && this.map);
+    if(this.gpu&&this.wantsNative()){
+      this.clearFilter();if(!this.gpu.update({width:this.width,height:this.height,dpr:this.dpr,map:lens?this.map:null,settings:this.settings}))return;this.activeMethod=this.settings.bloomMethod;
+      this.stage.dataset.bloom='on';this.stage.dataset.bloomMethod=this.activeMethod;this.stage.dataset.nativeBloom='on';if(lens)this.stage.dataset.fisheye='on';return;
+    }
+    this.activeMethod=bloom.active?(this.settings.bloomMethod==='svg-glow'?'svg-glow':'svg'):'none';this.stage.dataset.bloomMethod=this.activeMethod;
     if (this.destroyed || !this.activated || !(this.width > 0 && this.height > 0) || !lens && !bloom.active) { this.clearFilter(); return; }
     if (!this.svg) {
       const id = 'terminal-display-' + ++serial;
@@ -60,7 +90,8 @@ export class DisplaySurface {
       this.presentation.style.filter = `url("#${id}")`;
     }
     attributes(this.filter, { width: this.width, height: this.height });
-    const kind = `${lens}:${bloom.active}`, input = lens ? 'warped' : 'SourceGraphic';
+    const soft=this.settings.bloomMethod==='svg-glow';
+    const kind = `${lens}:${bloom.active}:${soft}`, input = lens ? 'warped' : 'SourceGraphic';
     if (kind !== this.filterKind) {
       this.filter.replaceChildren(); this.nodes = {}; this.filterKind = kind; this.filterBuilds++;
       if (lens) {
@@ -70,16 +101,16 @@ export class DisplaySurface {
       }
       if (bloom.active) {
         const linear = { 'color-interpolation-filters': 'linearRGB' };
-        this.nodes.cutoff = svgNode('feColorMatrix', { in: input, type: 'matrix', result: 'bright-mask', ...linear });
+        if(!soft){this.nodes.cutoff = svgNode('feColorMatrix', { in: input, type: 'matrix', result: 'bright-mask', ...linear });
         // Mask the source alpha as well: antialiased glyph fringes keep their
         // original coverage instead of becoming opaque in the bright pass.
-        this.nodes.bright = svgNode('feComposite', { in: input, in2: 'bright-mask', operator: 'in', result: 'bright', ...linear });
-        this.nodes.blur = svgNode('feGaussianBlur', { in: 'bright', result: 'glow', ...linear });
+        this.nodes.bright = svgNode('feComposite', { in: input, in2: 'bright-mask', operator: 'in', result: 'bright', ...linear });}
+        this.nodes.blur = svgNode('feGaussianBlur', { in: soft?input:'bright', result: 'glow', ...linear });
         // Preserve the original DOM colors in the final display-space add.
         // Round-tripping the base through 8-bit linear filter buffers can turn
         // dark, softly shaded colors into visible rectangular bands.
         this.nodes.add = svgNode('feComposite', { in: input, in2: 'glow', operator: 'arithmetic', k1: 0, k2: 1, k4: 0, 'color-interpolation-filters': 'sRGB' });
-        this.filter.append(this.nodes.cutoff, this.nodes.bright, this.nodes.blur, this.nodes.add);
+        this.filter.append(...[this.nodes.cutoff, this.nodes.bright, this.nodes.blur, this.nodes.add].filter(Boolean));
       }
     }
     if (lens) {
@@ -90,16 +121,16 @@ export class DisplaySurface {
     } else { this.ink.style.transform = ''; delete this.stage.dataset.fisheye; }
     if (bloom.active) {
       const k = bloom.slope;
-      attributes(this.nodes.cutoff, { values: `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${.2126 * k} ${.7152 * k} ${.0722 * k} 0 ${-bloom.threshold * k}` });
+      if(this.nodes.cutoff)attributes(this.nodes.cutoff, { values: `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${.2126 * k} ${.7152 * k} ${.0722 * k} 0 ${-bloom.threshold * k}` });
       attributes(this.nodes.blur, { stdDeviation: bloom.deviation });
       attributes(this.nodes.add, { k3: bloom.strength }); this.stage.dataset.bloom = 'on';
     } else delete this.stage.dataset.bloom;
   }
   prepareLens() {
-    if (!(this.width > 0 && this.height > 0) || this.destroyed) { this.ready = Promise.resolve(false); return; }
+    if (!(this.width > 0 && this.height > 0) || this.destroyed) { this.ready = this.lensReady = Promise.resolve(false); return; }
     const token = ++this.request, map = buildLensMap(this.width, this.height, this.settings.fisheyeStrength);
     this.status = 'Preparing fisheye'; this.onChange();
-    this.ready = new Promise(resolve => {
+    this.ready = this.lensReady = new Promise(resolve => {
       let image, timer, done = false;
       const finish = success => { if (done) return; done = true; clearTimeout(timer); if (image) image.onload = image.onerror = null; if (this.pending?.token === token) this.pending = null; resolve(success); };
       this.pending = { token, cancel: () => { if (image) image.src = ''; finish(false); } };
@@ -113,7 +144,7 @@ export class DisplaySurface {
           if (this.destroyed || token !== this.request) return finish(false);
           // Byte128 is the neutral map value. Translate SourceGraphic by the exact
           // SVG128/255 bias, so zero displacement leaves the grid centered.
-          this.map = map; this.lensUrl = url; this.syncFilter(); this.builds++; this.status = '';
+          this.map = map; this.lensUrl = url; this.syncFilter(); this.builds++; this.status = this.wantsNative()?this.fallbackStatus():'';
           finish(true); this.onChange();
         };
         image.onerror = () => { if (token === this.request && !this.destroyed) { this.status = 'Fisheye unavailable. Other display effects still work.'; this.onChange(); } finish(false); };
@@ -124,5 +155,5 @@ export class DisplaySurface {
   }
   toSource(x, y) { return displayToSource(this.map, x, y); }
   toDisplay(x, y) { return sourceToDisplay(this.map, x, y); }
-  dispose() { this.destroyed = true; this.cancelMap(); this.presentation.remove(); this.texture.remove(); delete this.stage.dataset.displayEffects; }
+  dispose() { this.destroyed = true;this.stopNative(); this.cancelMap(); this.presentation.remove(); this.texture.remove(); delete this.stage.dataset.displayEffects;delete this.stage.dataset.bloomMethod; }
 }

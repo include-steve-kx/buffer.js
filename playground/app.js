@@ -834,7 +834,7 @@ const menuGroups = [
       },
       { label: "Font", children: fontItems },
       { label: "Font weight", children: fontWeightItems },
-      { label: "Display effects", children: () => displayEffectItems(state.display, value => guard(() => setDisplayEffects(value))) },
+      { label: "Display effects", children: () => displayEffectItems(state.display, value => guard(() => setDisplayEffects(value)), screen.display.status) },
       { label: "Display settings", action: () => openWindow("display") },
       sep,
       { label: "Zoom in", action: () => zoom(camera.zoom * 1.2) },
@@ -1353,7 +1353,7 @@ function paintExtra(win, x, y, w, h) {
       w,
       2,
     );
-    button("display-effects", "Display effects", x, y + 18, w, () => popup("display-effects", displayEffectItems(state.display, value => guard(() => setDisplayEffects(value))), ui.regions.find(r => r.id === "display-effects")));
+    button("display-effects", "Display effects", x, y + 18, w, () => popup("display-effects", displayEffectItems(state.display, value => guard(() => setDisplayEffects(value)), screen.display.status), ui.regions.find(r => r.id === "display-effects")));
     button("character-default", "Reset typography", x, y + 20, w, () => {
       win.size = "16";
       return setTypography(defaultTypography);

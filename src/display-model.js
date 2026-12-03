@@ -1,3 +1,10 @@
+export const bloomMethods = Object.freeze([
+  { id: 'svg', name: 'SVG reference', note: 'Original brightness extraction and Gaussian glow.' },
+  { id: 'svg-glow', name: 'SVG soft glow', note: 'Two-stage, threshold-free image glow. Brightens dark surfaces too.' },
+  { id: 'gpu-gaussian', name: 'GPU Gaussian', note: 'Native HTML capture and a reduced-resolution separable Gaussian.' },
+  { id: 'gpu-dual', name: 'GPU Dual Kawase', note: 'Native HTML capture with downsample/upsample filtering.' },
+  { id: 'gpu-mipmap', name: 'GPU mipmap', note: 'Native HTML capture with a weighted multiscale glow.' },
+].map(method => Object.freeze(method)));
 // Presentation settings are independent of character size and world zoom.
 export const displayDefaults = Object.freeze({
   enabled: true,
@@ -6,6 +13,7 @@ export const displayDefaults = Object.freeze({
   vignette: true, vignetteStrength: 0.30,
   fisheye: true, fisheyeStrength: 0.08,
   bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: 0.25,
+  bloomMethod: 'svg', bloomScale: 0.5,
 });
 const ranges = Object.freeze({ ledStrength: [0, 0.65], ledPitch: [2, 16], scanlineStrength: [0, 0.65], scanlinePitch: [2, 16], vignetteStrength: [0, 0.65], fisheyeStrength: [0, 0.35], bloomStrength: [0, 1.5], bloomRadius: [0, 16], bloomThreshold: [0, 1] });
 export function displaySettings(value = {}, base = displayDefaults) {
@@ -13,6 +21,8 @@ export function displaySettings(value = {}, base = displayDefaults) {
   const result = { ...displayDefaults, ...base };
   for (const [key, v] of Object.entries(value)) {
     if (!Object.hasOwn(displayDefaults, key)) throw Error('Unknown display effect: ' + key);
+    if (key === 'bloomMethod') { if (!bloomMethods.some(method => method.id === v)) throw Error('Choose a supported Bloom method.'); result[key] = v; continue; }
+    if (key === 'bloomScale') { if (![0.25, 0.5].includes(v)) throw Error('Bloom resolution must be Half or Quarter.'); result[key] = v; continue; }
     if (typeof displayDefaults[key] === 'boolean') { if (typeof v !== 'boolean') throw Error(key + ' must be On or Off.'); }
     else { const [min, max] = ranges[key]; if (!Number.isFinite(v) || v < min || v > max || key.endsWith('Pitch') && !Number.isInteger(v)) throw Error(key + ' must be ' + min + ' to ' + max + (key.endsWith('Pitch') ? ' whole framebuffer pixels.' : '.')); }
     result[key] = v;
@@ -21,7 +31,7 @@ export function displaySettings(value = {}, base = displayDefaults) {
 }
 export function bloomParameters(settings, dpr = 1) {
   const { bloomStrength: strength, bloomRadius: radius, bloomThreshold: threshold } = settings;
-  return { active: !!(settings.enabled && settings.bloom && strength > 0 && radius > 0 && threshold < 1),
+  return { active: !!(settings.enabled && settings.bloom && strength > 0 && radius > 0 && (settings.bloomMethod === 'svg-glow' || threshold < 1)),
     strength, deviation: radius / (Number.isFinite(dpr) && dpr > 0 ? dpr : 1),
     slope: 1 / Math.max(0.00001, 1 - threshold), threshold };
 }
