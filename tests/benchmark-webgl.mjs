@@ -28,12 +28,12 @@ function orderFor(round,key){
 const browser=await chromium.launch({channel:'chrome'}),info=await browser.newBrowserCDPSession(),system=await info.send('SystemInfo.getInfo');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 let hash=createHash('sha256');try{for(const file of (await readdir('dist/assets')).sort())if(/\.(js|css)$/.test(file))hash.update(await readFile('dist/assets/'+file));}catch{}
-const environment={date:new Date().toISOString(),sourceCommit:git('rev-parse','HEAD'),runtimeDirty:git('diff','HEAD','--','src','renderer','computer','playground'),bundleSha256:hash.digest('hex'),hardware:execFileSync('/usr/sbin/sysctl',['-n','machdep.cpu.brand_string'],{encoding:'utf8'}).trim(),os:execFileSync('/usr/bin/sw_vers',['-productVersion'],{encoding:'utf8'}).trim(),browser:browser.version(),gpu:system.gpu.devices,featureStatus:system.gpu.featureStatus,base,rounds,seconds,warmup};
+const environment={date:new Date().toISOString(),sourceCommit:git('rev-parse','HEAD'),runtimeDirty:git('diff','HEAD','--','src','renderer','computer','playground'),bundleSha256:hash.digest('hex'),harnessSha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),hardware:execFileSync('/usr/sbin/sysctl',['-n','machdep.cpu.brand_string'],{encoding:'utf8'}).trim(),os:execFileSync('/usr/bin/sw_vers',['-productVersion'],{encoding:'utf8'}).trim(),browser:browser.version(),gpu:system.gpu.devices,featureStatus:system.gpu.featureStatus,base,rounds,seconds,warmup,warmupPolicy:'120 frames on first condition/backend; 12 settling frames for subsequent paired rounds. Timed CPU/CDP measurements exclude warm-up.'};
 await mkdir('docs',{recursive:true});
 
-async function open(view,route='/computer.html?renderer=webgl2'){
+async function open(view,route='/computer.html?renderer=webgl2',origin=base){
  const start=performance.now(),page=await browser.newPage({viewport:{width:view.width,height:view.height},deviceScaleFactor:view.dpr});page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
+ await page.goto(origin+route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);
  const startupMs=performance.now()-start;await signIn(page);
  await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;await c.screen.rendererReady;
   if(window.bufferComputer){await c.setSetting('motion',false);await c.setSetting('idleEnabled',false);}else c.state.paused=true;
@@ -50,8 +50,8 @@ async function open(view,route='/computer.html?renderer=webgl2'){
 
 async function setup(page,workload,backend,preset){
  return page.evaluate(async({workload,backend,preset,defaults})=>{
-  const c=window.bufferComputer??window.bufferDesktop;await c.screen.setRenderer(backend);
-  if(c.screen.rendererInfo.effective!==backend)throw Error('Wrong effective backend: '+JSON.stringify(c.screen.rendererInfo));
+  const c=window.bufferComputer??window.bufferDesktop,switchStart=performance.now();if(c.screen.setRenderer)await c.screen.setRenderer(backend);const switchMs=performance.now()-switchStart;
+  if(c.screen.rendererInfo&&c.screen.rendererInfo.effective!==backend)throw Error('Wrong effective backend: '+JSON.stringify(c.screen.rendererInfo));
   await c.screen.display.configure({...defaults,...preset});
   window.benchWorkload=workload;window.benchWindow=null;
   if(window.bufferComputer){
@@ -86,16 +86,16 @@ async function setup(page,workload,backend,preset){
   };
   bench.active=false;c.render();
   const r=c.screen.display.renderer,gl=r?.gl,ext=gl?.getExtension('WEBGL_debug_renderer_info');
-  return{grid:[c.screen.cols,c.screen.rows],settings:c.screen.display.settings,font:c.screen.typography,framebuffer:[Math.round(innerWidth*devicePixelRatio),Math.round(innerHeight*devicePixelRatio)],info:c.screen.rendererInfo,gpuRenderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null};
+  return{grid:[c.screen.cols,c.screen.rows],settings:c.screen.display.settings,font:c.screen.typography,framebuffer:[Math.round(innerWidth*devicePixelRatio),Math.round(innerHeight*devicePixelRatio)],info:c.screen.rendererInfo,switchMs,gpuRenderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null};
  },{workload,backend,preset:presets[preset],defaults});
 }
 
-async function sample(page,workload,{measure=true,frames=null}={}){
- return page.evaluate(async({workload,seconds,warmup,measure,frames})=>{
+async function sample(page,workload,{measure=true,frames=null,warmFrames=warmup}={}){
+ return page.evaluate(async({workload,seconds,warmup,warmFrames,measure,frames})=>{
   const c=window.bufferComputer??window.bufferDesktop,b=bench;
-  b.active=false;for(let i=0;i<(measure?warmup:0);i++){await new Promise(requestAnimationFrame);benchStep(i);c.render();}
+  b.active=false;for(let i=0;i<(measure?warmFrames:0);i++){await new Promise(requestAnimationFrame);benchStep(i);c.render();}
   b.renderer=[];b.eventAge=[];b.handlers=[];b.sequence=b.submitted=0;b.active=true;
-  const initial=c.screen.rendererInfo.diagnostics,fullStart=c.renderStats?.fullFrames,patchStart=c.renderStats?.pointerFrames;
+  const initial=c.screen.rendererInfo?.diagnostics??{...c.buffer.stats},fullStart=c.renderStats?.fullFrames,patchStart=c.renderStats?.pointerFrames;
   const cpu=[],compose=[],layout=[],model=[],intervals=[];let previous,start=performance.now(),frame=0;
   do{
    const now=await new Promise(requestAnimationFrame);if(previous!==undefined)intervals.push(now-previous);previous=now;
@@ -104,13 +104,13 @@ async function sample(page,workload,{measure=true,frames=null}={}){
    const flush=performance.now()-after;layout.push(flush);cpu.push(performance.now()-t);compose.push(after-t-b.lastMs);frame++;
   }while(frames?frame<frames:performance.now()-start<seconds*1000);
   b.active=false;return{cpu,compose,layout,model,intervals,renderer:b.renderer,eventAge:b.eventAge,handlers:b.handlers,wallMs:performance.now()-start,frames:frame,
-   fullFrames:c.renderStats?.fullFrames-fullStart,pointerFrames:c.renderStats?.pointerFrames-patchStart,initial,final:c.screen.rendererInfo.diagnostics};
- },{workload,seconds,warmup,measure,frames});
+   fullFrames:c.renderStats?.fullFrames-fullStart,pointerFrames:c.renderStats?.pointerFrames-patchStart,initial,final:c.screen.rendererInfo?.diagnostics??{...c.buffer.stats}};
+ },{workload,seconds,warmup,warmFrames,measure,frames});
 }
 
-async function pointerSample(page){
+async function pointerSample(page,warmFrames=warmup){
  await page.mouse.move(20,300);
- await page.evaluate(async warmup=>{bench.active=false;for(let i=0;i<warmup;i++)await new Promise(requestAnimationFrame);bench.renderer=[];bench.eventAge=[];bench.handlers=[];bench.sequence=bench.submitted=0;bench.active=true;bench.running=true;},warmup);
+ await page.evaluate(async warmup=>{bench.active=false;for(let i=0;i<warmup;i++)await new Promise(requestAnimationFrame);bench.renderer=[];bench.eventAge=[];bench.handlers=[];bench.sequence=bench.submitted=0;bench.active=true;bench.running=true;},warmFrames);
  const sampler=page.evaluate(async()=>{const intervals=[];let last;const start=performance.now();while(bench.running){const now=await new Promise(requestAnimationFrame);if(last!==undefined)intervals.push(now-last);last=now;}bench.active=false;return{intervals,renderer:bench.renderer,eventAge:bench.eventAge,handlers:bench.handlers,wallMs:performance.now()-start,frames:intervals.length};});
  const viewport=page.viewportSize(),start=performance.now();let events=0;
  while(performance.now()-start<seconds*1000){await page.mouse.move(40+(events*31)%(viewport.width-80),viewport.height*.55+Math.sin(events*.21)*viewport.height*.18);events++;const wait=start+events*(1000/120)-performance.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));}
@@ -118,6 +118,10 @@ async function pointerSample(page){
 }
 
 function summarized(raw){const r={...raw};for(const key of ['cpu','compose','layout','model','intervals','renderer','eventAge','handlers'])if(Array.isArray(r[key]))r[key]=summary(r[key]);r.over25MsIntervals=raw.intervals.filter(x=>x>25).length;r.over50MsIntervals=raw.intervals.filter(x=>x>50).length;return r;}
+async function warm(page,workload,frames){
+ if(workload==='pointer')await page.mouse.move(20,300);
+ await page.evaluate(async({workload,frames})=>{bench.active=false;const c=window.bufferComputer??window.bufferDesktop;for(let i=0;i<frames;i++){await new Promise(requestAnimationFrame);if(workload!=='pointer'){benchStep(i);c.render();}}},{workload,frames});
+}
 async function save(){await writeFile(output+'.json',JSON.stringify({environment,cold,gpu,traces,cases:cases.map(({raw,...c})=>({...c,measurement:summarized(raw)})),errors},null,2));await writeFile(output+'.raw.json.gz',gzipSync(JSON.stringify({environment,cases,cold,gpu,traces,errors})));}
 
 async function finishTrace(cdp){
@@ -129,6 +133,7 @@ async function finishTrace(cdp){
 
 try{
  const views=[{width:1920,height:1080,dpr:1},{width:1920,height:1080,dpr:2}];
+ const warmed=new Set();const warmFramesFor=key=>{if(warmed.has(key))return Math.min(12,warmup);warmed.add(key);return warmup;};
  if(phase==='all'||phase==='timing')for(const view of views.filter(v=>!dprFilter||dprFilter.includes(v.dpr))){
   const {page}=await open(view);const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
   // The sign-in notice suppresses the sparse pointer path for five seconds.
@@ -138,8 +143,11 @@ try{
    const conditions=(['pointer','axes','shuffle','window','drawing'].includes(workload)?Object.keys(presets):['off','default']).filter(p=>!presetFilter||presetFilter.includes(p));
    for(const preset of conditions)for(let round=0;round<rounds;round++){
     for(const backend of orderFor(round,[view.dpr,workload,preset].join(':'))){
-     const setupData=await setup(page,workload,backend,preset),before=await cdp.send('Performance.getMetrics');
-     const raw=workload==='pointer'?await pointerSample(page):await sample(page,workload);
+     const setupData=await setup(page,workload,backend,preset);
+     const warmFrames=warmFramesFor([view.dpr,workload,preset,backend].join(':'));
+     await warm(page,workload,warmFrames);const before=await cdp.send('Performance.getMetrics');
+     const raw=workload==='pointer'?await pointerSample(page,0):await sample(page,workload,{warmFrames:0});
+     raw.warmFrames=warmFrames;
      const after=await cdp.send('Performance.getMetrics'),metric=(d,n)=>d.metrics.find(x=>x.name===n)?.value??0;
      const metrics=Object.fromEntries(['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration','LayoutCount'].map(n=>[n,metric(after,n)-metric(before,n)]));
      const item={view,workload,preset,round,backend,...setupData,metrics,raw};cases.push(item);
@@ -150,8 +158,15 @@ try{
   if(!workloadFilter||workloadFilter.includes('automata')){
   const {page:life}=await open(view,'/?renderer=webgl2');
   for(const preset of ['off','default'].filter(p=>!presetFilter||presetFilter.includes(p)))for(let round=0;round<rounds;round++)for(const backend of orderFor(round,'automata:'+view.dpr+':'+preset)){
-   const setupData=await setup(life,'automata',backend,preset),raw=await sample(life,'automata');cases.push({view,workload:'automata',preset,round,backend,...setupData,raw});await save();
+   const setupData=await setup(life,'automata',backend,preset),warmFrames=warmFramesFor('automata:'+view.dpr+':'+preset+':'+backend),raw=await sample(life,'automata',{warmFrames});raw.warmFrames=warmFrames;cases.push({view,workload:'automata',preset,round,backend,...setupData,raw});await save();
   }await life.close();}
+ }
+ if(phase==='all'||phase==='baseline')for(const view of views)for(const preset of ['off','default'])for(let round=0;round<rounds;round++){
+  for(const variant of round%2?['retained','baseline']:['baseline','retained']){
+   const origin=variant==='baseline'?(process.env.WEBGL_BASELINE_URL??'http://127.0.0.1:5187'):base;
+   const {page}=await open(view,'/computer.html?renderer=html',origin),setupData=await setup(page,'axes','html',preset),raw=await sample(page,'axes');
+   cases.push({view,workload:'html-reference',preset,round,backend:variant,...setupData,origin,raw});await page.close();await save();
+  }console.log(JSON.stringify({baseline:true,view,preset,round}));
  }
  if(phase==='all'||phase==='diagnostics'){
   for(const backend of ['html','webgl2'])for(let round=0;round<5;round++){
@@ -175,6 +190,16 @@ try{
   for(const preset of ['default','default-soft'])for(let round=0;round<rounds;round++)for(const backend of orderFor(round,'historical:'+preset)){
    const setupData=await setup(old.page,'axes',backend,preset),raw=await sample(old.page,'axes');cases.push({view,workload:'axes',preset,round,backend,...setupData,raw});
   }await old.page.close();
+ }
+ if(phase==='all'||phase==='fonts'){
+  const view=views[1],{page}=await open(view);
+  for(const font of ['iosevka-fixed','victor-mono-italic']){
+   await page.evaluate(async font=>{await bufferComputer.setSetting('font',font);},font);
+   for(const preset of ['off','default'])for(let round=0;round<rounds;round++)for(const backend of orderFor(round,'font:'+font+':'+preset)){
+    const setupData=await setup(page,'shuffle',backend,preset),raw=await sample(page,'shuffle');
+    cases.push({view,workload:'font-shuffle',preset,round,backend,...setupData,raw});await save();
+   }console.log(JSON.stringify({font,completed:true}));
+  }await page.close();
  }
  await save();if(errors.length)throw Error(errors.join('\n'));console.log(JSON.stringify({completed:true,cases:cases.length,cold:cold.length,gpu:gpu.length,output}));
 }finally{await browser.close();}
