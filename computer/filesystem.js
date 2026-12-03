@@ -35,7 +35,7 @@ export function validateName(name) {
   return name;
 }
 export function splitName(name) {
-  const extension = [".ascii.json", ".piece.json"].find(ext => name.toLowerCase().endsWith(ext));
+  const extension = [".ascii.json", ".piece.json", ".shortcut.json"].find(ext => name.toLowerCase().endsWith(ext));
   const dot = extension ? name.length - extension.length : name.lastIndexOf(".");
   return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
 }

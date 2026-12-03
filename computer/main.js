@@ -227,11 +227,12 @@ function openPath(path) {
   if (entry.type === "dir") return openApp("files", { path: p });
   if (fs.isTrash(p)) throw new Error("Restore this item from Trash before opening it.");
   const fileRef = { fileId: entry.id, fileVersion: entry.version, documentCreated:entry.created, externalChanged: false };
-  if(p.toLowerCase().endsWith(".shortcut.json")) {
-    const shortcut=readShortcut(entry.content);if(!shortcut)throw Error("Invalid desktop shortcut.");
+  const shortcut=readShortcut(entry.content);
+  if(shortcut || p.toLowerCase().endsWith(".shortcut.json")) {
+    if(!shortcut)throw Error("Invalid desktop shortcut.");
     if(shortcut.app)return activateApp(shortcut.app);
     const target=fs.findById(shortcut.targetId);if(!target||fs.isTrash(target.path))throw Error("This shortcut's target is missing or in Trash.");
-    if(target.path===p||target.path.toLowerCase().endsWith(".shortcut.json"))throw Error("A shortcut cannot open another shortcut.");
+    if(target.path===p||target.type==="file"&&readShortcut(target.content))throw Error("A shortcut cannot open another shortcut.");
     return openPath(target.path);
   }
   if (p.toLowerCase().endsWith(".piece.json")) { const project = parseProject(entry.content); return openApp(project.app, { ...project.data, path: p, ...fileRef }); }
@@ -570,10 +571,10 @@ function desktopItems() {
   if(desktopFolderCache.revision===fs.revision)return desktopFolderCache.items;
   const order=["Home","Projects","Examples","Pictures","Playroom"];
   const items=fs.list(fs.desktopPath,{hidden:false}).map(entry=>{
-    const shortcut=entry.name.toLowerCase().endsWith(".shortcut.json")?readShortcut(entry.content):null,target=shortcut?.targetId?fs.findById(shortcut.targetId):null;
+    const shortcut=entry.type==="file"?readShortcut(entry.content):null,target=shortcut?.targetId?fs.findById(shortcut.targetId):null;
     const label=shortcut?entry.name.replace(/\.shortcut\.json$/i,""):entry.name;
     const app=shortcut?.app??(entry.type==="dir"||target?.type==="dir"?"files":/\.ascii\.json$/i.test(entry.name)?"draw":/\.(js|json)$/i.test(entry.name)?"code":"notebook");
-    const regionId=shortcut?.app==="playroom"?"desktop-playroom":shortcut?.targetId&&target?.type==="dir"?"folder-"+fileName(target.path):"desktop-item-"+entry.id;
+    const regionId=shortcut?.app==="playroom"&&entry.name==="Playroom.shortcut.json"?"desktop-playroom":shortcut?.targetId&&target?.type==="dir"&&entry.name===fileName(target.path)+".shortcut.json"?"folder-"+fileName(target.path):"desktop-item-"+entry.id;
     return {...entry,label,shortcut,regionId,art:(applications.find(a=>a.id===app)??applications.find(a=>a.id==="notebook")).art.split("\n")};
   }).sort((a,b)=>{const rank=item=>item.shortcut&&order.includes(item.label)?order.indexOf(item.label):99;return rank(a)-rank(b)||a.label.localeCompare(b.label);});
   desktopFolderCache={revision:fs.revision,items};return items;

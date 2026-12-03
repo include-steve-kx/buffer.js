@@ -12,7 +12,7 @@ test('legacy migration preserves files and reserves a separate protected Trash',
 });
 test('names are exact, validated, and preserve compound extensions when duplicated', async () => {
   for(const name of ['','..','.',' a','a ','a/b','a\\b','a\n', 'é'.repeat(128)]) assert.throws(()=>validateName(name));
-  assert.equal(validateName('.config'),'.config'); assert.equal(uniqueName('drawing.ascii.json',()=>false,true),'drawing copy.ascii.json');
+  assert.equal(validateName('.config'),'.config');assert.equal(uniqueName('Home.shortcut.json',()=>false,true),'Home copy.shortcut.json'); assert.equal(uniqueName('drawing.ascii.json',()=>false,true),'drawing copy.ascii.json');
   const fs=await disk(); await fs.write('/Home/a','one'); await fs.write('/Home/A','two'); assert.equal(fs.read('/Home/A'),'two');
   await fs.write('/Home/drawing.ascii.json','{}'); const [p]=await fs.duplicate('/Home/drawing.ascii.json'); assert.equal(p,'/Home/drawing copy.ascii.json');
 });
