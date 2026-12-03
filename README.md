@@ -1,10 +1,10 @@
 # buffer.js
 
-Declarative character graphics rendered as HTML text, with a layered desktop playground. The original software 3D example is preserved at `/classic.html`.
+Declarative character graphics with a shared cell model and switchable WebGL2 / HTML presentation. This experimental branch defaults to WebGL2. The original software 3D example is preserved at `/classic.html`.
 
 ```sh
 npm ci
-npm run dev           # http://127.0.0.1:5180
+npm run dev -- --port 5184   # http://127.0.0.1:5184; keeps the HTML checkout on 5180
 ```
 
 For feature work, select exact tests: `npm test -- tests/display.test.js --grep bloom`
@@ -13,7 +13,7 @@ to Chrome. Commands without a test file stop rather than launch a full suite.
 [Focused testing policy and commands](docs/testing.md). Full regression is
 explicitly available as `npm run verify:all`; it is not a routine feature check.
 
-The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI use HTML characters. There is no WebGL text renderer or runtime scene readback. Photo Booth samples camera input offscreen; optional fisheye uses a hidden SVG filter with a static displacement lookup. Fonts are served locally; their licenses are in `public/licenses/`.
+The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI share one character grid. WebGL draws the existing characters and colors with a cached glyph atlas; HTML remains an inactive comparison/fallback backend. View → Renderer switches without resetting your work. Add `?renderer=html` or `?renderer=webgl2` to choose a backend on load. No runtime scene readback or HTML capture is used. Photo Booth still samples its camera input offscreen. Fonts are served locally; their licenses are in `public/licenses/`.
 
 Open `/computer.html` for the simulated computer, including Playroom and its creative pieces. The former `/playroom.html` URL redirects here and opens the Playroom app. Sign in as **admin** with no password by pressing **Enter** or **→**. The **← ESC** button or Escape returns to the screensaver. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
 
@@ -27,7 +27,7 @@ Open `/computer.html` for the simulated computer, including Playroom and its cre
 - Theme-colored highlights in every effect: axis names and changing coordinate probes, visible globe cities, vertices, surface parameters, building heights, orbital distances, field values and text fragments. Callouts use existing panel/ink colors, stay inside the shared grid, and avoid the toolbar and windows. [Effect annotations](docs/dynamic-effects.md).
 - 47 compact predefined sprites (older detailed art is retained as `originalArt`): desktop objects, creatures, space, landscapes and small objects. Stamp, rotate and mirror them, with transparent spaces. Search names/categories, inspect dimensions, and import plain ASCII or CP437 artwork with source credits.
 - 5 themes: blue/white, Purple (`#C8BEFF` / `#2D216B`), black/green, amber and paper.
-- **View → Display effects:** RGB bulbs, scan lines, Bloom, vignette and fisheye on the playground and Computer, including Playroom. Bloom offers only **Original SVG** (default) and **SVG soft glow**, with shared Enable, Strength, physical Spread and Threshold controls. Defaults remain 100% Bloom / 8 physical px / 25% threshold, 12% LED / 5 px, 8% scan lines / 8 px, 30% vignette and 8% fisheye. Soft glow ignores threshold. Text stays HTML; picking follows the lens and the detached cursor stays crisp. [Display controls](docs/display-effects.md) · [SVG comparison](docs/svg-bloom-comparison.md).
+- **View → Display effects:** RGB bulbs, scan lines, Bloom, vignette and fisheye on the playground and Computer, including Playroom. Bloom offers only **Original SVG** (default) and **SVG soft glow**, with shared Enable, Strength, physical Spread and Threshold controls. Defaults remain 100% Bloom / 8 physical px / 25% threshold, 12% LED / 5 px, 8% scan lines / 8 px, 30% vignette and 8% fisheye. Soft glow ignores threshold. The two appearance presets use shaders in WebGL mode and the original SVG graphs in HTML mode; picking follows the same lens and the detached cursor stays crisp. [Display controls](docs/display-effects.md) · [SVG comparison](docs/svg-bloom-comparison.md).
 - 14 automaton presets: Life, HighLife, Seeds, Day & Night, Life without death, Replicator, Coral, Brian's Brain, Star Wars, Wireworld, Rules 30/90/110 and Langton's ant. Custom Moore-neighborhood B/S/C rules are supported.
 - 19 starting patterns: spaceships, oscillators, still lifes, methuselahs, a Gosper glider gun, seeds and a Wireworld circuit. Import additional two-state Life RLE patterns.
 - World coordinates, pan, pointer-anchored zoom, drawing, text placement, transparent layers, undo/redo, JSON projects and browser persistence.
@@ -39,6 +39,10 @@ Open `/computer.html` for the simulated computer, including Playroom and its cre
 - Delayed tooltips for menus, tools and less obvious controls, painted into the same stage. The single menu row has 4px of clickable padding above and below each item; status text floats over the scene.
 - Undoable clear actions for drawing, sprites, machines/circuits, dynamic effects, click waves and all scene content. Sprite and pattern libraries are retained.
 - Bottom-right fullscreen toggle and Alt/Option + Enter shortcut.
+
+## WebGL branch
+
+[Renderer architecture, APIs and recovery](docs/webgl-renderer.md) · [Measured comparison](docs/webgl-comparison.md). The existing `Buffer` constructor still uses HTML when supplied an HTML container; `TerminalScreen` selects the stage backend. Software 3D, automata, application logic, history and files are shared.
 
 ## Drawing API
 
