@@ -19,7 +19,7 @@ export class CreativeHost {
   runtime = runtime;
   help(id) { return creativeById[id]?.help ?? ""; }
   snapshot(id, data) { return creativeSnapshot(data); }
-  entries(win) { const path = this.s.fs.stat(win.data.folder)?.type === "dir" ? win.data.folder : "/"; const entries = this.s.fs.list(path); win.data.page = clamp(Math.floor(win.data.page ?? 0), 0, Math.max(0, Math.ceil(entries.length / 16) - 1)); return entries.slice(win.data.page * 16, win.data.page * 16 + 16); }
+  entries(win) { const path = this.s.fs.stat(win.data.folder)?.type === "dir" ? win.data.folder : "/"; const entries = this.s.fs.list(path,{hidden:false}).filter(e=>!e.system); win.data.page = clamp(Math.floor(win.data.page ?? 0), 0, Math.max(0, Math.ceil(entries.length / 16) - 1)); return entries.slice(win.data.page * 16, win.data.page * 16 + 16); }
   edges(win) {
     const r = win.data.canvas; if (!r) return [];
     const result = this.s.manager.windows.filter(w => w !== win && !w.minimized).map(w => ({ x: (w.bounds.x - win.bounds.x - r.x) / r.width, y: (w.bounds.y - win.bounds.y - r.y) / r.height, width: w.bounds.width / r.width })).filter(e => e.y > 0.05 && e.y < 0.9 && e.x < 1 && e.x + e.width > 0);
@@ -71,14 +71,10 @@ export class CreativeHost {
     if (win.app === "prompt-sketch") d.applied = d.source = "clear";
     d.status = "Cleared. More > Reset restores the starting scene."; this.audio.silence(win.id); this.s.changed(); this.s.persist();
   }
-  save(win) {
-    const fallback = normalizePath(creativeById[win.app].name + ".piece.json", this.s.fs.stat("/Home")?.type === "dir" ? "/Home" : "/");
-    return this.s.prompt("Save " + creativeById[win.app].name, "Virtual file path", win.data.path || fallback, async value => {
-      const path = normalizePath(value); if (!path.endsWith(".piece.json")) throw Error("Use a .piece.json file name.");
-      if (path !== win.data.path && this.s.fs.stat(path)) throw Error("That file exists. Choose another name.");
-      const text = projectDocument(win.app, { ...win.data, path }); if (text.length > 128000) throw Error("Project exceeds 128 KB. Clear some recorded history or points.");
-      await this.s.fs.write(path, text); win.data.path = path; this.s.message("Saved " + path); this.s.persist();
-    });
+  async save(win, saveAs=false) {
+    const path=win.data.path || normalizePath(creativeById[win.app].name+".piece.json",this.s.fs.stat("/Home")?.type==="dir"?"/Home":"/");
+    const text=projectDocument(win.app,win.data);if(text.length>128000)throw Error("Project exceeds 128 KB. Clear some recorded history or points.");
+    return this.s.saveDocument(win,text,{path,saveAs,extension:".piece.json",title:"Save "+creativeById[win.app].name});
   }
   exportFrame(win) { const lines = runtime(win.data).lastFrame; if (!lines) return; this.s.download(win.app + ".asc", lines.join("\n") + "\n"); }
   async runScript(win, source) {
@@ -91,7 +87,8 @@ export class CreativeHost {
     if (play) v.button("play", d.paused ? soundApps.includes(win.app) ? "Play" : "Run" : "Pause", () => this.toggle(win), { tooltip: soundApps.includes(win.app) ? "Start or pause this app. Sound starts only after Play." : "Run or pause this app's clock and simulation." });
     v.button("more", "More", () => ctx.menu([
       { label: "Save project", action: () => this.save(win) },
-      { label: "Open project", children: this.s.fs.snapshot().filter(([p, e]) => e.type === "file" && p.endsWith(".piece.json")).slice(0, 40).map(([p]) => ({ label: fileName(p), action: () => this.s.openPath(p) })) },
+      { label: "Save project as…", action: () => this.save(win,true) },
+      { label: "Open project…", action: () => this.s.openFileDialog({ extension:".piece.json", title:"Open creative project" }) },
       { label: "Export frame", action: () => this.exportFrame(win) },
       { separator: true },
       { label: "Clear", action: () => this.clear(win) },

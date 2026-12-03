@@ -10,10 +10,12 @@ import { creativeApps, bonusApps, isCreative } from "./creative/catalog.js";
 import { renderCreative, renderPlayroom } from "./creative/apps.js";
 import { renderPhoto } from "./photo-booth.js";
 import { renderDrawing } from "./drawing-ui.js";
+import { renderFiles } from "./file-browser.js";
 import { scrollPane } from "../playground/scrollbars.js";
 
 export const applications = [
   { id: "files", name: "Files" },
+  { id: "trash", name: "Trash", description: "Restore deleted files or empty Trash permanently." },
   { id: "code", name: "Code" },
   { id: "terminal", name: "Terminal" },
   { id: "draw", name: "Draw" },
@@ -49,13 +51,7 @@ function field(ui, id, label, value, x, y, width, onInput, options = {}) {
 }
 export function renderApplication(ctx, win, ui, r) {
   const minimum = width => {
-    if (win.app === "files") {
-      let x = 0, height = 2;
-      for (const label of ["Up", "Open", "New", "Rename", "Move", "Delete", "Import", "Export"]) {
-        const w = Math.min(width, label.length + 4); if (x + w > width) { x = 0; height += 2; } x += w + 1;
-      }
-      return height + 7;
-    }
+    if (["files", "trash"].includes(win.app)) return 12;
     return ({ code: 14, notebook: 12, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
   };
   if (r.height < minimum(r.width)) return scrollPane(ui, win.id + "-chrome-scroll", win.title + " controls", r, { primary: true, horizontal: false,
@@ -68,7 +64,7 @@ function renderAppBody(ctx, win, ui, r) {
   if (isCreative(win.app)) return renderCreative(ctx, win, ui, r);
   if (win.app === "playroom") return renderPlayroom(ctx, win, ui, r);
   if (win.app === "photobooth") return renderPhoto(ctx, win, ui, r);
-  if (win.app === "files") return files(ctx, win, ui, r);
+  if (["files", "trash"].includes(win.app)) return renderFiles(ctx, win, ui, r);
   if (win.app === "code") return code(ctx, win, ui, r);
   if (win.app === "terminal") return terminal(ctx, win, ui, r);
   if (win.app === "settings") return settings(ctx, win, ui, r);
@@ -78,46 +74,13 @@ function renderAppBody(ctx, win, ui, r) {
   return renderUtility(ctx, win, ui, r);
 }
 
-function files(ctx, win, ui, r) {
-  const d = win.data; if (ctx.fs.stat(d.path)?.type !== "dir") d.path = ctx.fs.stat("/Home")?.type === "dir" ? "/Home" : "/";
-  ui.text(r.x, r.y, d.path, undefined, undefined, r.width);
-  const tools = flow(ui, win, { ...r, y: r.y + 2 });
-  const selected = () => d.selected && ctx.fs.stat(d.selected);
-  tools.button("up", "Up", () => { d.path = parentPath(d.path); d.selected = null; d.scroll = 0; ctx.changed(); }, { disabled: d.path === "/", tooltip: "Go to the parent folder." });
-  tools.button("open", "Open", () => ctx.openPath(d.selected), { disabled: !selected(), tooltip: "Open the selected folder, code file or drawing." });
-  tools.button("new", "New", () => ctx.menu([
-    { label: "Folder", action: () => ctx.prompt("New folder", "Name", "Untitled", async name => { await ctx.fs.mkdir(normalizePath(name, d.path)); }) },
-    { label: "JavaScript file", action: () => ctx.prompt("New file", "Name", "untitled.js", async name => { const p = normalizePath(name, d.path); if (ctx.fs.stat(p)) throw new Error("Already exists: " + p); await ctx.fs.write(p, "console.log(\"Hello\");\n"); ctx.openPath(p); }) },
-    { label: "Text file", action: () => ctx.prompt("New file", "Name", "untitled.txt", async name => { const p = normalizePath(name, d.path); if (ctx.fs.stat(p)) throw new Error("Already exists: " + p); await ctx.fs.write(p, ""); ctx.openPath(p); }) },
-  ]), { tooltip: "Create a virtual folder, JavaScript file or text file." });
-  tools.button("rename", "Rename", () => ctx.prompt("Rename", "Name", fileName(d.selected), async name => { const next = normalizePath(name, parentPath(d.selected)); await ctx.movePath(d.selected, next); d.selected = next; }), { disabled: !selected() });
-  tools.button("move", "Move", () => ctx.prompt("Move", "Destination path", d.selected, async next => { const p = normalizePath(next, d.path); await ctx.movePath(d.selected, p); d.selected = p; }), { disabled: !selected(), tooltip: "Move or rename the selected entry by its virtual path." });
-  tools.button("delete", "Delete", () => ctx.confirm("Delete " + fileName(d.selected) + "?", "This removes the selected virtual file or folder.", async () => { await ctx.fs.remove(d.selected, true); d.selected = null; }), { disabled: !selected() });
-  tools.button("import", "Import", () => ctx.importFiles(d.path), { tooltip: "Choose local text files to copy into this virtual folder." });
-  tools.button("export", "Export", () => ctx.download(fileName(d.selected), ctx.fs.read(d.selected)), { disabled: selected()?.type !== "file" });
-  const y = tools.bottom, h = Math.max(1, r.y + r.height - y - 1);
-  const list = ctx.fs.list(d.path), labels = list.map(e => (e.type === "dir" ? "+ " : "  ") + e.name + (e.type === "dir" ? "/" : ""));
-  ui.text(r.x, y - 1, "─".repeat(r.width));
-  scrollPane(ui, win.id + "-files-scroll", "Files", { x: r.x, y, width: r.width, height: h }, {
-    primary: true, measure: () => ({ width: Math.max(0, ...labels.map(l => l.length)), height: list.length }),
-    get: axis => axis === "x" ? d.scrollX ?? 0 : d.scroll ?? 0, set: (axis, value) => { if (axis === "x") d.scrollX = value; else d.scroll = value; },
-  }, (view, offset) => {
-  for (let i = 0; i < view.height; i++) {
-    const e = list[i + offset.y]; if (!e) continue;
-    ui.button(`${win.id}-file-${i + offset.y}`, labels[i + offset.y], view.x, view.y + i, view.width,
-      () => { d.selected = e.path; ctx.changed(); }, { bare: true, textOffset: d.scrollX ?? 0, active: d.selected === e.path, tooltip: e.type === "dir" ? "Double-click or press Enter to open this folder." : "Double-click or press Enter to open this file.", open: () => { if (e.type === "dir") { d.path = e.path; d.selected = null; d.scroll = 0; ctx.changed(); } else ctx.openPath(e.path); } });
-  }
-  });
-  if (!list.length) ui.text(r.x + 1, y + 1, "Empty folder.", undefined, undefined, r.width - 2);
-  ui.text(r.x, r.y + r.height - 1, `${list.length} items${d.scroll ? "  (scroll)" : ""}`, undefined, undefined, r.width);
-}
 function code(ctx, win, ui, r) {
   const d = win.data;
   ui.text(r.x, r.y, (d.dirty ? "* " : "") + d.path, undefined, undefined, r.width);
   const tools = flow(ui, win, { ...r, y: r.y + 1 });
   tools.button("save", "Save", () => ctx.saveCode(win), { tooltip: "Save this file to the virtual disk. Ctrl/Command+S." });
   tools.button("save-as", "Save as", () => ctx.saveCodeAs(win));
-  tools.button("run", "Run", () => ctx.runCode(win), { disabled: !d.path.endsWith(".js"), tooltip: "Save and execute this JavaScript program. Ctrl/Command+Enter." });
+  tools.button("run", "Run", () => ctx.runCode(win), { disabled: !d.path.toLowerCase().endsWith(".js"), tooltip: "Save and execute this JavaScript program. Ctrl/Command+Enter." });
   tools.button("stop", "Stop", () => ctx.jobs.kill(d.jobId), { disabled: !ctx.jobs.jobs.some(j => j.id === d.jobId && j.status === "running"), tooltip: "Stop this program, its timers and event handlers." });
   const outputHeight = Math.min(5, Math.max(4, Math.floor(r.height / 5)));
   const y = tools.bottom, height = Math.max(1, r.y + r.height - outputHeight - 1 - y);

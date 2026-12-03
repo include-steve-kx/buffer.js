@@ -33,7 +33,7 @@ export class ProgramJobs {
       }).catch(e => job.finish("error", e.message));
     };
     job.watchdog = setTimeout(() => job.finish("error", "Program startup timed out. Try Run again."), 12_000);
-    worker.postMessage({ type: "start", code, path, cwd: parentPath(path), palette: job.palette, files: Object.fromEntries(this.fs.snapshot().filter(([, e]) => e.type === "file").map(([p, e]) => [p, e.content])) });
+    worker.postMessage({ type: "start", code, path, cwd: parentPath(path), palette: job.palette, files: Object.fromEntries(this.fs.snapshot({ activeOnly: true }).filter(([, e]) => e.type === "file").map(([p, e]) => [p, e.content])) });
     this.jobs.push(job); if (this.jobs.length > 100) this.jobs = this.jobs.filter(j => j.status === "running").concat(this.jobs.filter(j => j.status !== "running").slice(-80));
     this.changed(); return job;
   }

@@ -24,7 +24,7 @@ export class Shell {
     this._output = lines.slice(removed); this.outputBase += removed; this.services.changed?.();
   }
   complete(line) {
-    const commands = ["help", "pwd", "ls", "cd", "mkdir", "touch", "cat", "echo", "cp", "mv", "rm", "clear", "open", "run", "ps", "kill"];
+    const commands = ["help", "pwd", "ls", "cd", "mkdir", "touch", "cat", "echo", "cp", "mv", "rm", "stat", "trash", "restore", "emptytrash", "clear", "open", "run", "ps", "kill"];
     const word = line.match(/[^\s]*$/)?.[0] ?? "";
     if (!line.includes(" ")) { const hits = commands.filter(c => c.startsWith(word)); return hits.length === 1 ? hits[0] + " " : line; }
     try {
@@ -51,16 +51,20 @@ export class Shell {
       const count = (n, usage) => { if (args.length !== n) throw new Error("Use: " + usage); };
       let out = "";
       switch (command) {
-        case "help": out = "Files: pwd ls cd mkdir touch cat echo cp mv rm [-r]\nApps: open FILE|APP, run FILE.js, ps, kill JOB\nControls: clear, help, Ctrl+C, Up/Down history, Tab complete\nQuoted paths and > / >> redirection work. One command per line.\nAll files and programs stay inside this browser."; break;
+        case "help": out = "Files: pwd, ls [-a] [folder], cd, mkdir [-p], touch, cat, echo\nCopy/move: cp SOURCE DEST, mv SOURCE DEST (no overwrite)\nInfo: stat PATH. Recoverable delete: trash PATH\nRecovery: ls -a / then ls TRASH_PATH; restore TRASH_ITEM [folder]\nPermanent: rm [-r] PATH, emptytrash --yes (no undo)\nApps: open FILE|APP, run FILE.js, ps, kill JOB\nControls: clear, help, Ctrl+C, Up/Down history, Tab complete\nQuoted paths and > / >> redirection work. One command per line.\nAll files and programs stay inside this browser."; break;
         case "pwd": count(0, "pwd"); out = this.cwd; break;
-        case "ls": if (args.length > 1) throw new Error("Use: ls [folder]"); out = this.fs.list(path(0, ".")).map(e => e.name + (e.type === "dir" ? "/" : "")).join("\n"); break;
+        case "ls": { const hidden=args[0]==="-a", i=hidden?1:0; if(args.length>i+1)throw Error("Use: ls [-a] [folder]"); out=this.fs.list(path(i,"."),{hidden}).map(e => (e.trash ? fileName(e.path)+"  ["+e.name+"]" : e.name)+(e.type==="dir"?"/":"")).join("\n"); } break;
         case "cd": if (args.length > 1) throw new Error("Use: cd [folder]"); { const p = path(0, this.fs.stat("/Home")?.type === "dir" ? "/Home" : "/"); this.fs.list(p); this.cwd = p; } break;
-        case "mkdir": count(1, "mkdir folder"); await this.fs.mkdir(path()); break;
-        case "touch": count(1, "touch file"); { const p = path(); if (!this.fs.stat(p)) await this.fs.write(p, ""); else if (this.fs.stat(p).type !== "file") throw new Error("Is a folder: " + p); } break;
+        case "mkdir": {const recursive=args[0]==="-p";count(recursive?2:1,"mkdir [-p] folder");await this.fs.mkdir(path(recursive?1:0),{recursive});} break;
+        case "touch": count(1, "touch file"); { const p = path(); await this.fs.write(p, "", {append:true}); } break;
         case "cat": count(1, "cat file"); out = this.fs.read(path()); break;
         case "echo": out = args.join(" "); break;
         case "cp": case "mv": count(2, command + " source destination"); { const a = path(), dest = path(1), b = this.fs.stat(dest)?.type === "dir" ? normalizePath(fileName(a), dest) : dest; await this.fs.copy(a, b, command === "mv"); } break;
         case "rm": { const recursive = args[0] === "-r"; count(recursive ? 2 : 1, "rm [-r] path"); const p = path(recursive ? 1 : 0); await this.fs.remove(p, recursive); if (this.cwd === p || this.cwd.startsWith(p + "/")) this.cwd = parentPath(p); } break;
+        case "stat": { count(1,"stat path");const e=this.fs.info(path());out=e.path+"\n"+e.type+" · "+e.size+" bytes\nModified: "+new Date(e.modified).toISOString()+(e.originalPath?"\nOriginal: "+e.originalPath:""); } break;
+        case "trash": {count(1,"trash path");const [p]=await this.fs.trash(path());out="Moved to "+p;} break;
+        case "restore": if(args.length<1||args.length>2)throw Error("Use: restore trash-item [folder]"); out=(await this.fs.restoreTrash(path(),args[1]?{folder:path(1)}:{})).join("\n"); break;
+        case "emptytrash": count(1,"emptytrash --yes");if(args[0]!=="--yes")throw Error("Use emptytrash --yes to permanently delete Trash.");await this.fs.emptyTrash();out="Trash emptied.";break;
         case "clear": count(0, "clear"); this.output = []; break;
         case "open": count(1, "open file-or-app"); await this.services.open?.(args[0], this.cwd); break;
         case "run": count(1, "run file.js"); { const p = path(); const job = await this.services.run?.(p, this); out = `Started job ${job.id}: ${p}`; } break;

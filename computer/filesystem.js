@@ -173,6 +173,12 @@ export class VirtualFileSystem {
   }
   get trashPath() { return this.entries.get("/").trashPath; }
   isTrash(path, map = this.entries) { return inside(normalizePath(path), map.get("/").trashPath); }
+  displayPath(path) {
+    const p = normalizePath(path); if (!this.isTrash(p)) return p;
+    if (p === this.trashPath) return "Trash";
+    let top = p; while (parentPath(top) !== this.trashPath) top = parentPath(top);
+    return "Trash/" + fileName(this.entries.get(top)?.trash?.originalPath ?? top) + p.slice(top.length);
+  }
   stat(path) { return this.entries.get(normalizePath(path)); }
   findById(id) { const e = this.ids.get(id); return e && { ...e }; }
   read(path) {
@@ -217,6 +223,11 @@ export class VirtualFileSystem {
       const build = saved => {
         const current = this.validate(saved ?? [...before]), draft = new Map([...current].map(([p, e]) => [p, clone(e)]));
         const value = fn(draft); if (value?.then) throw new Error("Filesystem transactions must be synchronous.");
+        const parents = new Set();
+        for (const p of new Set([...current.keys(), ...draft.keys()])) if (!same(current.get(p), draft.get(p)) || current.get(p)?.version !== draft.get(p)?.version) {
+          let parent = parentPath(p); while (p !== "/") { parents.add(parent); if (parent === "/") break; parent = parentPath(parent); }
+        }
+        for (const p of parents) if (draft.get(p)?.type === "dir") draft.set(p, { ...draft.get(p), modified: Date.now(), version: (current.get(p)?.version ?? 0) + 1 });
         return { entries: [...this.validate([...draft])], before: [...current], value };
       };
       let output;
@@ -256,6 +267,7 @@ export class VirtualFileSystem {
       if (options.collision === "keep-both" && e) { target = normalizePath(uniqueName(fileName(p), n => m.has(normalizePath(n, parentPath(p)))), parentPath(p)); e = undefined; }
       this.expect(e, options.collision === "keep-both" ? {} : options);
       if (m.get(parentPath(target))?.type !== "dir") fail("NO_PARENT", "Choose an existing destination folder.");
+      this.expect(m.get(parentPath(target)), { expectedId: options.expectedParentId });
       if (e?.type === "dir") fail("IS_DIRECTORY", "A folder uses that name. Choose another name.");
       if (options.createOnly && e) collisionError([conflict(target, e)], { [target]: { id: e.id, version: e.version } });
       validateName(fileName(target));
@@ -278,10 +290,25 @@ export class VirtualFileSystem {
       }
     }, { type: "writes", paths: normalized.map(w => w.path), label: "Program writes" }, { history: false });
   }
-  mkdir(path, { recursive = false } = {}) {
+  importFiles(files, folder, options = {}) {
+    if (!Array.isArray(files) || files.length > 32) throw new Error("Import up to 32 text files at once.");
+    const dest = normalizePath(folder);
+    return this.mutate(m => {
+      this.writable(m, dest); if (m.get(dest)?.type !== "dir") fail("NO_PARENT", "Import folder no longer exists.");
+      this.expect(m.get(dest), { expectedId: options.expectedParentId });
+      return files.map(({ name, content }) => {
+        validateName(name); if (typeof content !== "string" || bytes(content) > 128000) fail("INVALID_DATA", "Import text files up to 128 KB each.");
+        let path = normalizePath(name, dest);
+        if (m.has(path)) path = normalizePath(uniqueName(name, n => m.has(normalizePath(n, dest))), dest);
+        m.set(path, { type: "file", id: uid(), created: Date.now(), modified: Date.now(), version: 1, content }); return path;
+      });
+    }, { type: "import", label: "Import files" });
+  }
+  mkdir(path, { recursive = false, expectedParentId } = {}) {
     const p = normalizePath(path);
     return this.mutate(m => {
       this.writable(m, p); if (recursive && m.get(p)?.type === "dir") return p; if (m.has(p)) fail("EXISTS", "Already exists: " + p);
+      this.expect(m.get(parentPath(p)), { expectedId: expectedParentId });
       let current = "";
       for (const segment of p.split("/").filter(Boolean)) {
         current += "/" + segment; if (m.get(current)?.type === "dir") continue;
@@ -305,7 +332,7 @@ export class VirtualFileSystem {
     }, { type: "delete", label: "Delete permanently" }, { history: false, clearHistory: true });
   }
   sources(map, inputs) {
-    const paths = inputs.map(input => {
+    const paths = (Array.isArray(inputs) ? inputs : [inputs]).map(input => {
       const p = typeof input === "string" ? normalizePath(input) : [...map].find(([, e]) => e.id === input?.id)?.[0];
       if (!p || !map.has(p)) fail("NOT_FOUND", "A selected item no longer exists.");
       return p;
@@ -337,6 +364,7 @@ export class VirtualFileSystem {
       if (!source) fail("NOT_FOUND", "Item no longer exists.");
       if (source.system || to.startsWith(from + "/")) fail("INVALID_DESTINATION", "Choose a different destination outside the source folder.");
       if (map.get(parentPath(to))?.type !== "dir") fail("NO_PARENT", "Destination folder not found.", { path: parentPath(to) });
+      this.expect(map.get(parentPath(to)), { expectedId: options.expectedParentId });
       this.writable(map, to); if (!options.restore) validateName(fileName(to));
       targets[to] = dest ? { id: dest.id, version: dest.version } : null;
       if (dest || reserved.has(to)) {
@@ -365,11 +393,21 @@ export class VirtualFileSystem {
     const a = normalizePath(from), b = normalizePath(to);
     return this.mutate(m => { if (a === b) fail("INVALID_DESTINATION", "Choose a different destination."); this.writable(m, a); return this.plans(m, [{ from: a, to: b }], { ...options, move })[0]; }, { type: move ? "move" : "copy", from: a, to: b, label: move ? "Move item" : "Copy item" });
   }
+  rename(input, name) {
+    validateName(name);
+    return this.mutate(m => {
+      const [from] = this.sources(m, [input]); this.writable(m, from);
+      const to = normalizePath(name, parentPath(from));
+      if (to === from) return from;
+      return this.plans(m, [{ from, to }], { move: true })[0];
+    }, { type: "rename", label: "Rename item" });
+  }
   transfer(paths, folder, options = {}) {
     const dest = normalizePath(folder);
     return this.mutate(m => {
       this.writable(m, dest);
       if (m.get(dest)?.type !== "dir") fail("NO_PARENT", "Destination folder not found.");
+      this.expect(m.get(dest), { expectedId: options.expectedParentId });
       const sources = this.sources(m, paths); for (const p of sources) this.writable(m, p);
       const plans = sources.filter(p => !options.move || parentPath(p) !== dest).map(from => ({ from, to: normalizePath(fileName(from), dest) }));
       return this.plans(m, plans, options);

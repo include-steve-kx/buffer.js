@@ -71,3 +71,26 @@ test('backup imports keep identities, Trash metadata and cached listings coheren
   assert.equal(fs.snapshot({activeOnly:true}).some(([p])=>p.startsWith(fs.trashPath)),false);
   await fs.restoreTrash(trash); assert.equal(fs.read('/Home/a'),'A'); assert.notEqual(first,fs.list('/Home'));
 });
+test('imports keep both names, commit atomically, and update ancestor metadata', async () => {
+ const fs=await disk();const v=fs.stat('/Home').version;
+ await fs.write('/Home/a.txt','old');const paths=await fs.importFiles([{name:'a.txt',content:'new'},{name:'a.txt',content:'more'}],'/Home');
+ assert.deepEqual(paths,['/Home/a 2.txt','/Home/a 3.txt']);assert.equal(fs.read('/Home/a.txt'),'old');assert.ok(fs.stat('/Home').version>v);
+ await assert.rejects(fs.importFiles([{name:'ok',content:'a'},{name:'../bad',content:'b'}],'/Home'));assert.equal(fs.stat('/Home/ok'),undefined);
+ await fs.undo();assert.equal(fs.stat('/Home/a 2.txt'),undefined);assert.equal(fs.stat('/Home/a 3.txt'),undefined);
+});
+test('shell offers recoverable Trash, metadata, hidden files and recursive folders', async () => {
+ const {Shell}=await import('../computer/terminal/shell.js'),fs=await disk(),sh=new Shell(fs);
+ await sh.execute('mkdir -p /Home/deep/folder');await sh.execute('echo text > /Home/deep/folder/a.txt');await sh.execute('stat /Home/deep/folder/a.txt');assert.match(sh.output.join('\n'),/5 bytes/);
+ await sh.execute('trash /Home/deep/folder/a.txt');const item=fs.list(fs.trashPath)[0];assert.ok(item);await sh.execute('restore "'+item.path+'"');assert.equal(fs.read('/Home/deep/folder/a.txt'),'text\n');
+ await sh.execute('ls /');assert.equal(sh.output.at(-1).includes('.Trash'),false);await sh.execute('ls -a /');assert.ok(sh.output.includes('.Trash/'));
+ await sh.execute('trash /Home/deep');await sh.execute('emptytrash');assert.ok(fs.list(fs.trashPath).length);await sh.execute('emptytrash --yes');assert.equal(fs.list(fs.trashPath).length,0);
+});
+test('destination identities and identity-based rename prevent stale-path operations', async () => {
+ const adapter=new MemoryFiles(),a=await disk(adapter),b=await disk(adapter);await a.mkdir('/Home/Destination');await a.write('/Home/source','S');
+ const dest=a.stat('/Home/Destination').id,source=a.stat('/Home/source').id;
+ await b.remove('/Home/Destination',true);await b.mkdir('/Home/Destination');
+ await rejects(a.write('/Home/Destination/new','N',{expectedParentId:dest}),'CONFLICT');
+ await rejects(a.transfer([{id:source}],'/Home/Destination',{expectedParentId:dest}),'CONFLICT');
+ await rejects(a.importFiles([{name:'imported',content:'I'}],'/Home/Destination',{expectedParentId:dest}),'CONFLICT');
+ await b.rename({id:source},'moved-source');await a.rename({id:source},'renamed');assert.equal(a.read('/Home/renamed'),'S');assert.equal(a.stat('/Home/source'),undefined);
+});

@@ -1,6 +1,7 @@
 import { allCreativeApps } from "./creative/catalog.js";
 // One full-size source per app. Every smaller size is sampled at render time.
 export const appIcons = {
+  trash: " .------.\n  | || |\n  | || |\n  '----'",
   files: " .--.\n |  |___\n |      |\n |______|",
   code: " .------.\n | {  } |\n |  ;   |\n '------'",
   terminal: " .------.\n | >_   |\n |      |\n '------'",
@@ -18,7 +19,7 @@ export const appIcons = {
   playroom: " .-----.\n | > * |\n | []  |\n '-----'",
 };
 for (const app of allCreativeApps) appIcons[app.id] = app.icon;
-export const pinnedApps = ["launcher", "files", "code", "terminal", "draw", "effects", "settings"];
+export const pinnedApps = ["launcher", "files", "code", "terminal", "draw", "effects", "settings", "trash"];
 export function dockGeometry(apps, cols, rows, page = 0, hovered = null, magnification = null) {
   const capacity = Math.max(1, Math.floor((cols - 9) / 9)), pages = Math.max(1, Math.ceil(apps.length / capacity));
   page = Math.max(0, Math.min(page, pages - 1));

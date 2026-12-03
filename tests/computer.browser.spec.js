@@ -56,10 +56,10 @@ test("Files creates folders through a grid dialog, opens entries, imports and ex
   await expect.poll(() => page.evaluate(() => bufferComputer.fs.stat("/Projects/My folder")?.type)).toBe("dir");
   await page.locator('input[aria-label="Import files"]').setInputFiles({ name: "sample.txt", mimeType: "text/plain", buffer: Buffer.from("imported text") });
   await expect.poll(() => page.evaluate(() => bufferComputer.fs.stat("/Home/sample.txt")?.type)).toBe("file");
-  await page.evaluate(id => { const w = bufferComputer.manager.windows.find(w => w.id === id); w.data.path = "/Home"; w.data.selected = "/Home/sample.txt"; bufferComputer.render(); }, id);
-  const pending = page.waitForEvent("download"); await click(page, id + "-export"); const download = await pending;
+  await page.evaluate(id => { const w = bufferComputer.manager.windows.find(w => w.id === id); bufferComputer.files.navigate(w,"/Home");bufferComputer.files.select(w,bufferComputer.fs.list("/Home").find(e=>e.name==="sample.txt")); bufferComputer.render(); }, id);
+  const pending = page.waitForEvent("download"); await click(page,id+"-actions");await menuItem(page,"Export file"); const download = await pending;
   expect(download.suggestedFilename()).toBe("sample.txt");
-  await click(page, id + "-rename"); await click(page, "dialog-value"); await page.locator("textarea").fill("renamed.txt"); await click(page, "dialog-ok");
+  await click(page,id+"-actions");await menuItem(page,"Rename"); await click(page, "dialog-value"); await page.locator("textarea").fill("renamed.txt"); await click(page, "dialog-ok");
   await expect.poll(() => page.evaluate(() => bufferComputer.fs.stat("/Home/renamed.txt")?.type)).toBe("file");
 });
 test("move resize maximize minimize restore and reload retain the same document", async ({ page }) => {
@@ -153,7 +153,7 @@ test("unsaved Close has Save Discard Cancel and failed saves retain edited text"
   await ready(page); const id = await open(page, "code", { text: "unsaved text", dirty: true });
   await click(page, id + "-close"); await click(page, "dialog-cancel");
   expect(await page.evaluate(id => !!bufferComputer.manager.windows.find(w => w.id === id), id)).toBe(true);
-  await page.evaluate(() => { bufferComputer.fs.adapter.save = async () => { throw new Error("storage full fixture"); }; });
+  await page.evaluate(() => { bufferComputer.fs.adapter.commit = async () => { throw new Error("storage full fixture"); }; });
   await click(page, id + "-save");
   expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.dirty, id)).toBe(true);
   expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain("storage full fixture");
@@ -170,8 +170,8 @@ test("dialogs own keyboard focus, block background shortcuts and release their e
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => bufferComputer.ui.focus)).toMatch(/^dialog-/);
   }
-  await page.keyboard.press("Escape"); await click(page, id + "-save-as"); await click(page, "dialog-value");
-  await page.locator("textarea").fill("/Projects/canceled.js"); await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape"); await click(page, id + "-save-as"); await click(page, "dialog-filename");
+  await page.locator("textarea").fill("canceled.js"); await page.keyboard.press("Escape");
   expect(await page.evaluate(() => ({ dialog: bufferComputer.dialog, focused: document.activeElement.id, visibleFocus: bufferComputer.ui.controls().some(r => r.id === bufferComputer.ui.focus), editing: bufferComputer.ui.edit }))).toEqual({ dialog: null, focused: "stage", visibleFocus: true, editing: null });
   await page.keyboard.type("invisible");
   expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.text, id)).toBe("unsaved modal fixture");

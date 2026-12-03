@@ -1,6 +1,6 @@
 import { WIDTH as W, HEIGHT as H, key, clamp, parsePuzzle } from "./models.js";
 import { moveAdventure, movePuzzle } from "./simulation.js";
-import { parentPath, normalizePath, fileName } from "../filesystem.js";
+import { parentPath, normalizePath, fileName, validateName } from "../filesystem.js";
 function moves(v, fn) { [["left", "<", -1, 0], ["up", "^", 0, -1], ["down", "v", 0, 1], ["right", ">", 1, 0]].forEach(([id, label, dx, dy]) => v.button(id, label, () => fn(dx, dy), { tooltip: "Move " + id + ". Arrow keys also work." })); }
 export function worldApp(v) {
   const { ctx, d, win } = v;
@@ -52,11 +52,11 @@ export function worldApp(v) {
     v.status(`${d.objects.length}/24 objects  Click tosses; drag to throw`);
   } else if (win.app === "treasure") {
     if (ctx.fs.stat(d.folder)?.type !== "dir") d.folder = "/";
-    const entries = ctx.creative.entries(win), all = ctx.fs.list(d.folder);
+    const entries = ctx.creative.entries(win), all = ctx.fs.list(d.folder,{hidden:false}).filter(e=>!e.system);
     const enter = () => { const entry = ctx.fs.stat(d.selected); if (!entry) return; if (entry.type === "dir") { d.folder = d.selected; d.selected = ""; d.page = 0; } else ctx.openPath(d.selected); };
     v.button("up", "Up", () => { d.folder = parentPath(d.folder); d.selected = ""; d.page = 0; });
     v.button("open", "Open", enter, { disabled: !d.selected, tooltip: "Open the selected real virtual file, or enter its folder." });
-    v.button("new", "New note", () => ctx.prompt("Create a treasure", "File name", "treasure.txt", async name => { if (!/^[\x20-\x7e]{1,60}$/.test(name) || /[\\/]/.test(name)) throw Error("Choose a simple file name."); const path = normalizePath(name, d.folder); if (ctx.fs.stat(path)) throw Error("That file already exists."); await ctx.fs.write(path, "You found this note. Make it yours.\n"); d.selected = path; ctx.openPath(path); }));
+    v.button("new", "New note", () => ctx.prompt("Create a treasure", "File name", "treasure.txt", async name => { validateName(name); const path = normalizePath(name, d.folder); if (ctx.fs.stat(path)) throw Error("That file already exists."); await ctx.fs.write(path, "You found this note. Make it yours.\n", {createOnly:true}); d.selected = path; ctx.openPath(path); }));
     v.button("page", "Next", () => { d.page = ((d.page ?? 0) + 1) % Math.max(1, Math.ceil(all.length / 16)); }, { disabled: all.length <= 16 });
     ctx.creative.common(v, { play: false }); const r = v.body();
     entries.forEach((entry, i) => {
