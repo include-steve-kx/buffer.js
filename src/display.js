@@ -4,7 +4,7 @@ const ns = 'http://www.w3.org/2000/svg';
 const svgNode = (name, attrs = {}) => { const node = document.createElementNS(ns, name); for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, String(v)); return node; };
 const attributes = (node, attrs) => { for (const [key, value] of Object.entries(attrs)) if (node.getAttribute(key) !== String(value)) node.setAttribute(key, String(value)); };
 export class DisplaySurface {
-  constructor(stage, onChange = () => {}) {
+  constructor(stage, onChange = () => {}, { attach = true } = {}) {
     this.stage = stage; this.onChange = onChange; this.settings = { ...displayDefaults }; this.width = this.height = 0; this.dpr = 1;
     this.request = 0; this.map = null; this.ready = this.lensReady = Promise.resolve(); this.status = ''; this.builds = 0; this.destroyed = false; this.activated = false;
     this.filterBuilds = 0; this.filterKind = ''; this.nodes = {}; this.lensUrl = null;
@@ -13,8 +13,9 @@ export class DisplaySurface {
     this.ink = document.createElement('div'); this.ink.className = 'terminal-ink'; this.presentation.append(this.ink);
     this.texture = document.createElement('div'); this.texture.className = 'terminal-display-texture'; this.texture.setAttribute('aria-hidden', 'true');
     for (const name of ['led', 'scanlines', 'vignette']) { const layer = document.createElement('span'); layer.className = 'display-' + name; this.texture.append(layer); }
-    stage.append(this.presentation, this.texture); this.updateTexture();
+    if (attach) this.attach(); this.updateTexture();
   }
+  attach() { this.stage.append(this.presentation, this.texture); }
   updateTexture() {
     const s = this.settings, enabled = s.enabled;
     this.texture.hidden = !enabled || !(s.led && s.ledStrength || s.scanlines && s.scanlineStrength || s.vignette && s.vignetteStrength);

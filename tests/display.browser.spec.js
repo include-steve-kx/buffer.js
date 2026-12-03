@@ -70,3 +70,6 @@ test('moving the detached cursor within a warped cell does not flush layout on e
   const after=await cdp.send('Performance.getMetrics'),count=m=>m.metrics.find(v=>v.name==='LayoutCount').value;expect(count(after)-count(before)).toBeLessThanOrEqual(2);expect(result.transform).toContain('translate3d');expect(result.willChange).toContain('transform');expect(result.width).toBe(16);expect(result.icon).toBe('arrow');expect(Math.abs(result.left-(result.last.x-1))).toBeLessThan(.1);expect(Math.abs(result.top-(result.last.y-1))).toBeLessThan(.1);await cdp.detach();
  }
 });
+
+// These cases inspect HTML/SVG internals. WebGL has its own equally strict contract checks.
+test.beforeEach(async ({page}) => { await page.addInitScript(() => localStorage.setItem("buffer-renderer-v1", "html")); });

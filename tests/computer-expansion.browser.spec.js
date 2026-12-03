@@ -122,5 +122,5 @@ test("all added apps reflow and expose their controls on a coarse narrow grid", 
     if (["calculator", "calendar", "music", "clock"].includes(app)) { await clickScrollbar(page, id, "increase"); await clickScrollbar(page, id, "decrease"); }
     await page.evaluate(id => { const c = bufferComputer; c.closeWindow(c.manager.windows.find(w => w.id === id), true); }, id);
   }
-  expect(await page.locator("canvas,svg:not(.terminal-filter-definitions),button,select,iframe").count()).toBe(0);
+  expect(await page.locator("canvas:not(.terminal-webgl),svg:not(.terminal-filter-definitions),button,select,iframe").count()).toBe(0);
 });

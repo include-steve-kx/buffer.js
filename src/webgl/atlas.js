@@ -5,8 +5,9 @@ import { texture2d } from './gl.js';
 // Coverage is independent of foreground/background colors. Color-font glyphs
 // use a separate, lazily allocated RGBA atlas with the same shelf coordinates.
 export class GlyphAtlas {
-  constructor(gl, document, typography, dpr) {
+  constructor(gl, document, typography, dpr, epoch) {
     this.gl = gl; this.typography = {...typography}; this.dpr = dpr;
+    this.epoch=epoch;
     this.key = [typography.font, typography.size, typography.weight, dpr].join(':');
     this.size = Math.min(1024, gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.layers = 4; this.capacity = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     this.glyphs = new Map(); this.x = 0; this.y = 0; this.shelf = 0; this.page = 0; this.builds = 0;
@@ -50,5 +51,5 @@ export class GlyphAtlas {
     return id;
   }
   get bytes() { return this.size*this.size*this.layers*(this.colorTexture?5:1)+4*this.capacity*16; }
-  dispose() { const g=this.gl; g.deleteTexture(this.texture); g.deleteTexture(this.colorTexture); g.deleteTexture(this.metadata); this.glyphs.clear(); }
+  dispose() { if(this.disposed)return;this.disposed=true;this.glyphs.clear();if(this.epoch?.invalid)return;const g=this.gl;g.deleteTexture(this.texture);g.deleteTexture(this.colorTexture);g.deleteTexture(this.metadata); }
 }

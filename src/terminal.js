@@ -48,6 +48,7 @@ export class TerminalScreen {
     this.typographyController = new TypographyController({ initial: { font: this.fontId, size: fontSize, weight: fontWeight },
       prepare: async value => {
         const metrics=await prepareTypography(value,element.ownerDocument),display=this.display;
+        if(this.disposed)return metrics;
         const resource={display,atlas:display.kind==='webgl2'?display.prepareTypography(value):null};
         return {...metrics,resource,dispose(){resource.atlas?.dispose();resource.atlas=null;}};
       },
@@ -101,6 +102,7 @@ export class TerminalScreen {
     this.rendererReady=Promise.resolve().then(async()=>{
       if(!this.typographyController.pending&&!this.typographyController.committed)await this.setTypography(this.typography);
       else await this.typographyReady;
+      if(this.fallbackReason)this.display.status='WebGL unavailable; using HTML. '+this.fallbackReason;
       this.onRendererChange(this.rendererInfo);return this.rendererInfo;
     }).catch(error=>{this.fallback(error);return this.rendererInfo;});
   }
@@ -108,7 +110,7 @@ export class TerminalScreen {
     if(name==='webgl2')try {
       const display=new WebGLDisplaySurface(this.element,this.onDisplayChange,error=>{if(this.display===display)this.fallback(error);});return display;
     }catch(error){this.fallbackReason=error.message;}
-    const display=new DisplaySurface(this.element,this.onDisplayChange);display.kind='html';return display;
+    const display=new DisplaySurface(this.element,this.onDisplayChange,{attach:false});display.kind='html';return display;
   }
   fallback(error) {
     if(this.disposed||this.fallingBack)return;
@@ -121,6 +123,7 @@ export class TerminalScreen {
   }
   async switchRenderer(name,requested,persist) {
     const serial=++this.rendererSerial;this.requestedRenderer=requested;
+    if(persist)this.fallbackReason='';
     if(persist)try{this.element.ownerDocument.defaultView.localStorage.setItem('buffer-renderer-v1',requested);}catch{}
     await this.typographyReady.catch(()=>{});
     if(this.disposed||serial!==this.rendererSerial)return null;
@@ -131,13 +134,14 @@ export class TerminalScreen {
     try {
       next.layout(this.geometry.width,this.geometry.height,this.gapX,this.gapY,this.geometry.dpr,this.geometry);
       if(next.kind==='webgl2')next.commitTypography(next.prepareTypography(this.typography));
+      await next.configure(settings);
     }catch(error){next.dispose();this.fallbackReason=error.message;this.onRendererChange(this.rendererInfo);return this.rendererInfo;}
+    if(this.disposed||serial!==this.rendererSerial){next.dispose();return null;}
     this.display=next;old.dispose();
     for(const line of this.buffer._lines)line.remove();this.buffer._lines=[];this.buffer._keys=[];
     this.buffer.htmlContainer=next.ink??null;this.buffer.setRenderer(next.kind==='webgl2'?next:null);this.buffer.invalidate();
     next.attach?.();this.element.dataset.renderer=next.kind;
-    await next.configure(settings);
-    if(this.disposed||serial!==this.rendererSerial)return null;
+    next.configure(settings);
     if(this.fallbackReason)next.status='WebGL unavailable; using HTML. '+this.fallbackReason;
     this.buffer.draw();this.onDisplayChange();this.onRendererChange(this.rendererInfo);return this.rendererInfo;
   }

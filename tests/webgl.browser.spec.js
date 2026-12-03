@@ -69,9 +69,11 @@ test('fisheye mapping and physical effects keep cell targets aligned through res
     const s=fixture;await s.display.configure({enabled:true,fisheye:true,fisheyeStrength:.35,bloom:true,bloomRadius:8});s.buffer.draw();
     const checks=[];for(const x of [.5,8.5,s.cols-.5])for(const y of [.5,5.5,s.rows-.5]){const p=s.client(x,y);checks.push({x:Math.floor(x),y:Math.floor(y),p:s.point(p.x,p.y)});}
     const a=s.rendererInfo;await s.display.configure({bloomMethod:'svg-glow'});s.buffer.draw();const b=s.rendererInfo;
-    return {checks,a,b,gapX:s.gapX,gapY:s.gapY,width:s.geometry.width,height:s.geometry.height,error:s.display.renderer.gl.getError()};
+    const canvas=s.display.canvas.getBoundingClientRect();
+    return {checks,a,b,gapX:s.gapX,gapY:s.gapY,width:s.geometry.width,height:s.geometry.height,canvasWidth:canvas.width,canvasHeight:canvas.height,error:s.display.renderer.gl.getError()};
   });
   for(const c of result.checks)expect(c.p).toMatchObject({x:c.x,y:c.y});expect(result.a.effective).toBe('webgl2');expect(result.b.effective).toBe('webgl2');expect(result.error).toBe(0);expect(result.gapX).toBeGreaterThanOrEqual(0);expect(result.gapY).toBeGreaterThanOrEqual(0);
+  expect(result.canvasWidth).toBeCloseTo(result.width,4);expect(result.canvasHeight).toBeCloseTo(result.height,4);
 });
 
 test('context loss restores GPU resources from the existing Buffer',async({page})=>{
@@ -89,4 +91,36 @@ test('unavailable WebGL falls back to HTML without changing the requested backen
   await ready(page);const info=await page.evaluate(()=>bufferComputer.screen.rendererInfo);
   expect(info).toMatchObject({requested:'webgl2',effective:'html',ready:true});expect(info.fallbackReason).toContain('unavailable');
   expect(await page.locator('[data-buffer-y]').count()).toBeGreaterThan(0);
+});
+
+test('rapid font and backend changes preserve the latest request and release old presentations',async({page})=>{
+  await fixture(page);
+  const r=await page.evaluate(async()=>{
+    const s=fixture;await Promise.all([s.setTypography({font:'turret-road',weight:300}),s.setTypography({font:'iosevka-fixed',weight:200}),s.setRenderer('html'),s.setRenderer('webgl2')]);
+    s.buffer.writeText(0,0,'LATEST');s.buffer.draw();const info=s.rendererInfo;
+    const unchanged=await s.setRenderer('webgl2');const bytes=s.display.renderer.memoryBytes;
+    for(let i=0;i<8;i++){await s.setTypography({font:i%2?'ibm-plex-mono':'victor-mono-italic',weight:300});s.buffer.draw();}
+    return{info,unchanged,font:s.typography,bytes,after:s.display.renderer.memoryBytes,canvases:s.element.querySelectorAll('canvas').length,error:s.display.renderer.gl.getError()};
+  });
+  expect(r.info.effective).toBe('webgl2');expect(r.info.ready).toBe(true);expect(r.canvases).toBe(1);expect(r.error).toBe(0);expect(r.after).toBeLessThan(10*1024*1024);
+});
+
+test('zero-sized hosts skip draws, RGBA8 glow works, and disposal removes presentation resources',async({page})=>{
+  await fixture(page);
+  const r=await page.evaluate(async()=>{
+    const s=fixture,host=s.element,r=s.display.renderer,gl=r.gl,check=gl.checkFramebufferStatus.bind(gl);let failFloat=true;
+    gl.checkFramebufferStatus=target=>{if(failFloat&&r.targets.glowA?.format===gl.RGBA16F){failFloat=false;return gl.FRAMEBUFFER_UNSUPPORTED;}return check(target);};
+    await s.display.configure({enabled:true,bloom:true});s.buffer.draw();const fallback={info:s.rendererInfo,error:s.display.renderer.gl.getError()};
+    host.style.display='none';s.measure();const before=s.display.renderer.stats.draws;s.buffer.draw();const skipped=s.display.renderer.stats.draws===before;
+    host.style.display='';s.measure();s.buffer.draw();const restored=s.rendererInfo;const p=s.setTypography({font:'turret-road'});s.dispose();return{fallback,skipped,restored,canceled:await p,canvases:host.querySelectorAll('canvas').length};
+  });
+  expect(r.fallback.info.diagnostics.glowFormat).toBe('RGBA8');expect(r.fallback.error).toBe(0);expect(r.skipped).toBe(true);expect(r.restored.ready).toBe(true);expect(r.canceled).toBeNull();expect(r.canvases).toBe(0);
+});
+
+test('GPU allocation limits trigger a visible HTML fallback without altering authored cells or preference',async({page})=>{
+  await fixture(page);
+  await page.evaluate(async()=>{await fixture.setRenderer('webgl2');fixture.buffer.writeText(2,2,'KEEP');fixture.buffer.draw();fixture.display.renderer.maxTexture=16;fixture.measure();});
+  await page.waitForFunction(()=>fixture.rendererInfo.effective==='html');
+  const r=await page.evaluate(()=>({info:fixture.rendererInfo,text:fixture.buffer.text(),saved:localStorage.getItem('buffer-renderer-v1'),status:fixture.display.status}));
+  expect(r.info.requested).toBe('webgl2');expect(r.info.fallbackReason).toContain('GPU limits');expect(r.text).toContain('KEEP');expect(r.saved).toBe('webgl2');expect(r.status).toContain('using HTML');
 });

@@ -23,6 +23,7 @@ test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
 test("computer desktop, windows, menus and Dock are one HTML character framebuffer", async ({ page }) => {
   await ready(page);
+  await page.evaluate(async () => { await bufferComputer.screen.setRenderer("html"); bufferComputer.render(); });
   const result = await page.evaluate(() => {
     const c = bufferComputer, stage = document.getElementById("stage");
     return { text: c.buffer.text(), lines: [...stage.querySelectorAll(":scope .terminal-ink > span[data-buffer-y]")].map(e => e.textContent).join("\n"), apps: c.ui.regions.filter(r => r.id.startsWith("dock-")).map(r => r.label), helpers: [...stage.querySelectorAll("textarea,input")].every(e => getComputedStyle(e).opacity === "0") };

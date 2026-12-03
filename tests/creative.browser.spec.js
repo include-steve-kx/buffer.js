@@ -23,7 +23,7 @@ test('ASCII Photo Booth has nine live preview effects, adjustments and real capt
   await click(page,id+'-effects');for(const effect of ['normal','invert','mirror','stretch','pinch','twirl','edges','poster','trail'])expect(await page.evaluate(({id,effect})=>bufferComputer.ui.regions.some(r=>r.id===id+'-effect-'+effect),{id,effect})).toBe(true);
   await click(page,id+'-effect-twirl');expect((await model(page,id)).effect).toBe('twirl');await click(page,id+'-adjust');await label(page,'Mirror camera');expect((await model(page,id)).mirrored).toBe(false);
   await click(page,id+'-capture');await expect.poll(async()=>(await model(page,id)).captures.length).toBe(1);const capture=(await model(page,id)).captures[0];const text=await page.evaluate(path=>bufferComputer.fs.read(path),capture.path);expect(text).toMatch(/^[\x20-\x7e\n]+$/);expect(new Set(text).size).toBeGreaterThan(5);
-  await click(page,id+'-latest');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('notebook');expect(await page.locator('canvas,video,svg:not(.terminal-filter-definitions),iframe,button,select').count()).toBe(0);
+  await click(page,id+'-latest');expect(await page.evaluate(()=>bufferComputer.manager.active.app)).toBe('notebook');expect(await page.locator('canvas:not(.terminal-webgl),video,svg:not(.terminal-filter-definitions),iframe,button,select').count()).toBe(0);
 });
 test('camera denied, pending cancellation and page disposal release media without leaving visible native UI',async({page})=>{
   await page.addInitScript(()=>{Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError');}}});});await ready(page);const id=await open(page,'photobooth');await click(page,id+'-camera');await expect.poll(()=>page.evaluate(id=>bufferComputer.photoCameras.get(id).status,id)).toContain('denied');
@@ -81,5 +81,5 @@ test('all 27 creative apps, Photo Booth and Playroom keep controls and painting 
   await ready(page);await page.setViewportSize({width:390,height:844});await page.evaluate(()=>bufferComputer.setSetting('characterSize',24));
   const apps=await page.evaluate(()=>bufferComputer.applications.filter(a=>a.creative||['playroom','photobooth'].includes(a.id)).map(a=>a.id));
   for(const app of apps){const id=await open(page,app);const result=await page.evaluate(id=>{const c=bufferComputer,w=c.manager.windows.find(w=>w.id===id);return{hasControls:c.ui.controls().some(r=>r.win===w),more:c.ui.regions.some(r=>r.id===id+'-more'),width:w.bounds.width,cols:c.screen.cols,body:w.data.canvas?.height};},id);expect(result.hasControls,app).toBe(true);expect(result.width,app).toBeLessThanOrEqual(result.cols);if(!['playroom','photobooth'].includes(app)){expect(result.more,app).toBe(true);expect(result.body,app).toBeGreaterThanOrEqual(1);}await close(page,id);}
-  expect(await page.locator('canvas,video,svg:not(.terminal-filter-definitions),iframe,button,select').count()).toBe(0);
+  expect(await page.locator('canvas:not(.terminal-webgl),video,svg:not(.terminal-filter-definitions),iframe,button,select').count()).toBe(0);
 });

@@ -72,12 +72,13 @@ test("article fonts load on both interfaces with aligned symbols, picking and pr
       else { expect(result.content.text).toBe("keep this text"); expect(result.content.dirty).toBe(true); }
       if (route === "/computer.html" && ["vt323", "victor-mono-italic"].includes(font.id)) await page.screenshot({ path: `.impeccable/review/terminal-fonts-${font.id}.png` });
     }
-    expect(await page.locator("[data-font-probe], #stage canvas, #stage select").count()).toBe(0);
+    expect(await page.locator("[data-font-probe], #stage canvas:not(.terminal-webgl), #stage select").count()).toBe(0);
   }
 });
 
 test("all article font weights are genuine loaded faces with consistent styled-run advances", async ({ page }) => {
   test.setTimeout(60000); await ready(page, "/");
+  await page.evaluate(async () => { await bufferDesktop.screen.setRenderer("html"); });
   const result = await page.evaluate(async ids => {
     const c = bufferDesktop; await c.setDisplayEffects({ enabled: false }); const result = [];
     for (const font of c.screen.fonts.filter(f => ids.includes(f.id))) for (const weight of font.weights) {

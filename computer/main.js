@@ -86,6 +86,7 @@ let accountDrafts = new WeakMap(), passwordVisibilityEpoch = 0;
 let loginReturnFocus = null;
 const screen = new TerminalScreen(stage, { font: settings.font, fontSize: settings.characterSize, fontWeight: settings.fontWeight, menuPadding: menuPaddingPx, onResize: () => resize(), onDisplayChange: () => { endGesture(); recalculatePointer(); tooltips.reset(); changed(); } });
 const buffer = screen.buffer, ui = new ComputerUI(buffer), menus = new GridMenus(() => changed(), { beforeOpen: () => { if (spaceHeld) spaceUsed = true; endGesture(); } }), tooltips = new GridTooltips();
+screen.onRendererChange = info => { if (info.fallbackReason) message("WebGL unavailable; using HTML. " + info.fallbackReason); };
 const textEditor = document.createElement("textarea"), passwordEditor = document.createElement("input");
 passwordEditor.type = "password"; passwordEditor.autocomplete = "off";
 passwordEditor.setAttribute("data-password-editor", "");

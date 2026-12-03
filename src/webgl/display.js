@@ -10,7 +10,7 @@ export class WebGLDisplaySurface {
     this.canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
     this.presentation=this.canvas;this.renderer=new WebGLCellRenderer(this.canvas,stage);
     this.contextLost=e=>{
-      e.preventDefault();this.lost=true;this.status='Restoring WebGL';this.onChange();
+      e.preventDefault();this.lost=true;this.renderer.contextEpoch.invalid=true;this.status='Restoring WebGL';this.onChange();
       this.restoreTimer=setTimeout(()=>{if(this.lost&&!this.destroyed)this.onFailure(Error('WebGL context could not be restored.'));},1500);
     };
     this.contextRestored=()=>{
@@ -31,6 +31,9 @@ export class WebGLDisplaySurface {
   layout(width,height,gapX,gapY,dpr,geometry){
     const resized=width!==this.width||height!==this.height;
     Object.assign(this,{width,height,gapX,gapY,dpr,geometry});
+    // Percent sizes refer to the stage content box, which excludes its centered
+    // grid padding. Match the measured border box instead of shrinking by a gap.
+    this.canvas.style.width=width+'px';this.canvas.style.height=height+'px';
     this.renderer.layout(geometry);
     if(resized&&this.activated)this.prepareLens();
   }
@@ -40,6 +43,8 @@ export class WebGLDisplaySurface {
     if(this.settings.fisheyeStrength!==previous.fisheyeStrength||!this.map||!this.settings.enabled||!this.settings.fisheye)this.prepareLens();
     this.activeMethod=bloomParameters(this.settings,this.dpr).active?this.settings.bloomMethod:'none';
     this.stage.dataset.displayEffects=this.settings.enabled?'on':'off';this.stage.dataset.bloomMethod=this.activeMethod;
+    if(this.map)this.stage.dataset.fisheye='on';else delete this.stage.dataset.fisheye;
+    if(this.activeMethod!=='none')this.stage.dataset.bloom='on';else delete this.stage.dataset.bloom;
     this.renderer.invalidate();this.onChange();return this.ready;
   }
   prepareLens(){
@@ -53,6 +58,6 @@ export class WebGLDisplaySurface {
   dispose(){
     this.destroyed=true;clearTimeout(this.restoreTimer);this.styleObserver.disconnect();
     this.canvas.removeEventListener('webglcontextlost',this.contextLost);this.canvas.removeEventListener('webglcontextrestored',this.contextRestored);
-    this.renderer.dispose();this.canvas.remove();
+    const gl=this.renderer.gl;this.renderer.dispose();gl?.getExtension('WEBGL_lose_context')?.loseContext();this.canvas.remove();
   }
 }

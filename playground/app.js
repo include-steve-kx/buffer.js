@@ -98,6 +98,7 @@ const buffer = screen.buffer,
   ui = new TextUI(buffer),
   menus = new GridMenus(() => (dirty = true), { beforeOpen: cancelMenuGesture }),
   tooltips = new GridTooltips();
+screen.onRendererChange = info => { if (info.fallbackReason) message("WebGL unavailable; using HTML. " + info.fallbackReason); };
 const editor = document.createElement("textarea");
 editor.className = "terminal-input";
 editor.setAttribute("aria-label", "Edit selected text field");

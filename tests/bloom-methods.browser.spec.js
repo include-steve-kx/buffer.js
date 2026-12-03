@@ -48,3 +48,6 @@ test('saved experimental profiles migrate on both interfaces while keeping their
   await page.reload();await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);const actual=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return{settings:c.screen.display.settings,active:c.screen.display.activeMethod,error:c.screen.display.status,canvases:c.screen.element.querySelectorAll('canvas').length};});expect(actual.settings).toMatchObject({bloomMethod:'svg',bloomStrength:.75,ledPitch:6});expect(actual.settings).not.toHaveProperty('bloomScale');expect(actual.active).toBe('svg');expect(actual.canvases).toBe(0);expect(actual.error).toBe('');
  }
 });
+
+// These cases inspect HTML/SVG internals. WebGL has its own equally strict contract checks.
+test.beforeEach(async ({page}) => { await page.addInitScript(() => localStorage.setItem("buffer-renderer-v1", "html")); });

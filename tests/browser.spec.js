@@ -1441,3 +1441,6 @@ test("cursor states follow tools, controls and captured drags without grid snapp
   expect(await page.evaluate(() => bufferDesktop.pointer)).toBeNull();
   expect(await page.evaluate(() => bufferDesktop.buffer.b.flat().some((p) => p.color === "#000000"))).toBe(false);
 });
+
+// These cases inspect HTML/SVG internals. WebGL has its own equally strict contract checks.
+test.beforeEach(async ({page}) => { await page.addInitScript(() => localStorage.setItem("buffer-renderer-v1", "html")); });

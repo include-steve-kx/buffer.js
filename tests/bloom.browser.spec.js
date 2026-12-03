@@ -193,3 +193,6 @@ test("older saved display profiles gain bloom defaults while retaining the other
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.display.settings)).toMatchObject({ led: false, scanlinePitch: 12, bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: .25 });
   }
 });
+
+// These cases inspect HTML/SVG internals. WebGL has its own equally strict contract checks.
+test.beforeEach(async ({page}) => { await page.addInitScript(() => localStorage.setItem("buffer-renderer-v1", "html")); });

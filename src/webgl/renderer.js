@@ -9,6 +9,7 @@ const budget=256*1024*1024;
 export class WebGLCellRenderer {
   constructor(canvas,stage) {
     this.canvas=canvas;this.stage=stage;this.targets={};this.invalid=true;this.profiling=false;
+    this.contextEpoch={invalid:false};
     const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
     if(!gl)throw Error('WebGL2 is unavailable.');
     this.stats={frames:0,draws:0,uploads:0,uploadBytes:0,changedCells:0,fullUploads:0,atlasBuilds:0,reallocations:0,rendererCpuMs:0,packCpuMs:0,submitCpuMs:0};
@@ -27,11 +28,13 @@ export class WebGLCellRenderer {
     const key=[value.font,value.size,value.weight,dpr].join(':');
     if(this.atlas?.key===key)return null;
     let atlas;
-    try {atlas=new GlyphAtlas(this.gl,this.stage.ownerDocument,value,dpr);this.checkMemory(atlas.bytes);return atlas;}
+    try {atlas=new GlyphAtlas(this.gl,this.stage.ownerDocument,value,dpr,this.contextEpoch);this.checkMemory(atlas.bytes);return atlas;}
     catch(e){atlas?.dispose();throw e;}
   }
   commitTypography(atlas) {
-    if(!atlas)return;this.atlas?.dispose();this.atlas=atlas;this.stats.atlasBuilds++;
+    if(!atlas)return;
+    if(atlas.epoch!==this.contextEpoch){const value=atlas.typography;atlas.dispose();atlas=this.prepareTypography(value,this.geometry?.dpr??atlas.dpr);if(!atlas)return;}
+    this.atlas?.dispose();this.atlas=atlas;this.stats.atlasBuilds++;
     if(this.table)this.table.full=true;this.invalidate();
   }
   layout(layout) {
@@ -56,7 +59,11 @@ export class WebGLCellRenderer {
     this.releaseTarget(name);const bytes=w*h*(format===gl.RGBA16F?8:4);this.checkMemory(bytes);
     const t={w,h,format,bytes,texture:texture2d(gl,w,h,format),fbo:gl.createFramebuffer()};this.targets[name]=t;
     gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.texture,0);
-    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Unsupported framebuffer format.');
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+      this.releaseTarget(name);
+      if(floating&&this.float){this.float=false;return this.target(name,w,h,false);}
+      throw Error('Unsupported framebuffer format.');
+    }
     this.stats.reallocations++;return t;
   }
   releaseTarget(name){const t=this.targets[name];if(t){this.gl.deleteTexture(t.texture);this.gl.deleteFramebuffer(t.fbo);delete this.targets[name];}}
@@ -124,7 +131,7 @@ export class WebGLCellRenderer {
   abandon(){
     // Context loss already freed the GPU objects. Deleting their stale handles
     // after restoration would itself produce INVALID_OPERATION.
-    if(this.timer){this.timer.pending=[];this.timer.active=null;}this.atlas?.glyphs.clear();this.atlas=null;this.targets={};this.gl=null;
+    this.contextEpoch.invalid=true;if(this.timer){this.timer.pending=[];this.timer.active=null;}this.atlas?.glyphs.clear();this.atlas=null;this.targets={};this.gl=null;
   }
   dispose(){
     const gl=this.gl;if(!gl)return;if(gl.isContextLost()){this.abandon();return;}this.timer?.clear();this.atlas?.dispose();

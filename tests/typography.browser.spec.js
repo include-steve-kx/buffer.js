@@ -55,12 +55,13 @@ test("both pages switch fonts atomically, preserve models and keep centered pick
     }
     expect(new Set(grids.map(g => g.join(","))).size).toBe(3);
     expect(await page.locator("[data-font-probe]").count()).toBe(0);
-    expect(await page.locator("#stage canvas, #stage button, #stage select").count()).toBe(0);
+    expect(await page.locator("#stage canvas:not(.terminal-webgl), #stage button, #stage select").count()).toBe(0);
   }
 });
 
 test("every offered weight uses a real face and all style runs stay on measured cell boundaries", async ({ page }) => {
   test.setTimeout(60000); await ready(page, "/");
+  await page.evaluate(async () => { await bufferDesktop.screen.setRenderer("html"); });
   const result = await page.evaluate(async () => {
     const c = bufferDesktop; await c.setDisplayEffects({ enabled: false }); const result = [];
     for (const font of c.screen.fonts) for (const weight of font.weights) {
