@@ -13,12 +13,7 @@ export function displayEffectItems(settings, apply, status = '') {
     effect('Scan lines', 'scanlines', 'scanlineStrength', 'scanlinePitch'),
     { label: 'Bloom', checked: settings.bloom, tooltip: 'A soft glow around bright characters and surfaces. Picking stays aligned.', children: [
       { label: 'Enabled', checked: settings.bloom, action: () => apply({ bloom: !settings.bloom }) },
-      ...(/^(GPU|Cell|SVG input) Bloom unavailable/.test(status) ? [{ label: 'SVG fallback active', disabled: true, tooltip: 'The selected method is unavailable. SVG keeps the display usable.' }] : []),
       { label: 'Method', children: bloomMethods.map(method => ({ label: method.name, tooltip: method.note, checked: settings.bloomMethod === method.id, action: () => apply({ bloomMethod: method.id }) })) },
-      { label: 'Glow resolution', disabled: !settings.bloomMethod.startsWith('gpu-'), tooltip: 'GPU modes only. Sharp text keeps full display resolution.', children: [
-        { label: 'Half', checked: settings.bloomScale === 0.5, action: () => apply({ bloomScale: 0.5 }) },
-        { label: 'Quarter', checked: settings.bloomScale === 0.25, action: () => apply({ bloomScale: 0.25 }) },
-      ] },
       { label: 'Strength', children: choose('bloomStrength', [0, 0.15, 0.25, 0.35, 0.5, 0.75, 1, 1.5], '%') },
       { label: 'Spread (framebuffer px)', children: choose('bloomRadius', [1, 2, 3, 4, 6, 8, 12, 16], ' px') },
       { label: 'Brightness threshold', disabled: settings.bloomMethod === 'svg-glow', tooltip: 'Only pixels brighter than this level contribute. SVG soft glow has no threshold.', children: choose('bloomThreshold', [0, 0.25, 0.5, 0.65, 0.75, 0.85, 0.95, 1], '%') },

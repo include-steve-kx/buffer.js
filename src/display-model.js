@@ -1,14 +1,14 @@
 export const bloomMethods = Object.freeze([
-  { id: 'svg', name: 'SVG reference', note: 'Original brightness extraction and Gaussian glow.' },
+  { id: 'svg', name: 'Original SVG', note: 'Original brightness extraction and Gaussian glow.' },
   { id: 'svg-glow', name: 'SVG soft glow', note: 'Two-stage, threshold-free image glow. Brightens dark surfaces too.' },
-  { id: 'svg-bitmap', name: 'SVG bitmap input', note: 'Cached glyph detail exported as a small bitmap, then blurred and added inside SVG.' },
-  { id: 'svg-cells', name: 'SVG vector input', note: 'Cached glyph detail drawn as hidden SVG paths, then blurred and added inside SVG.' },
-  { id: 'cell-glow', name: 'Cell glow (coarse)', note: 'Cached glyph coverage and current colors. One light sample per cell; no HTML image capture.' },
-  { id: 'cell-detail', name: 'Cell glow (glyph detail)', note: 'Cached 4 by 8 glyph coverage. A small colored light map preserves more shape without capturing HTML.' },
-  { id: 'gpu-gaussian', name: 'GPU Gaussian', note: 'Native HTML capture and a reduced-resolution separable Gaussian.' },
-  { id: 'gpu-dual', name: 'GPU Dual Kawase', note: 'Native HTML capture with downsample/upsample filtering.' },
-  { id: 'gpu-mipmap', name: 'GPU mipmap', note: 'Native HTML capture with a weighted multiscale glow.' },
 ].map(method => Object.freeze(method)));
+// Recognize old saved projects without keeping their experimental renderers.
+const retiredBloomMethods = new Set(['gpu-gaussian','gpu-dual','gpu-mipmap','cell-glow','cell-detail','svg-bitmap','svg-cells']);
+const restoreBloomMethod = value => {
+  if (retiredBloomMethods.has(value)) return 'svg';
+  if (!bloomMethods.some(method => method.id === value)) throw Error('Choose Original SVG or SVG soft glow.');
+  return value;
+};
 // Presentation settings are independent of character size and world zoom.
 export const displayDefaults = Object.freeze({
   enabled: true,
@@ -17,16 +17,18 @@ export const displayDefaults = Object.freeze({
   vignette: true, vignetteStrength: 0.30,
   fisheye: true, fisheyeStrength: 0.08,
   bloom: true, bloomStrength: 1, bloomRadius: 8, bloomThreshold: 0.25,
-  bloomMethod: 'svg', bloomScale: 0.5,
+  bloomMethod: 'svg',
 });
 const ranges = Object.freeze({ ledStrength: [0, 0.65], ledPitch: [2, 16], scanlineStrength: [0, 0.65], scanlinePitch: [2, 16], vignetteStrength: [0, 0.65], fisheyeStrength: [0, 0.35], bloomStrength: [0, 1.5], bloomRadius: [0, 16], bloomThreshold: [0, 1] });
 export function displaySettings(value = {}, base = displayDefaults) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Display effects must be an object.');
   const result = { ...displayDefaults, ...base };
+  result.bloomMethod = restoreBloomMethod(result.bloomMethod);
+  delete result.bloomScale;
   for (const [key, v] of Object.entries(value)) {
+    if (key === 'bloomScale') { if (![0.25, 0.5].includes(v)) throw Error('Legacy Bloom resolution must be Half or Quarter.'); continue; }
     if (!Object.hasOwn(displayDefaults, key)) throw Error('Unknown display effect: ' + key);
-    if (key === 'bloomMethod') { if (!bloomMethods.some(method => method.id === v)) throw Error('Choose a supported Bloom method.'); result[key] = v; continue; }
-    if (key === 'bloomScale') { if (![0.25, 0.5].includes(v)) throw Error('Bloom resolution must be Half or Quarter.'); result[key] = v; continue; }
+    if (key === 'bloomMethod') { result[key] = restoreBloomMethod(v); continue; }
     if (typeof displayDefaults[key] === 'boolean') { if (typeof v !== 'boolean') throw Error(key + ' must be On or Off.'); }
     else { const [min, max] = ranges[key]; if (!Number.isFinite(v) || v < min || v > max || key.endsWith('Pitch') && !Number.isInteger(v)) throw Error(key + ' must be ' + min + ' to ' + max + (key.endsWith('Pitch') ? ' whole framebuffer pixels.' : '.')); }
     result[key] = v;

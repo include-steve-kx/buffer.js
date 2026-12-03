@@ -20,7 +20,6 @@
       this._keys = [];
       this._dirty = new Set();
       this.stats = { frames: 0, changedLines: 0, totalLineWrites: 0, spans: 0 };
-      this.onAfterDraw = null;
       this.resize(width, height);
       if (htmlContainer) {
         htmlContainer.style.whiteSpace = "pre";
@@ -194,7 +193,6 @@
         this._lines.push(line);
       }
       this.stats.changedLines = 0;
-      const updatedRows = this.onAfterDraw ? [] : null;
       for (const y of this._dirty) {
         if (y >= this.height) continue;
         const runs = [];
@@ -234,7 +232,6 @@
         this._lines[y].replaceChildren(fragment);
         this.stats.changedLines++;
         this.stats.totalLineWrites++;
-        updatedRows?.push(y);
       }
       this._dirty.clear();
       this.stats.frames++;
@@ -242,7 +239,6 @@
         (count, line) => count + line.childElementCount + 1,
         0,
       );
-      this.onAfterDraw?.(updatedRows);
     }
     drawToHTML() {
       this.drawToHTMLFast();

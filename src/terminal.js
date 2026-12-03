@@ -49,11 +49,6 @@ export class TerminalScreen {
     this.menuPadding = Math.max(0, Math.min(8, Number(menuPadding) || 0));
     this.display = new DisplaySurface(element, onDisplayChange);
     this.buffer = new Buffer(1, 1, this.display.ink);
-    this.display.bindCells(() => ({ buffer: this.buffer, cols: this.cols, rows: this.rows,
-      cellWidth: this.cellWidth, cellHeight: this.cellHeight, gapX: this.gapX, gapY: this.gapY,
-      menuInset: this.menuInset, menuRowHeight: this.menuRowHeight, dpr: this.display.dpr,
-      fontFamily: fontStack(fontById(this.fontId)), fontSize: this.fontSize, fontWeight: this.fontWeight,
-    }), callback => { this.buffer.onAfterDraw = callback; });
     this.onCellClick = event => {
       const p = this.point(event.clientX, event.clientY), pixel = p && this.buffer.b[p.y]?.[p.x];
       if (pixel?.clickable) for (const cb of pixel.clickCbs) cb({ x: p.x, y: p.y, pixel, event });
@@ -127,7 +122,6 @@ export class TerminalScreen {
     this.display.layout(r.width, r.height, this.gapX, this.gapY, window.devicePixelRatio || 1);
     this.buffer.resize(this.cols, this.rows);
     this.buffer.setCellWidth(this.cellWidth);
-    this.display.refreshCells();
   }
   relative(clientX, clientY) {
     const r = this.element.getBoundingClientRect();
@@ -153,7 +147,7 @@ export class TerminalScreen {
     this.element.removeEventListener("compositionstart", this.compositionStart, true); this.element.removeEventListener("compositionend", this.compositionEnd, true);
     this.observer.disconnect();
     this.dprQuery?.removeEventListener('change', this.dprChanged);
-    this.buffer.onAfterDraw = null; this.buffer.dispose();
+    this.buffer.dispose();
     this.display.dispose();
     this.element.removeEventListener('click', this.onCellClick);
   }

@@ -5,7 +5,7 @@ async function ready(page,route='/computer.html'){
  await page.goto(route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);
  await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;if(window.bufferComputer){await c.setSetting('idleEnabled',false);await c.setSetting('motion',false);}else c.state.paused=true;c.render();});
 }
-async function apply(page,value){await page.evaluate(async value=>{const c=window.bufferComputer??window.bufferDesktop;await(window.fixture?fixture.display.configure(value):c.setDisplayEffects?c.setDisplayEffects(value):c.setSetting('display',value));if(window.fixture){fixture.buffer.draw();await fixture.display.gpu?.whenPainted();}else c.render();await new Promise(requestAnimationFrame);},value);}
+async function apply(page,value){await page.evaluate(async value=>{const c=window.bufferComputer??window.bufferDesktop;await(window.fixture?fixture.display.configure(value):c.setDisplayEffects?c.setDisplayEffects(value):c.setSetting('display',value));if(window.fixture){fixture.buffer.draw();}else c.render();await new Promise(requestAnimationFrame);},value);}
 async function fixture(page){
  await ready(page,'/');
  return page.evaluate(async()=>{const c=bufferDesktop,Host=c.screen.constructor,stage=c.screen.element;c.dispose();window.fixture=new Host(stage);
@@ -29,91 +29,22 @@ test('SVG soft glow reduces the graph to two stages while reference retains its 
  await apply(page,{bloomMethod:'svg'});expect(await page.locator('svg.terminal-filter-definitions').count()).toBe(0);
 });
 
-test('all GPU Bloom filters capture real HTML and produce colored halos at half and quarter resolution',async({page})=>{
- const points=await fixture(page),before=await pixels(page,points);
- expect(before.white).toEqual([255,255,255]);expect(before.halo).toEqual([0,0,0]);
- for(const method of['gpu-gaussian','gpu-dual','gpu-mipmap'])for(const scale of[.5,.25]){
-  await apply(page,{bloom:true,bloomMethod:method,bloomScale:scale,bloomStrength:.5,bloomRadius:8,bloomThreshold:0});
-  expect(await page.evaluate(()=>fixture.display.activeMethod)).toBe(method);
-  const sampled=await pixels(page,points);expect(sampled.white).toEqual([255,255,255]);expect(sampled.halo[0],method+scale).toBeGreaterThan(5);
-  expect(sampled.green[1]-sampled.green[0],method+scale).toBeGreaterThan(5);expect(sampled.red[0]-sampled.red[1],method+scale).toBeGreaterThan(5);expect(Math.max(...sampled.dark),method+scale).toBeLessThanOrEqual(1);
-  const extent=await page.evaluate(()=>({source:fixture.display.presentation.getBoundingClientRect().width,canvas:fixture.display.gpu.canvas.width,glow:fixture.display.gpu.sizes[0].width}));expect(extent.source).toBeGreaterThan(0);expect(extent.glow).toBe(Math.ceil(extent.canvas*scale));
- }
- await page.screenshot({path:'.impeccable/review/bloom-methods-pixels.png'});
+test('both remaining SVG methods render colored light and keep the original HTML source',async({page})=>{
+ const points=await fixture(page);for(const method of['svg','svg-glow']){await apply(page,{bloom:true,bloomMethod:method,bloomStrength:.5,bloomThreshold:0});const p=await pixels(page,points);expect(p.white).toEqual([255,255,255]);expect(p.halo[0]).toBeGreaterThan(5);expect(p.green[1]-p.green[0]).toBeGreaterThan(5);expect(p.red[0]-p.red[1]).toBeGreaterThan(5);expect(Math.max(...p.dark)).toBeLessThanOrEqual(1);expect(await page.locator('#stage canvas').count()).toBe(0);}
 });
-
-test('GPU method menus, pixel picking and saved settings work on both interfaces',async({page})=>{
- for(const route of['/computer.html','/']){
-  await ready(page,route);await bloomMenu(page);await click(page,'Method');await click(page,'GPU Dual Kawase');
-  await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);
-  await bloomMenu(page);await click(page,'Glow resolution');await click(page,'Quarter');
-  const result=await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;await c.screen.display.ready;c.render();await c.screen.display.gpu.whenPainted();const s=c.screen,p=s.client(20.5,12.5);return{mode:s.display.activeMethod,scale:s.display.settings.bloomScale,point:s.point(p.x,p.y)};});
-  expect(result.mode).toBe('gpu-dual');expect(result.scale).toBe(.25);expect(result.point).toMatchObject({x:20,y:12});
-  const target=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop,r=c.ui.regions.find(r=>r.id==='bar-View');return c.screen.client(r.x+2,r.y+.5);});await page.mouse.click(target.x,target.y);await expect.poll(()=>page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).menus.opened)).toBe(true);
-  await page.keyboard.press('Escape');await page.evaluate(()=>{if(window.bufferComputer)bufferComputer.saveSession();else localStorage.setItem('buffer-js-desktop-v4',JSON.stringify(bufferDesktop.project()));});
-  await page.reload();await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);
-  expect(await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.activeMethod)).toBe('gpu-dual');
+test('both interfaces show only two method choices and save SVG soft glow',async({page})=>{
+ for(const route of['/computer.html','/']){await ready(page,route);await bloomMenu(page);
+ const controls=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.ui.controls().map(r=>r.label.trim());});expect(controls).not.toContain('Glow resolution');expect(controls).not.toContain('SVG fallback active');
+ await click(page,'Method');
+ // The actionable method controls are drawn in the same stage as everything else.
+ const choices=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.ui.controls().filter(r=>r.id.startsWith('menu-')&&/^(\*\s*)?(Original SVG|SVG soft glow)$/.test(r.label.trim())).map(r=>r.label.trim().replace(/^\*\s*/,''));});expect(choices).toEqual(['Original SVG','SVG soft glow']);
+ await click(page,'SVG soft glow');await page.evaluate(()=>{if(window.bufferComputer)bufferComputer.saveSession();else localStorage.setItem('buffer-js-desktop-v4',JSON.stringify(bufferDesktop.project()));});await page.reload();await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);expect(await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.activeMethod)).toBe('svg-glow');
  }
 });
-
-test('native capture preserves the original DOM through resize, font changes, mode changes and bypass',async({page})=>{
- await ready(page);await apply(page,{bloomMethod:'gpu-gaussian'});
- await page.evaluate(()=>{window.originalInk=bufferComputer.screen.display.ink;window.originalLine=originalInk.firstElementChild;});
- for(const size of[{width:1001,height:777},{width:690,height:660},{width:1440,height:960}]){await page.setViewportSize(size);await page.evaluate(async()=>{const c=bufferComputer;await c.screen.display.ready;c.render();await c.screen.display.gpu?.whenPainted();});}
- await page.evaluate(async()=>{await bufferComputer.setSetting('font','iosevka-fixed');await bufferComputer.setSetting('characterSize',20);bufferComputer.render();await bufferComputer.screen.display.gpu.whenPainted();});
- expect(await page.evaluate(()=>bufferComputer.screen.display.ink===originalInk)).toBe(true);
- await apply(page,{bloomMethod:'svg'});expect(await page.locator('.terminal-gpu').count()).toBe(0);
- expect(await page.evaluate(()=>({parent:bufferComputer.screen.display.presentation.parentElement.id,drawable:bufferComputer.screen.display.presentation.hasAttribute('drawable'),width:bufferComputer.screen.display.presentation.style.width}))).toEqual({parent:'stage',drawable:false,width:''});
- await apply(page,{bloomMethod:'gpu-mipmap'});await apply(page,{enabled:false});expect(await page.locator('.terminal-gpu, svg.terminal-filter-definitions').count()).toBe(0);
-});
-
-test('unsupported native capture keeps functional SVG Bloom and shows a recoverable status',async({page})=>{
- await page.addInitScript(()=>{if(globalThis.GPUQueue)Object.defineProperty(GPUQueue.prototype,'drawElementImageToTexture',{configurable:true,value:undefined});});
- await ready(page);await apply(page,{bloomMethod:'gpu-gaussian'});
- expect(await page.evaluate(()=>bufferComputer.screen.display.activeMethod)).toBe('svg');expect(await page.locator('.terminal-gpu').count()).toBe(0);
- expect(await page.evaluate(()=>bufferComputer.screen.display.status)).toContain('using SVG');
- await apply(page,{fisheye:false,bloomStrength:.5});expect(await page.evaluate(()=>bufferComputer.screen.display.status)).toContain('using SVG');
- await apply(page,{fisheye:true});await page.setViewportSize({width:1001,height:777});
- await page.waitForFunction(()=>bufferComputer.screen.display.map?.width===1001);expect(await page.evaluate(()=>bufferComputer.screen.display.status)).toContain('using SVG');
- await apply(page,{bloomMethod:'svg-glow'});expect(await page.evaluate(()=>bufferComputer.screen.display.activeMethod)).toBe('svg-glow');expect(await page.evaluate(()=>bufferComputer.screen.display.status)).toBe('');
-});
-
-test('lost devices restore the DOM and delayed native initialization cannot block switching back',async({page})=>{
- await ready(page);await apply(page,{bloomMethod:'gpu-dual'});await page.evaluate(()=>bufferComputer.screen.display.gpu.device.destroy());
- await expect.poll(()=>page.evaluate(()=>bufferComputer.screen.display.activeMethod)).toBe('svg');expect(await page.locator('.terminal-gpu').count()).toBe(0);
- await page.evaluate(()=>{const gpu=navigator.gpu,original=gpu.requestAdapter.bind(gpu);window.realAdapter=original;gpu.requestAdapter=()=>new Promise(resolve=>{window.releaseAdapter=()=>original().then(resolve);});window.pendingBloom=bufferComputer.setSetting('display',{bloomMethod:'gpu-gaussian'});});
- await page.waitForFunction(()=>!!window.releaseAdapter);await apply(page,{bloomMethod:'svg'});
- expect(await page.evaluate(()=>bufferComputer.screen.display.activeMethod)).toBe('svg');
- await page.evaluate(async()=>{await releaseAdapter();await pendingBloom;navigator.gpu.requestAdapter=realAdapter;});expect(await page.locator('.terminal-gpu').count()).toBe(0);
- expect(await page.evaluate(()=>bufferComputer.settings.display.bloomMethod)).toBe('svg');
-});
-
-test('native source-only diagnostics preserve the physical image at Retina and fractional DPR',async({browser})=>{
- for(const dpr of[2,1.5]){
-  const context=await browser.newContext({viewport:{width:1001,height:777},deviceScaleFactor:dpr}),page=await context.newPage();
-  try{
-   const points=await fixture(page),original=await pixels(page,points);
-   await apply(page,{bloom:true,bloomMethod:'gpu-gaussian',bloomScale:.25});
-   await page.evaluate(async()=>{fixture.display.gpu.benchmarkBypass=true;await fixture.display.gpu.whenPainted();});
-   const native=await pixels(page,points);for(const key of Object.keys(original))for(let channel=0;channel<3;channel++)expect(Math.abs(native[key][channel]-original[key][channel])).toBeLessThanOrEqual(1);
-   expect(await page.evaluate(()=>fixture.display.gpu.canvas.width)).toBe(Math.ceil(1001*dpr));
-  }finally{await context.close();}
+test('saved experimental profiles migrate on both interfaces while keeping their display preferences',async({page})=>{
+ await page.addInitScript(()=>{const value=sessionStorage.getItem('retired-bloom-fixture');if(value){const{key,saved}=JSON.parse(value);localStorage.setItem(key,JSON.stringify(saved));sessionStorage.removeItem('retired-bloom-fixture');}});
+ for(const route of['/computer.html','/'])for(const method of['gpu-dual','cell-detail','svg-bitmap','svg-cells']){
+  await ready(page,route);await page.evaluate(method=>{if(window.bufferComputer){bufferComputer.saveSession();const key='buffer-computer-session-v2',saved=JSON.parse(localStorage.getItem(key));Object.assign(saved.settings.display,{bloomMethod:method,bloomScale:.25,bloomStrength:.75,ledPitch:6});sessionStorage.setItem('retired-bloom-fixture',JSON.stringify({key,saved}));}else{const saved=bufferDesktop.project();Object.assign(saved.state.display,{bloomMethod:method,bloomScale:.25,bloomStrength:.75,ledPitch:6});sessionStorage.setItem('retired-bloom-fixture',JSON.stringify({key:'buffer-js-desktop-v4',saved}));}},method);
+  await page.reload();await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);const actual=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return{settings:c.screen.display.settings,active:c.screen.display.activeMethod,error:c.screen.display.status,canvases:c.screen.element.querySelectorAll('canvas').length};});expect(actual.settings).toMatchObject({bloomMethod:'svg',bloomStrength:.75,ledPitch:6});expect(actual.settings).not.toHaveProperty('bloomScale');expect(actual.active).toBe('svg');expect(actual.canvases).toBe(0);expect(actual.error).toBe('');
  }
-});
-
-test('static native capture stays idle and parameter edits reuse allocated targets',async({page})=>{
- await fixture(page);await apply(page,{bloom:true,bloomMethod:'gpu-dual'});
- const before=await page.evaluate(async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);return{frames:fixture.display.gpu.stats.frames,builds:fixture.display.gpu.stats.rebuilds};});
- await page.evaluate(async()=>{for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);});
- expect(await page.evaluate(()=>fixture.display.gpu.stats.frames)).toBe(before.frames);
- await apply(page,{bloomStrength:.35,bloomThreshold:.5});expect(await page.evaluate(()=>fixture.display.gpu.stats.rebuilds)).toBe(before.builds);
- expect(await page.evaluate(()=>fixture.display.gpu.stats.frames)).toBeGreaterThan(before.frames);
-});
-
-test('native fisheye samples the same visible marker positions as SVG',async({page})=>{
- await fixture(page);await apply(page,{bloom:false,fisheye:true,fisheyeStrength:.25});
- const points=await page.evaluate(()=>({white:fixture.client(14,6.5),green:fixture.client(32,6.5),red:fixture.client(42,6.5),dark:fixture.client(23,6.5),dpr:devicePixelRatio}));
- const original=await pixels(page,points);expect(original.white).toEqual([255,255,255]);expect(original.green).toEqual([0,255,0]);
- await apply(page,{bloom:true,bloomMethod:'gpu-mipmap'});await page.evaluate(async()=>{fixture.display.gpu.benchmarkBypass=true;await fixture.display.gpu.whenPainted();});
- const native=await pixels(page,points);expect(native).toEqual(original);
 });
