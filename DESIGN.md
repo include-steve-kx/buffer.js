@@ -360,3 +360,7 @@ The existing shared-grid Bloom menu gains a method selector and Half/Quarter glo
 ### Cell-derived Bloom — December 2, 2026
 
 The user now authorizes cell-derived lighting, superseding the exclusion in the earlier pixel-method phase. Add Cell glow (coarse) and Cell glow (glyph detail) to the existing method menu without changing the default SVG, typography, palettes, window layout or input transform. Foreground/background emission is thresholded separately, then weighted by cached font coverage. A small WebGL canvas adds only blurred light over the original HTML. The two fixed field resolutions trade shape fidelity for cost; unsupported contexts restore SVG with visible status. Preserve static idling, font/DPR lifecycle and physical spread. Judge complete browser cost as well as blur cost; see [measured comparison](docs/cell-bloom.md).
+
+### Bitmap and vector light inputs to SVG — December 2, 2026
+
+Add SVG bitmap input and SVG vector input to the incumbent Bloom method menu. Both reuse cached 4 × 8 glyph coverage and the same SVG lens/blur/add graph, preserving HTML text with no new visible overlay. Bitmap coalescing and explicit vector reference refresh are implementation details; controls retain ordinary Enable, Strength, physical Spread and Threshold. Keep Original SVG as default and judge the complete measured path before proposing a change. See [visuals and performance](docs/svg-input-bloom.md).

@@ -1,5 +1,7 @@
 # Pixel Bloom methods and measured comparison
 
+Latest comparison: [bitmap and vector light inputs inside SVG](svg-input-bloom.md) measures both new inputs against Original SVG and the existing cell overlays in the same production run. Earlier results below retain their original conditions.
+
 Implemented and measured December 2, 2026. **Keep SVG reference as the default.** The GPU modes work and their quarter-resolution filters are cheaper than their half-resolution filters, but the complete native HTML-capture path used more main-thread time than SVG in this experiment. No measured interaction improvement justifies automatically switching existing users.
 
 Later extension: [cell-derived Bloom](cell-bloom.md) adds coarse and glyph-detail light maps from cell data, with no native HTML capture. It compares the complete path against both SVG methods in a separate production run. The measurements below remain the earlier pixel-method experiment.

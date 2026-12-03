@@ -1,5 +1,7 @@
 # Cell-derived Bloom: implementation, visuals and performance
 
+Latest comparison: [bitmap and vector light inputs inside SVG](svg-input-bloom.md) measures both new inputs against Original SVG and the existing cell overlays in the same production run. Earlier results below retain their original conditions.
+
 Implemented and measured December 2, 2026. **Original SVG remains the default.** The new cell-derived methods work without capturing the HTML image, and glyph detail looks close to Original SVG. They did **not** improve complete interaction performance on this Mac. With the default fisheye enabled, their measured main-thread cost was approximately **6–16% higher** than Original SVG across these workloads. The smaller light map is useful, but its cost is only part of the display pipeline.
 
 Open **View → Display effects → Bloom → Method** in [Computer / Playroom](http://127.0.0.1:5180/computer.html?app=playroom) or the graphics playground. Select **Cell glow (coarse)** or **Cell glow (glyph detail)**. Strength, physical Spread and Brightness threshold apply to both. The existing Half/Quarter control applies only to the native HTML-capture GPU methods; cell methods have their own fixed coverage resolution. Nothing automatically changes a saved method.

@@ -18,7 +18,8 @@
     "verify": "npm run verify:all",
     "benchmark": "node tests/benchmark.mjs",
     "benchmark:bloom-methods": "node tests/benchmark-bloom-methods.mjs",
-    "benchmark:cell-bloom": "node tests/benchmark-cell-bloom.mjs"
+    "benchmark:cell-bloom": "node tests/benchmark-cell-bloom.mjs",
+    "benchmark:svg-input-bloom": "node tests/benchmark-svg-input-bloom.mjs"
   },
   "dependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
