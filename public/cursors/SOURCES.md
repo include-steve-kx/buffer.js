@@ -19,6 +19,9 @@ All images are 16 × 16 transparent PNGs. The arrow retains tile 0026's silhouet
 | grab.png | 0135 | 7, 7 | Pan and movable titles |
 | grabbing.png | 0139 | 7, 8 | Active pan/window drag |
 | resize-x.png | 0001 | 7, 7 | Sliders |
+| resize-y.png | 0000 | 7, 7 | Top/bottom window edges |
+| resize-nesw.png | 0002 | 7, 7 | Top-right/bottom-left window corners |
+| resize-nwse.png | 0003 | 7, 7 | Top-left/bottom-right window corners |
 | forbidden.png | 0015 | 7, 7 | Disabled controls |
 | busy.png | 0012 | 7, 7 | Available for future busy operations |
 

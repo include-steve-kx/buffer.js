@@ -10,11 +10,15 @@ export const cursorIcons = Object.freeze({
   grab: { file: "grab", x: 7, y: 7, fallback: "grab" },
   grabbing: { file: "grabbing", x: 7, y: 8, fallback: "grabbing" },
   "resize-x": { file: "resize-x", x: 7, y: 7, fallback: "ew-resize" },
+  "resize-y": { file: "resize-y", x: 7, y: 7, fallback: "ns-resize" },
+  "resize-nwse": { file: "resize-nwse", x: 7, y: 7, fallback: "nwse-resize" },
+  "resize-nesw": { file: "resize-nesw", x: 7, y: 7, fallback: "nesw-resize" },
   forbidden: { file: "forbidden", x: 7, y: 7, fallback: "not-allowed" },
   busy: { file: "busy", x: 7, y: 7, fallback: "wait" },
 });
 
 export function cursorForInteraction({ point, region, gesture, spaceHeld, tool, blocked }) {
+  if (gesture?.kind === "resize") return gesture.cursor ?? "resize-nwse";
   if (["pan", "window", "icon"].includes(gesture?.kind)) return "grabbing";
   if (gesture?.kind === "slider") return "resize-x";
   if (gesture?.kind === "selection") return "text";
