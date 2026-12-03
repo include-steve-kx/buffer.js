@@ -9,7 +9,8 @@ import { ComputerUI } from "./text-ui.js";
 import { GridMenus } from "../playground/menus.js";
 import { GridTooltips } from "../playground/tooltips.js";
 import { DesktopCursor, cursorForInteraction } from "../playground/cursor.js";
-import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName, validateName, diskLimits } from "./filesystem.js";
+import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName, validateName, diskLimits, uniqueName } from "./filesystem.js";
+import { documentFileName, readShortcut } from "./file-names.js";
 import { FilePicker, FileManager } from "./file-browser.js";
 import { IdleController } from "./idle.js";
 import { LoginScreen, paintWakeHint } from "./login.js";
@@ -123,12 +124,12 @@ screen.onTypographyCommit = () => render();
 function serializeData(w) {
   const d = w.data;
   if (w.app === "settings") return { scroll: d.scroll, idleSeconds: d.idleSeconds, countdownSeconds: d.countdownSeconds };
-  if (isCreative(w.app)) return { ...creative.snapshot(w.app, d), fileId:d.fileId, fileVersion:d.fileVersion };
+  if (isCreative(w.app)) return { ...creative.snapshot(w.app, d), fileId:d.fileId, fileVersion:d.fileVersion, documentCreated:d.documentCreated };
   if (w.app === "photobooth") return { effect: d.effect, mirrored: d.mirrored, exposure: d.exposure, contrast: d.contrast, captures: d.captures };
   if (w.app === "terminal") return { cwd: d.shell.cwd, output: d.shell.output.slice(-100), history: d.shell.history.slice(-40), command: d.command };
-  if (w.app === "draw") return { path: d.path, fileId:d.fileId, fileVersion:d.fileVersion, ...drawingSnapshot(d), camera: d.camera, brush: d.brush, sprite: d.sprite, tool: d.tool, dirty: d.dirty };
+  if (w.app === "draw") return { path: d.path, fileId:d.fileId, fileVersion:d.fileVersion, documentCreated:d.documentCreated, ...drawingSnapshot(d), camera: d.camera, brush: d.brush, sprite: d.sprite, tool: d.tool, dirty: d.dirty };
   if (w.app === "program") return { launcher: d.launcher, sourcePath: d.sourcePath, layers: [...d.layers].map(([name, layer]) => [name, [...layer].slice(0, 10_000)]) };
-  if (["code", "notebook"].includes(w.app)) return { path: d.path, fileId:d.fileId, fileVersion:d.fileVersion, text: d.text.slice(0, 128_000), dirty: d.dirty, output: (d.output ?? []).slice(-20) };
+  if (["code", "notebook"].includes(w.app)) return { path: d.path, fileId:d.fileId, fileVersion:d.fileVersion, documentCreated:d.documentCreated, text: d.text.slice(0, 128_000), dirty: d.dirty, output: (d.output ?? []).slice(-20) };
   if (w.app === "graph") return { expression: d.expression, source: d.source, cx: d.cx, cy: d.cy, range: d.range };
   if (w.app === "music") return { query: d.query, url: d.url, selected: 0, scroll: d.scroll };
   if (w.app === "effects") return { effect: d.effect, paused: d.paused, frozen: d.frozen, camera: d.camera };
@@ -154,14 +155,28 @@ function dockLayout() {
   const dock = dockGeometry(dockApps(), screen.cols, screen.rows, dockPage, dockHover, dockMotion); dockPage = dock.page; return dock;
 }
 function revealDock(app) { const list = dockApps(), index = list.findIndex(a => a.id === app); if (index >= 0) dockPage = Math.floor(index / dockGeometry(list, screen.cols, screen.rows).capacity); }
+function freshDocument(app, extension, folder) {
+  const created=Date.now(), name=documentFileName(app,extension,created);
+  const occupied=path=>fs.stat(path)||manager?.windows.some(w=>w.data.path===path);
+  let path=normalizePath(name,folder);if(occupied(path))path=normalizePath(uniqueName(name,n=>occupied(normalizePath(n,folder))),folder);
+  return {path,documentCreated:created,fileId:null,fileVersion:null};
+}
 function defaultsFor(app, data = {}) {
-  if (isCreative(app)) { const source=Object.keys(data).length?data:retainedPieces.get(app); return Object.assign(createCreative(app,source), { fileId:source?.fileId ?? null, fileVersion:source?.fileVersion ?? null }); }
+  if (isCreative(app)) {
+    const folder=fs.stat("/Home")?.type==="dir"?"/Home":"/", draft=data.path?{}:freshDocument(applications.find(a=>a.id===app).name,".piece.json",folder);
+    return Object.assign(createCreative(app,Object.keys(data).length?data:undefined),draft,{fileId:data.fileId??null,fileVersion:data.fileVersion??null,documentCreated:data.documentCreated??draft.documentCreated??fs.stat(data.path)?.created??Date.now()});
+  }
   if (app === "playroom") return createPlayroom(data);
   if (app === "photobooth") return createPhoto(data);
   const folder = fs.stat("/Projects")?.type === "dir" ? "/Projects" : fs.stat("/Home")?.type === "dir" ? "/Home" : "/";
   if (app === "trash") return { path: fs.trashPath, scroll: 0, ...data };
   if (app === "files") return { path: fs.stat("/Home")?.type === "dir" ? "/Home" : "/", scroll: 0, ...data };
-  if (["code", "notebook"].includes(app)) { const path = normalizePath(data.path ?? (app === "notebook" ? normalizePath("note.txt", folder) : fs.stat("/Projects/hello.js")?.type === "file" ? "/Projects/hello.js" : normalizePath("untitled.js", folder))), text = data.text ?? (fs.stat(path)?.type === "file" ? fs.read(path) : ""); if (typeof text !== "string" || text.length > 128_000) throw new Error("Text files are limited to 128 KB."); return { ...data, path, text, fileId: Object.hasOwn(data, "fileId") ? data.fileId : fs.stat(path)?.id ?? null, fileVersion: Object.hasOwn(data, "fileVersion") ? data.fileVersion : fs.stat(path)?.version ?? null, dirty: !!data.dirty, output: Array.isArray(data.output) ? data.output.map(String).slice(-100) : [] }; }
+  if (["code", "notebook"].includes(app)) {
+    const explicit=typeof data.path==="string"&&!!data.path, base=app==="notebook"?(fs.stat("/Home")?.type==="dir"?"/Home":"/"):folder;
+    const draft=explicit?{}:freshDocument(app==="code"?"Code":"Notebook",app==="code"?".js":".txt",base),path=normalizePath(explicit?data.path:draft.path),entry=fs.stat(path),text=data.text??(explicit&&entry?.type==="file"?entry.content:"");
+    if(typeof text!=="string"||text.length>128000)throw Error("Text files are limited to 128 KB.");
+    return {...draft,...data,path,text,documentCreated:data.documentCreated??draft.documentCreated??entry?.created??Date.now(),fileId:Object.hasOwn(data,"fileId")?data.fileId:explicit?entry?.id??null:null,fileVersion:Object.hasOwn(data,"fileVersion")?data.fileVersion:explicit?entry?.version??null:null,dirty:!!data.dirty,output:Array.isArray(data.output)?data.output.map(String).slice(-100):[]};
+  }
   if (app === "terminal") {
     const shell = new Shell(fs, { changed, open: openShellTarget, run: (path, source) => runProgram(path, { output: s => source.print(s), owner: data.windowId }), jobs: () => jobs.jobs, kill: id => jobs.kill(id) });
     if (typeof data.cwd === "string" && fs.stat(data.cwd)?.type === "dir") shell.cwd = data.cwd;
@@ -169,7 +184,7 @@ function defaultsFor(app, data = {}) {
     shell.history = Array.isArray(data.history) ? data.history.slice(-100).map(String) : [];
     return { shell, command: "", scroll: 0, ...data, historyIndex: shell.history.length };
   }
-  if (app === "draw") { const d = createDrawing({ path: normalizePath("drawing.ascii.json", folder), ...data }); return Object.assign(d, { fileId: data.fileId ?? null, fileVersion: data.fileVersion ?? null }); }
+  if (app === "draw") { const draft=data.path?{}:freshDocument("Draw",".ascii.json",folder),d=createDrawing({...draft,...data});return Object.assign(d,{fileId:data.fileId??null,fileVersion:data.fileVersion??null,documentCreated:data.documentCreated??draft.documentCreated??fs.stat(d.path)?.created??Date.now()}); }
   if (app === "effects") return { effect: effects.some(e => e.id === data.effect) ? data.effect : "axes3d", paused: !!data.paused, frozen: data.frozen ?? 0, epoch: time, camera: restoreCamera(data.camera) };
   if (app === "calculator") return { expression: String(data.expression ?? "").slice(0, 512), result: String(data.result ?? "0").slice(0, 80), history: Array.isArray(data.history) ? data.history.map(String).slice(-10) : [], error: "", scroll: 0 };
   if (app === "graph") return { expression: String(data.expression ?? "sin(x)").slice(0, 512), source: String(data.source ?? "sin(x)").slice(0, 512), cx: Number.isFinite(data.cx) ? data.cx : 0, cy: Number.isFinite(data.cy) ? data.cy : 0, range: Number.isFinite(data.range) ? clamp(data.range, 0.00001, 1_000_000) : 10, error: "" };
@@ -209,7 +224,14 @@ function openPath(path) {
   if (!entry) throw new Error("Not found: " + p);
   if (entry.type === "dir") return openApp("files", { path: p });
   if (fs.isTrash(p)) throw new Error("Restore this item from Trash before opening it.");
-  const fileRef = { fileId: entry.id, fileVersion: entry.version, externalChanged: false };
+  const fileRef = { fileId: entry.id, fileVersion: entry.version, documentCreated:entry.created, externalChanged: false };
+  if(p.toLowerCase().endsWith(".shortcut.json")) {
+    const shortcut=readShortcut(entry.content);if(!shortcut)throw Error("Invalid desktop shortcut.");
+    if(shortcut.app)return activateApp(shortcut.app);
+    const target=fs.findById(shortcut.targetId);if(!target||fs.isTrash(target.path))throw Error("This shortcut's target is missing or in Trash.");
+    if(target.path===p||target.path.toLowerCase().endsWith(".shortcut.json"))throw Error("A shortcut cannot open another shortcut.");
+    return openPath(target.path);
+  }
   if (p.toLowerCase().endsWith(".piece.json")) { const project = parseProject(entry.content); return openApp(project.app, { ...project.data, path: p, ...fileRef }); }
   const existing = manager.windows.find(w => w.data.path === p && ["code", "notebook", "draw"].includes(w.app));
   if (existing) { manager.restore(existing, iconRect(existing.app), settings.minimize); changed(); return existing; }
@@ -224,8 +246,7 @@ function openPath(path) {
 function openNote(path) {
   const folder = fs.stat("/Home")?.type === "dir" ? "/Home" : "/";
   if (path) { const p = normalizePath(fileName(path), folder), existing = manager.windows.find(w => w.app === "notebook" && w.data.path === p); if (existing) { manager.restore(existing, iconRect("notebook"), settings.minimize); clockOpen = false; changed(); return existing; } return openApp("notebook", { path: p, text: fs.stat(p)?.type === "file" ? fs.read(p) : "" }); }
-  let n = 1, p; do { p = normalizePath("Note " + n++ + ".txt", folder); } while (fs.stat(p) || manager.windows.some(w => w.data.path === p));
-  return openApp("notebook", { path: p });
+  return openApp("notebook");
 }
 function focusInput(id) { const r = ui.regions.find(r => r.id === id && r.input); if (r) activateInput(r); }
 function findInNote(win, text) {
@@ -339,7 +360,7 @@ async function saveDocument(win, content, { saveAs=false, path=win.data.path, ex
     try {saved=await fs.write(path,content,{expectedId:d.fileId,expectedVersion:d.fileVersion});}
     catch(e) {if(!["CONFLICT","NO_PARENT"].includes(e.code))throw e; message("This document changed elsewhere. Choose a name and review any replacement.");}
   }
-  if(!saved) saved=await pickFile({ mode:"save", title, path, extension, defaultExtension, content });
+  if(!saved) saved=await pickFile({ mode:"save", title, path, extension, defaultExtension, content, createdAt:d.documentCreated });
   if(saved) { d.path=saved; documentRef(win); changed(); persist(); message("Saved "+saved); }
   return saved;
   })();
@@ -532,9 +553,9 @@ async function startCamera(win) {
 async function capturePhoto(win) {
   const camera = photoCamera(win), d = win.data; if (!camera.sample) throw Error("Start the camera or Demo first.");
   const size = d.captureSize ?? { width: 80, height: 28 }, lines = asciiPhoto(camera.sample, d.effect, size.width, size.height, { ...d, aspect: screen.cellWidth / screen.cellHeight, previous: camera.previous });
-  const folder = fs.stat("/Home")?.type === "dir" ? "/Home" : "/"; let n = 1, path;
-  do { path = normalizePath("Photo " + n++ + ".asc", folder); } while (fs.stat(path));
-  path = await pickFile({ mode: "save", title: "Save ASCII photo", path, defaultExtension: ".asc", content: lines.join("\n") + "\n" }); if (!path) return; d.captures = [...d.captures, { path, effect: d.effect }].slice(-6); message("Saved " + path); persist();
+  const folder=fs.stat("/Pictures")?.type==="dir"?"/Pictures":fs.stat("/Home")?.type==="dir"?"/Home":"/",draft=freshDocument("Photo Booth",".asc",folder);
+  const path=await pickFile({mode:"save",title:"Save ASCII photo",path:draft.path,createdAt:draft.documentCreated,defaultExtension:".asc",content:lines.join("\n")+"\n"});if(!path)return;
+  d.captures=[...d.captures,{path,effect:d.effect}].slice(-6);message("Saved "+path);persist();
 }
 function suspendCreativeMedia() {
   creative.suspend();
@@ -542,29 +563,40 @@ function suspendCreativeMedia() {
   for (const camera of photoCameras.values()) if (["camera", "pending"].includes(camera.mode)) camera.stop();
 }
 
-let desktopFolderCache={revision:-1,names:[]};
+let desktopFolderCache={revision:-1,items:[]};
+function desktopItems() {
+  if(desktopFolderCache.revision===fs.revision)return desktopFolderCache.items;
+  const order=["Home","Projects","Examples","Pictures","Playroom"];
+  const items=fs.list(fs.desktopPath,{hidden:false}).map(entry=>{
+    const shortcut=entry.name.toLowerCase().endsWith(".shortcut.json")?readShortcut(entry.content):null,target=shortcut?.targetId?fs.findById(shortcut.targetId):null;
+    const label=shortcut?entry.name.replace(/\.shortcut\.json$/i,""):entry.name;
+    const app=shortcut?.app??(entry.type==="dir"||target?.type==="dir"?"files":/\.ascii\.json$/i.test(entry.name)?"draw":/\.(js|json)$/i.test(entry.name)?"code":"notebook");
+    const regionId=shortcut?.app==="playroom"?"desktop-playroom":shortcut?.targetId&&target?.type==="dir"?"folder-"+fileName(target.path):"desktop-item-"+entry.id;
+    return {...entry,label,shortcut,regionId,art:(applications.find(a=>a.id===app)??applications.find(a=>a.id==="notebook")).art.split("\n")};
+  }).sort((a,b)=>{const rank=item=>item.shortcut&&order.includes(item.label)?order.indexOf(item.label):99;return rank(a)-rank(b)||a.label.localeCompare(b.label);});
+  desktopFolderCache={revision:fs.revision,items};return items;
+}
+function desktopFileContext() {
+  const data={get path(){return fs.desktopPath;},get selection(){return selectedFolder?[selectedFolder]:[];},set selection(ids){selectedFolder=ids.at(-1)??null;},get selected(){return fs.findById(selectedFolder)?.path;},set selected(path){selectedFolder=path?fs.stat(path)?.id??null:null;}};
+  return {desktop:true,app:"files",data};
+}
 function desktopSlot(index) {const rows=Math.max(1,Math.floor((screen.rows-12)/5));return {x:3+Math.floor(index/rows)*13,y:4+(index%rows)*5};}
 function paintFolders(now) {
-  const folder = applications[0].art.split("\n");
-  if(desktopFolderCache.revision!==fs.revision) { const order=["Home","Projects","Examples"]; desktopFolderCache={revision:fs.revision,names:fs.list("/",{hidden:false}).filter(e=>e.type==="dir"&&!e.system).sort((a,b)=>(order.indexOf(a.name)<0?99:order.indexOf(a.name))-(order.indexOf(b.name)<0?99:order.indexOf(b.name))).map(e=>e.name)}; }
-  const capacity=Math.max(1,Math.floor((screen.cols-3)/13))*Math.max(1,Math.floor((screen.rows-12)/5));
-  const names=desktopFolderCache.names.slice(0,Math.max(0,capacity-1));
-  names.forEach((name, i) => {
-    const saved=folderPositions.get(name),slot=desktopSlot(i),x=clamp(saved?.x??slot.x,0,Math.max(0,screen.cols-12)),y=clamp(saved?.y??slot.y,2,Math.max(2,screen.rows-8));
-    const selected = selectedFolder === name, bg = selected ? theme.panel : theme.background, fg = selected ? theme.ink : theme.foreground;
-    let jump = 0;
-    for (const launch of launchEffects) if (launch.folder === name) jump = -Math.round(Math.abs(Math.sin((now - launch.start) / 50)) * 2 * Math.max(0, 1 - (now - launch.start) / 450));
-    if (selected) ui.fill(x, y, 10, 3, " ", fg, bg);
-    folder.forEach((line, j) => ui.text(x + 3, y + j + jump, line, fg, bg));
-    ui.text(x, y + 2, name.padEnd(10), fg, bg);
-    ui.region(`folder-${name}`, name, x, y, 10, 3, () => { selectedFolder = name; changed(); }, { open: () => { const source = { x: x + 3, y, width: 4, height: 2 }; const w = openApp("files", { path: "/" + name }, { source }); const effect = launchEffects.at(-1); if (effect) effect.folder = name; return w; }, folder: name, tooltipAnchor: "button", tooltip: "Double-click or press Enter to open " + name + "." });
-    if (selected) ui.button("folder-open", "Open", x, y + 3, 10, () => openPath("/" + name), { tooltip: "Open the selected folder." });
+  ui.region("desktop-background","Desktop",0,2,screen.cols,screen.rows-2,()=>{manager.focused=null;selectedFolder=null;changed();},{desktopBackground:true});
+  const items=desktopItems(),capacity=Math.max(1,Math.floor((screen.cols-3)/13))*Math.max(1,Math.floor((screen.rows-12)/5)),visible=items.slice(0,items.length>capacity?Math.max(0,capacity-1):capacity);
+  visible.forEach((item,i)=>{
+    const saved=folderPositions.get(item.id),slot=desktopSlot(i),x=clamp(saved?.x??slot.x,0,Math.max(0,screen.cols-12)),y=clamp(saved?.y??slot.y,2,Math.max(2,screen.rows-8));
+    const selected=selectedFolder===item.id,bg=selected?theme.panel:theme.background,fg=selected?theme.ink:theme.foreground;
+    let jump=0;for(const launch of launchEffects)if(launch.folder===item.id)jump=-Math.round(Math.abs(Math.sin((now-launch.start)/50))*2*Math.max(0,1-(now-launch.start)/450));
+    if(selected)ui.fill(x,y,10,3," ",fg,bg);
+    item.art.forEach((line,j)=>ui.text(x+3,y+j+jump,line,fg,bg,7));
+    const chars=Array.from(item.label),label=chars.length>10?chars.slice(0,9).join("")+"…":item.label;
+    ui.text(x,y+2,label.padEnd(10),fg,bg,10);
+    const open=()=>{const win=openPath(item.path);const effect=launchEffects.at(-1);if(effect)effect.folder=item.id;return win;};
+    ui.region(item.regionId,item.label,x,y,10,3,()=>{selectedFolder=item.id;changed();},{open,folder:item.id,desktopItem:item,tooltipAnchor:"button",tooltip:item.name+" — double-click or Enter to open. Saved in "+fs.displayPath(fs.desktopPath)+"."});
+    if(selected)ui.button("folder-open","Open",x,y+3,10,open,{tooltip:"Open the selected desktop item."});
   });
-  const slot=desktopSlot(names.length),x=slot.x,y=Math.min(slot.y,Math.max(3,screen.rows-9));
-  const hot = ui.focus === "desktop-playroom";
-  appIcons.playroom.split("\n").forEach((line, i) => ui.text(x + 3, y + i, line, hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background));
-  ui.text(x, y + 2, "Playroom", hot ? theme.ink : theme.foreground, hot ? theme.panel : theme.background);
-  ui.region("desktop-playroom", "Playroom", x, y, 10, 3, () => activateApp("playroom"), { tooltipAnchor: "button", tooltip: "Browse 27 playable, editable pieces and bonus apps." });
+  if(items.length>visible.length){const slot=desktopSlot(visible.length);ui.button("desktop-more",(items.length-visible.length)+" more…",slot.x,slot.y+2,10,()=>openPath(fs.desktopPath),{tooltip:"Browse every desktop item in Files."});}
 }
 function renderWindow(win, now, hoverWindow) {
   if (win.minimized && !win.transition) return;
@@ -651,7 +683,8 @@ function paintDock(now) {
 function menuGroups() {
   const active = manager.active;
   const editable = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd } : lastInput;
-  const fileContext=["files","trash"].includes(active?.app) && !fieldEdit && !ui.regions.find(r=>r.id===ui.focus)?.input;
+  const fileTarget=["files","trash"].includes(active?.app)?active:!active?desktopFileContext():null;
+  const fileContext=!!fileTarget && !fieldEdit && !ui.regions.find(r=>r.id===ui.focus)?.input;
   const editRegion = !fileContext && editable && ui.regions.find(r => r.id === editable.id && r.input && r.win === active);
   const focusEditor = () => { if (!editRegion) return false; activateInput(editRegion); editor.setSelectionRange(editable.start, editable.end); updateSelection(); return true; };
   return [
@@ -669,16 +702,16 @@ function menuGroups() {
       { label: "Graphics playground", action: () => { saveSession(); location.href = "/"; } },
     ] },
     { name: "File", items: [
-      ...(["files","trash"].includes(active?.app) ? files.menu(active).filter(i=>["New","Open","Get info","Restore","Empty Trash…"].includes(i.label)) : []),
+      ...(fileTarget ? files.menu(fileTarget).filter(i=>["New","Open","Get info","Restore","Empty Trash…"].includes(i.label)) : []),
       { label: "Open file…", shortcut:"Ctrl+O", action:()=>guard(openFileDialog) },
       { label: "New window", shortcut: "Ctrl+N", action: () => openApp(active?.app === "program" ? "files" : active?.app ?? "files") },
-      { label: "Open selected folder", disabled: !selectedFolder, action: () => openPath("/" + selectedFolder) },
+      { label: "Open Desktop folder", action:()=>openPath(fs.desktopPath) },
       { label: "Save", shortcut: "Ctrl+S", disabled: !["code", "notebook", "draw"].includes(active?.app) && !isCreative(active?.app), action: () => isCreative(active.app) ? creative.save(active) : active.app !== "draw" ? guard(() => saveCode(active)) : guard(() => saveDrawing(active)) },
       { label: "Save as…", shortcut:"Ctrl+Shift+S", disabled: !["code","notebook","draw"].includes(active?.app) && !isCreative(active?.app), action:()=>guard(()=>isCreative(active.app)?creative.save(active,true):active.app==="draw"?saveDrawing(active,true):saveCode(active,true)) },
       { label: "Close window", disabled: !active, action: () => closeWindow(active) },
     ] },
     { name: "Edit", items: [
-      ...(["files","trash"].includes(active?.app) && !editRegion ? files.menu(active).filter(i=>!["New","Open","Get info"].includes(i.label)) : []),
+      ...(fileTarget && !editRegion ? files.menu(fileTarget).filter(i=>!["New","Open","Get info"].includes(i.label)) : []),
       { label: "Undo drawing", disabled: active?.app !== "draw" || !active.data.undo.length, action: () => undoDrawing(active) },
       { label: "Redo drawing", disabled: active?.app !== "draw" || !active.data.redo.length, action: () => redoDrawing(active) },
       { label: "Drawing layers", disabled: active?.app !== "draw", children: active?.app === "draw" ? drawingMenu(active) : [] },
@@ -985,7 +1018,7 @@ listen(fileInput, "change", () => guard(async () => {
   }
   if(inputFiles.length>32)throw Error("Import up to 32 text files at once.");
   const contents=await Promise.all(inputFiles.map(async selected=>{if(selected.size>128000)throw Error("Import text files up to 128 KB each.");return {name:validateName(selected.name),content:await selected.text()};}));
-  await fs.importFiles(contents, fs.findById(importTargetId)?.path ?? importTarget, {expectedParentId:importTargetId ?? undefined});
+  await files.collision(options=>fs.importFiles(contents,fs.findById(importTargetId)?.path??importTarget,{...options,collision:options.collision??"error",expectedParentId:importTargetId??undefined}));
   if (inputFiles.length) message(`Imported ${inputFiles.length} file${inputFiles.length === 1 ? "" : "s"}.`);
 }));
 listen(audioInput, "change", () => { const file = audioInput.files[0]; if (file) guard(() => music.openFile(file)); });
@@ -1243,7 +1276,7 @@ listen(stage, "contextmenu", e => {
     const app = r.appId, wins = manager.ordered().filter(w => dockApp(w) === app);
     menu([{ label: "New window", action: () => openApp(app) }, ...wins.map(w => ({ label: (w.minimized ? "_ " : "") + w.title, action: () => { manager.restore(w, iconRect(app), settings.minimize); changed(); } })), { label: "Quit " + applications.find(a => a.id === app).name, disabled: !wins.length, action: () => quitApp(app) }]);
   } else if (r?.win && ["files","trash"].includes(r.win.app)) { if (r.fileEntry && !files.selected(r.win).some(e=>e.id===r.fileEntry.id)) files.select(r.win,r.fileEntry); manager.focus(r.win); menu(files.menu(r.win)); }
-  else if (r?.folder) menu([{ label: "Open " + r.folder, action: () => openPath("/" + r.folder) }]);
+  else if (r?.desktopItem || r?.desktopBackground) {manager.focused=null;if(r.desktopItem)selectedFolder=r.desktopItem.id;else selectedFolder=null;menu([{label:"Open Desktop folder",action:()=>openPath(fs.desktopPath)},...files.menu(desktopFileContext())]);}
   else if (r?.win) menu([{ label: "Minimize", action: () => { manager.minimize(r.win, iconRect(dockApp(r.win)), settings.minimize); changed(); persist(); } }, { label: r.win.maximized ? "Restore" : "Maximize", action: () => { manager.maximize(r.win); changed(); persist(); } }, { label: "Close", action: () => closeWindow(r.win) }]);
   else menu(applications.map(app => ({ label: app.name, action: () => activateApp(app.id) })));
 });
@@ -1372,6 +1405,7 @@ listen(stage, "keydown", e => {
     if (e.key === "Enter" && !fieldEdit.multiline) { e.preventDefault(); const submit = fieldEdit.submit; stopEditing(); if (submit) guard(submit); persist(); return; }
     return;
   }
+  if(!active && !menus.opened && (mod||["F2","Delete","Backspace"].includes(e.key)) && files.key(desktopFileContext(),e))return;
   if (["files","trash"].includes(active?.app) && !menus.opened && (e.key !== "Enter" || !ui.controls().find(r=>r.id===ui.focus)?.action || ui.controls().find(r=>r.id===ui.focus)?.fileEntry) && files.key(active,e)) return;
   if (menus.key(e.key, ui)) { e.preventDefault(); persist(); return; }
   if (menus.opened) return;
@@ -1407,11 +1441,12 @@ listen(stage, "keydown", e => {
   }
   if (e.key === "Enter") {
     e.preventDefault(); const r = ui.regions.find(r => r.id === ui.focus);
-    if (r?.input) activateInput(r); else if (r) guard(r.open ?? r.action ?? (() => {})); else if (selectedFolder) guard(() => openPath("/" + selectedFolder)); persist(); return;
+    if (r?.input) activateInput(r); else if (r) guard(r.open ?? r.action ?? (() => {})); else if (selectedFolder) guard(() => openPath(fs.findById(selectedFolder).path)); persist(); return;
   }
   if (e.code === "Space") { if (!e.repeat) spaceUsed = false; spaceHeld = true; e.preventDefault(); }
   if (active?.app === "draw" && ["b", "e", "s", "t", "v"].includes(key)) { active.data.tool = { b: "brush", e: "erase", s: "stamp", t: "text", v: "pan" }[key]; persist(); }
-  if (!active && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) { e.preventDefault(); const names = ["Home", "Projects", "Examples"], index = names.indexOf(selectedFolder); selectedFolder = names[(index + (e.key === "ArrowUp" || e.key === "ArrowLeft" ? 2 : 1)) % 3]; ui.focus = "folder-" + selectedFolder; }
+  if (!active && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) {e.preventDefault();const items=desktopItems(),index=items.findIndex(i=>i.id===selectedFolder),delta=e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:1,item=items[(index+delta+items.length)%items.length];if(item){selectedFolder=item.id;ui.focus=item.regionId;}}
+
 });
 listen(stage, "keyup", e => {
   blockedKeys.delete(e.code || e.key);
@@ -1488,7 +1523,8 @@ function dispose() { if (disposed) return; saveSession(); disposed = true; dialo
 function filesChanged(change) {
   refreshSearch();
   const remap=path=>{if(typeof path!=="string")return path;for(const move of change?.moves??[])if(path===move.from||path.startsWith(move.from+"/"))return move.to+path.slice(move.from.length);return path;};
-  for(const move of change?.moves??[]) if(parentPath(move.from)==="/" && parentPath(move.to)==="/" && !fs.isTrash(move.to)) { const from=fileName(move.from),to=fileName(move.to);if(folderPositions.has(from)){folderPositions.set(to,folderPositions.get(from));folderPositions.delete(from);}if(selectedFolder===from)selectedFolder=to; }
+  if(selectedFolder && parentPath(fs.findById(selectedFolder)?.path??"/")!==fs.desktopPath)selectedFolder=null;
+  for(const id of folderPositions.keys())if(!fs.findById(id))folderPositions.delete(id);
   for (const w of manager?.windows ?? []) {
     const d=w.data, document=["code","notebook","draw"].includes(w.app)||isCreative(w.app), oldPath=d.path;
     if(document) {
@@ -1545,7 +1581,7 @@ if (stored?.version === 1 && Array.isArray(stored.windows)) {
     win.layoutBounds = { ...win.bounds }; if (win.restoreBounds) win.layoutRestoreBounds = { ...win.restoreBounds };
     win.minimized = !!entry.minimized; win.visibility = win.minimized ? 0 : 1;
   } catch {}
-  for (const entry of Array.isArray(stored.folders) ? stored.folders : []) if (Array.isArray(entry) && typeof entry[0] === "string" && fs.stat("/" + entry[0])?.type === "dir" && Number.isFinite(entry[1]?.x) && Number.isFinite(entry[1]?.y)) folderPositions.set(entry[0], entry[1]);
+  for(const entry of Array.isArray(stored.folders)?stored.folders:[])if(Array.isArray(entry)&&typeof entry[0]==="string"&&Number.isFinite(entry[1]?.x)&&Number.isFinite(entry[1]?.y)){const item=fs.findById(entry[0])??desktopItems().find(i=>i.shortcut&&i.label===entry[0]);if(item)folderPositions.set(item.id,entry[1]);}
 } else {
   if (!initialApp) {
     openApp("files", { path: "/" }, { bounds: screen.cols >= 90 ? { x: 23, y: 5, width: 72, height: 24 } : undefined, animate: false });
@@ -1563,6 +1599,6 @@ if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
 if (upgradingPreferences || migratedSession) saveSession();
-window.bufferComputer = { settings, fs, files, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

@@ -142,7 +142,7 @@ export function restoreCreative(id, target, source) {
   Object.assign(target, next); return target;
 }
 export function creativeSnapshot(data) {
-  const result = clone(data); for (const k of ["canvas", "undo", "status", "fileId", "fileVersion", "externalChanged"]) delete result[k];
+  const result = clone(data); for (const k of ["canvas", "undo", "status", "fileId", "fileVersion", "documentCreated", "externalChanged"]) delete result[k];
   return result;
 }
 export function projectDocument(app, data) { return JSON.stringify({ version: 1, type: "creative-project", app, state: creativeSnapshot(data) }); }

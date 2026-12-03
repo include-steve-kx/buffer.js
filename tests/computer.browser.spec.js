@@ -35,11 +35,11 @@ test("computer desktop, windows, menus and Dock are one HTML character framebuff
 });
 test("edit Save Run and Terminal cat share persistent files and actual JavaScript output", async ({ page }) => {
   await ready(page); await click(page, "dock-code");
-  const id = await page.evaluate(() => bufferComputer.manager.active.id);
+  const id = await page.evaluate(() => bufferComputer.manager.active.id), savedPath = await page.evaluate(() => bufferComputer.manager.active.data.path);
   await click(page, id + "-source");
   await page.locator("textarea").fill('fs.writeFile("/Projects/check.txt", "shared disk");\nconsole.log("Result", 6 * 7);\n');
-  await click(page, id + "-save");
-  await expect.poll(() => page.evaluate(() => bufferComputer.fs.read("/Projects/hello.js"))).toContain("6 * 7");
+  await click(page, id + "-save"); await click(page,"dialog-accept");
+  await expect.poll(() => page.evaluate(path => bufferComputer.fs.stat(path)?.content,savedPath)).toContain("6 * 7");
   await click(page, id + "-run");
   await expect.poll(() => page.evaluate(() => bufferComputer.jobs.jobs[0]?.status)).toBe("completed");
   expect(await page.evaluate(() => bufferComputer.jobs.jobs[0].output)).toContain("Result 42");
@@ -150,7 +150,7 @@ test("settings reflow windows, preserve picking and persist actual font choices"
   expect(await page.evaluate(() => [bufferComputer.settings.fontWeight, bufferComputer.settings.characterSize])).toEqual([200, 24]);
 });
 test("unsaved Close has Save Discard Cancel and failed saves retain edited text", async ({ page }) => {
-  await ready(page); const id = await open(page, "code", { text: "unsaved text", dirty: true });
+  await ready(page); const id = await open(page, "code", { path:"/Projects/hello.js", text: "unsaved text", dirty: true });
   await click(page, id + "-close"); await click(page, "dialog-cancel");
   expect(await page.evaluate(id => !!bufferComputer.manager.windows.find(w => w.id === id), id)).toBe(true);
   await page.evaluate(() => { bufferComputer.fs.adapter.commit = async () => { throw new Error("storage full fixture"); }; });
@@ -226,7 +226,7 @@ test("program windows restore through their launching Dock app and rerun after r
   await expect.poll(() => page.evaluate(() => bufferComputer.manager.windows.some(w => w.app === "program" && w.data.jobId))).toBe(true);
 });
 test("terminal moves update an open editor's path without losing its document", async ({ page }) => {
-  await ready(page); const code = await open(page, "code"); await click(page, "dock-terminal");
+  await ready(page); const code = await open(page, "code", {path:"/Projects/hello.js"}); await click(page, "dock-terminal");
   const terminal = await page.evaluate(() => bufferComputer.manager.active.id);
   await terminalCommand(page, terminal, "mv /Projects/hello.js /Projects/renamed.js");
   await expect.poll(() => page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.path, code)).toBe("/Projects/renamed.js");
@@ -247,9 +247,9 @@ test("touch swipes scroll Settings without toggling a button or moving its windo
 });
 test("a root-only restored disk keeps Files, Code and Terminal usable", async ({ page }) => {
   await ready(page); await page.evaluate(async () => { const c = bufferComputer; await c.fs.restore([["/", { type: "dir" }]]); c.render(); });
-  const code = await open(page, "code"); await click(page, code + "-source"); await page.locator("textarea").fill('console.log("root recovery");'); await click(page, code + "-run");
+  const code = await open(page, "code"); await click(page, code + "-source"); await page.locator("textarea").fill('console.log("root recovery");'); await click(page, code + "-run"); await click(page,"dialog-accept");
   await expect.poll(() => page.evaluate(() => bufferComputer.jobs.jobs[0]?.status)).toBe("completed");
-  expect(await page.evaluate(() => bufferComputer.fs.read("/untitled.js"))).toContain("root recovery");
+  expect(await page.evaluate(() => bufferComputer.fs.read(bufferComputer.manager.windows.find(w=>w.app==="code").data.path))).toContain("root recovery");
   const terminal = await open(page, "terminal"); await terminalCommand(page, terminal, "pwd");
   expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.shell.cwd, terminal)).toBe("/");
 });

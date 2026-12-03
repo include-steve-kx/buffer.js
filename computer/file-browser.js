@@ -3,7 +3,7 @@ import { scrollPane } from '../playground/scrollbars.js';
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 export const formatBytes = n => n < 1024 ? n+' B' : n < 1048576 ? (n/1024).toFixed(1)+' KiB' : (n/1048576).toFixed(2)+' MiB';
 const join = (folder,name) => normalizePath(validateName(name),folder);
-const places = fs => [['Disk','/'],...['Home','Projects','Examples'].filter(n=>fs.stat('/'+n)?.type==='dir').map(n=>[n,'/'+n])];
+const places = fs => [['Disk','/'],...['Home','Projects','Examples'].filter(n=>fs.stat('/'+n)?.type==='dir').map(n=>[n,'/'+n]),['Desktop',fs.desktopPath]];
 export class FilePicker {
   constructor(s) { this.s=s; }
   open(options) {
@@ -26,11 +26,12 @@ export class FilePicker {
   entries(d) { return this.s.fs.list(d.folder,{hidden:!!d.hidden,query:d.query}).filter(e=>!e.system && (d.mode!=='folder'||e.type==='dir') && (!d.extension || e.type==='dir' || e.name.toLowerCase().endsWith(d.extension.toLowerCase()))); }
   select(d,e) { d.selected=e.id; if(e.type==='file')d.name=e.name; d.conflict=null; d.error=''; this.s.changed(); }
   openEntry(d,e) { if(e.type==='dir')this.navigate(d,e.path); else {this.select(d,e);return this.submit(d);} }
-  async newFolder(d) {
+  async newFolder(d,collision) {
     if(d.busy)return;d.busy=true;
-    try { const name=validateName(d.newName ?? 'Untitled folder'), p=join(d.folder,name); await this.s.fs.mkdir(p,{expectedParentId:d.folderId}); d.newFolder=false; this.navigate(d,p); }
-    catch(e) { d.error=e.message; } finally {d.busy=false;this.s.changed();}
+    try { const name=validateName(d.newName ?? 'Untitled folder'), p=await this.s.fs.mkdir(join(d.folder,name),{expectedParentId:d.folderId,collision});d.newFolder=false;this.navigate(d,p); }
+    catch(e) {d.error=e.message;if(e.code==='EXISTS'){d.conflict={kind:'folder',path:join(d.folder,d.newName),type:e.conflicts?.[0]?.existingType};this.s.setFocus('dialog-keep-both');}} finally {d.busy=false;this.s.changed();}
   }
+
   async submit(d,choice) {
     if(d.busy || d.settled)return;
     d.busy=true; d.error=''; this.s.changed();
@@ -44,18 +45,22 @@ export class FilePicker {
         let name=validateName(d.name); if(d.extension && !name.toLowerCase().endsWith(d.extension))name+=d.extension;
         else if(d.defaultExtension && !name.includes('.'))name+=d.defaultExtension;
         d.name=name; path=join(d.folder,name); const e=this.s.fs.stat(path);
-        if(e && !choice) {d.conflict={path,id:e.id,version:e.version,type:e.type};d.error=e.type==='dir'?'A folder uses this name. Keep both or choose another name.':'This file exists. Replace keeps the previous file in Trash.';return;}
+        if(e && !choice) {d.conflict={path,id:e.id,version:e.version,type:e.type};this.s.setFocus('dialog-keep-both');d.error=e.type==='dir'?'A folder uses this name. Keep both or choose another name.':'This file exists. Replace keeps the previous file in Trash.';return;}
         if(choice==='replace') {
           const c=d.conflict; if(!c || c.path!==path || c.type!=='file')throw Error('Review the selected filename before replacing it.');
-          path=await this.s.fs.write(path,d.content,{expectedId:c.id,expectedVersion:c.version,backup:true,expectedParentId:d.folderId});
-        } else path=await this.s.fs.write(path,d.content,{createOnly:true,collision:choice==='keep-both'?'keep-both':undefined,expectedParentId:d.folderId});
+          path=await this.s.fs.write(path,d.content,{expectedId:c.id,expectedVersion:c.version,backup:true,createdAt:d.createdAt,expectedParentId:d.folderId});
+        } else path=await this.s.fs.write(path,d.content,{createOnly:true,collision:choice==='keep-both'?'keep-both':undefined,createdAt:d.createdAt,expectedParentId:d.folderId});
       }
       d.settled=true; this.s.dismiss(d); d.resolve(path);
-    } catch(e) { d.error=e.message; d.conflict=null; }
+    } catch(e) {
+      d.error=e.message; d.conflict=null;
+      if(e.code==='EXISTS' && e.conflicts?.[0]) {const c=e.conflicts[0];d.conflict={path:c.to,id:c.id,version:c.version,type:c.existingType};this.s.setFocus('dialog-keep-both');}
+    }
     finally {d.busy=false;this.s.changed();}
   }
   key(d,e,editing) {
     if(e.isComposing)return false;
+    if(d.conflict){if(e.key==='Escape'){e.preventDefault();this.backFromConflict(d);return true;}if(['Enter','Tab'].includes(e.key))return false;e.preventDefault();return true;}
     if(e.key==='Enter' && !editing && this.s.focusId?.startsWith('dialog-file-')) {e.preventDefault();const item=this.entries(d).find(e=>e.id===d.selected);if(item)this.s.guard(()=>this.openEntry(d,item));return true;}
     if(e.altKey && ['ArrowLeft','ArrowRight','ArrowUp'].includes(e.key)) {
       e.preventDefault(); this.s.guard(()=>e.key==='ArrowUp'?this.navigate(d,parentPath(d.folder)):this.travel(d,e.key==='ArrowLeft'?-1:1));return true;
@@ -94,8 +99,18 @@ export class FilePicker {
     else ui.text(x+2,fy,d.mode==='folder'?(list.find(e=>e.id===d.selected)?.path??d.folder):(list.find(e=>e.id===d.selected)?.name??'Select a file.'),undefined,undefined,width-4);
     if(d.error)ui.wrap(x+2,fy+1,d.error,width-4,2);else ui.text(x+2,fy+1,d.mode==='save'?(d.extension?'Format: '+d.extension:'Saved on this browser’s virtual disk.'):(list.length+' items'),undefined,undefined,width-4);
     const by=y+height-2;
-    if(d.conflict) {button('keep-both','Keep both',x+2,by-(width<42?1:0),13,()=>this.submit(d,'keep-both'));button('replace','Replace',x+16,by-(width<42?1:0),11,()=>this.submit(d,'replace'),{disabled:d.busy||d.conflict.type!=='file'});button('cancel','Cancel',x+width-13,by,11,()=>s.dismiss(d));}
-    else {button('cancel','Cancel',x+width-25,by,11,()=>s.dismiss(d));button('accept',d.busy?'Saving':d.mode==='folder'?'Choose':d.mode==='open'?'Open':'Save',x+width-13,by,11,()=>this.submit(d),{disabled:d.busy||d.newFolder});}
+    button('cancel','Cancel',x+width-25,by,11,()=>s.dismiss(d));button('accept',d.busy?'Saving':d.mode==='folder'?'Choose':d.mode==='open'?'Open':'Save',x+width-13,by,11,()=>this.submit(d),{disabled:d.busy||d.newFolder});
+    if(d.conflict)this.paintConflict(d,ui,screen);
+  }
+  backFromConflict(d) {d.conflict=null;d.error='';this.s.setFocus(d.newFolder?'dialog-folder-name':'dialog-filename');this.s.changed();}
+  paintConflict(d,ui,screen) {
+    const w=Math.min(62,screen.cols-2),h=12,x=Math.floor((screen.cols-w)/2),y=Math.max(1,Math.floor((screen.rows-h)/2)),s=this.s;
+    ui.regions=[];ui.region('modal-backdrop','Filename conflict',0,0,screen.cols,screen.rows,null,{block:true});ui.box(x,y,w,h,'Name already exists');
+    ui.wrap(x+2,y+2,'“'+fileName(d.conflict.path)+'” already exists in this folder. Keep both gives the new item a different name. Replacement moves the existing file to Trash.',w-4,5);
+    const by=y+h-2,split=w<42;
+    ui.button('dialog-keep-both','Keep both',x+2,by-(split?1:0),13,()=>s.guard(()=>d.conflict.kind==='folder'?this.newFolder(d,'keep-both'):this.submit(d,'keep-both')),{disabled:d.busy});
+    ui.button('dialog-replace','Replace',x+16,by-(split?1:0),11,()=>s.guard(()=>this.submit(d,'replace')),{disabled:d.busy||d.conflict.kind==='folder'||d.conflict.type!=='file'});
+    ui.button('dialog-cancel','Cancel',x+w-13,by,11,()=>this.backFromConflict(d),{disabled:d.busy});
   }
 }
 export class FileManager {
@@ -116,19 +131,20 @@ export class FileManager {
     d.path=p; d.location=p; d.selected=null;d.selection=[];d.scroll=d.scrollX=0;d.query='';this.s.changed();this.s.persist();
   }
   travel(win,step) {const d=win.data;d.historyIndex=clamp((d.historyIndex??0)+step,0,(d.history?.length??1)-1);this.navigate(win,d.history?.[d.historyIndex]??d.path,{history:false});}
-  open(win,e=this.selected(win)[0]) {if(!e)return;if(e.type==='dir')this.navigate(win,e.path);else if(this.s.fs.isTrash(e.path))this.info(win);else this.s.openPath(e.path);}
+  open(win,e=this.selected(win)[0]) {if(!e)return;if(win.desktop)return this.s.openPath(e.path);if(e.type==='dir')this.navigate(win,e.path);else if(this.s.fs.isTrash(e.path))this.info(win);else this.s.openPath(e.path);}
   create(win,type) {
     const s=this.s,d=win.data;if(s.fs.isTrash(d.path))return;
     const folderId=s.fs.stat(d.path)?.id;
     const initial=type==='dir'?'Untitled folder':type==='js'?'untitled.js':'untitled.txt';
     s.prompt(type==='dir'?'New folder':'New file','Name',initial,async name=>{
-      const folder=s.fs.findById(folderId);if(folder?.type!=='dir')throw Error('The destination folder no longer exists.');const path=join(folder.path,name);if(type==='dir')await s.fs.mkdir(path,{expectedParentId:folderId});else await s.fs.write(path,type==='js'?'console.log("Hello");\n':'',{createOnly:true,expectedParentId:folderId});
-      const e=s.fs.stat(path);d.selection=[e.id];d.selected=path;s.changed();
+      const folder=s.fs.findById(folderId);if(folder?.type!=='dir')throw Error('The destination folder no longer exists.');const path=join(folder.path,name);
+      const result=await this.collision(options=>type==='dir'?s.fs.mkdir(path,{...options,expectedParentId:folderId}):s.fs.write(path,type==='js'?'console.log("Hello");\n':'',{...options,createOnly:options.collision!=='replace',backup:options.collision==='replace',expectedId:options.collision==='replace'?options.expectedTargets?.[path]?.id:undefined,expectedVersion:options.collision==='replace'?options.expectedTargets?.[path]?.version:undefined,expectedParentId:folderId}));
+      if(result){const e=s.fs.stat(result);d.selection=[e.id];d.selected=result;s.changed();}
     });
   }
   rename(win) {
     const s=this.s,e=this.selected(win)[0];if(!e||e.system||s.fs.isTrash(e.path))return;
-    s.prompt('Rename','Name',fileName(e.path),async name=>{const current=s.fs.findById(e.id);if(!current||s.fs.isTrash(current.path))throw Error('Item no longer exists here.');const p=join(parentPath(current.path),name);if(p===current.path)return;const move=async()=>{const renamed=await s.fs.rename({id:e.id},name);win.data.selected=renamed;s.changed();};if(splitName(fileName(current.path))[1]!==splitName(name)[1] && splitName(fileName(current.path))[1])s.confirm('Change filename extension?','The extension affects which app opens this file. Its contents will stay the same.',move);else await move();});
+    s.prompt('Rename','Name',fileName(e.path),async name=>{const current=s.fs.findById(e.id);if(!current||s.fs.isTrash(current.path))throw Error('Item no longer exists here.');const p=join(parentPath(current.path),name);if(p===current.path)return;const move=async()=>{const renamed=await this.collision(options=>s.fs.rename({id:e.id},name,options));if(renamed)win.data.selected=renamed;s.changed();};if(splitName(fileName(current.path))[1]!==splitName(name)[1] && splitName(fileName(current.path))[1])s.confirm('Change filename extension?','The extension affects which app opens this file. Its contents will stay the same.',move);else await move();});
   }
   clipboardSet(win,cut=false) {
     const selected=this.selected(win);if(!selected.length)return;
@@ -167,13 +183,13 @@ export class FileManager {
     this.s.showHelp('File information',i.name+'\n\nKind: '+(i.type==='dir'?'Folder':'Text file')+'\nLocation: '+this.s.fs.displayPath(i.path)+'\nSize: '+formatBytes(i.size)+(i.type==='dir'?'\nContains: '+i.files+' files, '+i.folders+' folders':'')+'\nCreated: '+new Date(i.created).toLocaleString()+'\nModified: '+new Date(i.modified).toLocaleString()+(i.originalPath?'\nOriginal location: '+i.originalPath+'\nDeleted: '+new Date(i.deletedAt).toLocaleString():'')+'\n\nNames are case-sensitive. Files stay in this browser; Export creates a local download.');
   }
   menu(win) {
-    const trash=this.s.fs.isTrash(win.data.path), selected=this.selected(win), valid=selected.length>0&&!selected.some(e=>e.system);
+    const trash=this.s.fs.isTrash(win.data.path), selected=this.selected(win), valid=selected.length>0&&!selected.some(e=>e.system),removable=valid&&!selected.some(e=>this.s.fs.desktopPath===e.path||this.s.fs.desktopPath.startsWith(e.path+'/'));
     return [{label:'Open',disabled:selected.length!==1,action:()=>this.open(win)},
       ...(trash?[{label:'Restore',disabled:!valid,action:()=>this.restore(win)},{label:'Delete permanently…',disabled:!valid,action:()=>this.trash(win)},{label:'Empty Trash…',action:()=>this.empty()}]:[
         {label:'New',children:[{label:'Folder',action:()=>this.create(win,'dir')},{label:'Text file',action:()=>this.create(win,'txt')},{label:'JavaScript file',action:()=>this.create(win,'js')}]},
         {label:'Cut',shortcut:'Ctrl+X',disabled:!valid,action:()=>this.clipboardSet(win,true)},{label:'Copy',shortcut:'Ctrl+C',disabled:!valid,action:()=>this.clipboardSet(win)},
         {label:'Paste',shortcut:'Ctrl+V',disabled:!this.clipboard,action:()=>this.paste(win)},{label:'Duplicate',shortcut:'Ctrl+D',disabled:!valid,action:()=>this.duplicate(win)},
-        {label:'Rename',shortcut:'F2',disabled:!valid||selected.length!==1,action:()=>this.rename(win)},{label:'Move to…',disabled:!valid,action:()=>this.move(win)},{label:'Move to Trash',disabled:!valid,action:()=>this.trash(win)}]),
+        {label:'Rename',shortcut:'F2',disabled:!valid||selected.length!==1,action:()=>this.rename(win)},{label:'Move to…',disabled:!valid,action:()=>this.move(win)},{label:'Move to Trash',disabled:!removable,action:()=>this.trash(win)}]),
       {separator:true},{label:'Get info',shortcut:'Ctrl+I',action:()=>this.info(win)},
       ...(!trash?[{label:'Import text files…',action:()=>this.s.importFiles(win.data.path)},{label:'Export file',disabled:selected.length!==1||selected[0]?.type!=='file',action:()=>this.s.download(fileName(selected[0].path),this.s.fs.read(selected[0].path))}]:[]),
       {label:'Undo '+(this.s.fs.undoStack.at(-1)?.label??''),disabled:!this.s.fs.canUndo,action:()=>this.s.fs.undo()},{label:'Redo '+(this.s.fs.redoStack.at(-1)?.label??''),disabled:!this.s.fs.canRedo,action:()=>this.s.fs.redo()}];
