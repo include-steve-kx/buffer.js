@@ -1,6 +1,8 @@
 export const bloomMethods = Object.freeze([
   { id: 'svg', name: 'SVG reference', note: 'Original brightness extraction and Gaussian glow.' },
   { id: 'svg-glow', name: 'SVG soft glow', note: 'Two-stage, threshold-free image glow. Brightens dark surfaces too.' },
+  { id: 'svg-bitmap', name: 'SVG bitmap input', note: 'Cached glyph detail exported as a small bitmap, then blurred and added inside SVG.' },
+  { id: 'svg-cells', name: 'SVG vector input', note: 'Cached glyph detail drawn as hidden SVG paths, then blurred and added inside SVG.' },
   { id: 'cell-glow', name: 'Cell glow (coarse)', note: 'Cached glyph coverage and current colors. One light sample per cell; no HTML image capture.' },
   { id: 'cell-detail', name: 'Cell glow (glyph detail)', note: 'Cached 4 by 8 glyph coverage. A small colored light map preserves more shape without capturing HTML.' },
   { id: 'gpu-gaussian', name: 'GPU Gaussian', note: 'Native HTML capture and a reduced-resolution separable Gaussian.' },
