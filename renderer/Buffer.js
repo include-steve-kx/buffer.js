@@ -175,8 +175,24 @@
       return y;
     } // DOM now has one line element, not one element per character.
     draw() {
-      if (this.isDrawToHTML) this.drawToHTMLFast();
+      if (this.renderer) this.renderer.present(this, this._dirty);
+      else if (this.isDrawToHTML) this.drawToHTMLFast();
       if (this.isDrawToConsole) this.drawToConsole(this.text());
+    }
+    // The cell model is independent of its presentation. Ownership stays with
+    // the host: detaching an adapter does not dispose a shared renderer.
+    setRenderer(adapter = null) {
+      if (adapter !== null && typeof adapter.present !== "function")
+        throw new TypeError("A renderer must implement present(buffer, dirtyRows).");
+      if (this.renderer === adapter) return;
+      this.renderer = adapter;
+      this._keys = [];
+      this.invalidate();
+      adapter?.invalidate?.();
+    }
+    setPresentationHidden(hidden = true) {
+      this.presentationHidden = hidden;
+      for (const line of this._lines) line.setAttribute("aria-hidden", String(hidden));
     }
     drawToHTMLFast() {
       const container = this.htmlContainer;
@@ -185,6 +201,7 @@
       while (this._lines.length < this.height) {
         const line = container.ownerDocument.createElement("span");
         line.dataset.bufferY = this._lines.length;
+        if (this.presentationHidden) line.setAttribute("aria-hidden", "true");
         line.style.display = "block";
         line.style.height = "var(--buffer-row-height, 1lh)";
         line.style.width = "max-content";
