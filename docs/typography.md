@@ -7,6 +7,15 @@ Choose **View > Font** on the playground, Computer or Playroom. The playground's
 | IBM Plex Mono | 100–700 | 9.6 × 21px | Light 300 |
 | Iosevka Fixed | 100–700 | 8 × 20px | Light 300 |
 | Turret Road | 200, 300, 400, 500, 700, 800 | 10.24 × 20px | Light 300 |
+| VT323 | 400 | 6.4 × 16px | Regular 400 |
+| Source Code Pro | 200–900 | 9.6 × 20px | Light 300 |
+| DejaVu Sans Mono | 400, 700 | ≈9.633 × 19px | Regular 400 |
+| Liberation Mono | 400, 700 | ≈9.602 × 18px | Regular 400 |
+| Hack | 400, 700 | ≈9.633 × 19px | Regular 400 |
+| Victor Mono / Italic | 100–700 | 9.6 × 22px | Light 300 |
+| Fantasque Sans Mono | 400, 700 | ≈8.281 × 17px | Regular 400 |
+| JetBrains Mono | 100–800 | 9.6 × 21px | Light 300 |
+| Inconsolata | 200–900 | 8 × 17px | Light 300 |
 
 The system default remains IBM Plex Mono Light at 16px. A family change retains the active weight when supported; otherwise it selects that family's default. Explicit unsupported weights reject without changing the active font. Reset typography on the playground restores family, size and weight together.
 
@@ -16,7 +25,7 @@ Turret Road replaces the initially proposed IBM VGA font. Its upstream design is
 
 ## Loading and layout
 
-`src/fonts.js` owns the stable IDs, file paths, available weights and line-spacing rules. `src/typography.js` loads the selected face/supplement and validates their combined spacing using hidden DOM probes. `TerminalScreen.setTypography()` owns the shared transaction on all three pages:
+`src/fonts.js` combines the original profiles with generated `src/terminal-fonts.js` and owns the stable IDs, file paths, available weights and line-spacing rules. `src/typography.js` loads the selected face/supplement and validates their combined spacing using hidden DOM probes. `TerminalScreen.setTypography()` owns the shared transaction on the playground and Computer (including the Playroom app):
 
 1. Validate the requested family, size and weight. Concurrent requests merge desired fields while the visible configuration remains unchanged.
 2. Load only the needed files using `FontFace.load()`. Cache successful faces per document; remove failed load entries so retry works.
@@ -53,7 +62,15 @@ screen.fonts;            // readonly available profiles
 
 Use `bufferDesktop.setFont(id)` / `setTypography(...)` on the playground, and `bufferComputer.setSetting("font", id)` / `setSetting("fontWeight", n)` on Computer or Playroom. Size/weight setters and project import return promises; await them before reading resulting grid geometry. A superseded/disposed request resolves to `null`. Invalid explicit requests and failed font selections reject; UI actions display their errors in stage. Existing synchronous Buffer/Pixel/Shape drawing calls remain unchanged.
 
-## Performance
+## Terminal-font extension
+
+The article-inspired catalog adds nine families and a separate Victor Mono Italic profile, for 13 selections total. New faces retain native letterforms and family-specific cell proportions; matching Iosevka-derived supplements cover the supported interface symbols. No runtime stretching or per-character DOM wrapper is added. Families without Light fall back to genuine Regular; Source Code Pro and Inconsolata also expose Black (900). The selected weight is retained when supported. [Pinned sources, preparation and licensing](../public/fonts/TERMINAL-SOURCES.md).
+
+All font assets now total 1,923,108 bytes across 127 files. They are lazy-loaded; the unchanged default Plex Light pair remains 53,580 bytes. New default pairs range from 19,992 to 52,500 bytes. This extension adds catalog choices without changing the steady-render path. A narrower face creates more visible cells at the same character size and may increase the workload. No new performance benchmark was requested or run.
+
+Focused extension checks validate hashes and complete terminal advances for every asset, genuine weights and safe restoration. The new browser cases cover both current interfaces, all 47 added primary faces, measured styled-run alignment, picking, centered margins, content/view preservation, menu selection, persistence and compact layouts at the character-size limits. These results are separate from the historical original-system measurements below. All three focused unit checks, four production Chrome browser cases and two WebKit font-metric cases passed. Both engines loaded every added face with aligned style runs. VT323 and Victor Mono Italic desktop captures were visually inspected with the default display treatment. This is not native Safari or Firefox qualification.
+
+## Original-system performance
 
 Production build, installed headless Chrome on the Apple M1 Max, DPR 1, fresh context for each route/viewport. Twelve warmups and 100 samples per fixture. Timings include CPU composition, DOM updates and forced layout; they exclude painting, presentation, input-to-photon latency and refresh-rate claims. Display effects, idle and motion are disabled in these fixtures. The playground is a frozen XYZ scene; desktop Effects clocks advance by 1/60 second per sample.
 
@@ -69,11 +86,11 @@ Plex's default grid remains 150 × 45. Iosevka produces 180 × 47 cells; Road pr
 
 At 390 × 844 / 24px, new medians range from 0.3–0.5ms and p95 from 0.5–0.8ms. This is a narrow viewport on the same Mac, not mobile hardware. First alternate-family selections took 10.3–30.9ms in this local-preview sample, including file preparation, the synchronized control repaint and an animation-frame wait. Ten subsequent family switches per fixture had median CPU/DOM/layout costs of 3.3–12.7ms, including the API's control repaint plus the harness's explicit render/layout. Every measured steady-render and warm-switch fixture performed zero new glyph measurements. Repeated unchanged selections also perform no new loads, commits or HTML line writes.
 
-Only the chosen weight/supplement loads. Complete bundled fonts total 677,340 bytes across 33 files; the default Light Plex pair is about 53KB, Iosevka Light about 29KB and Road Light about 15KB. Other weights stay unloaded until selected. [Baseline results](typography-baseline.json), [current results](typography-benchmark.json), [asset manifest](../public/fonts/manifest.json).
+Only the chosen weight/supplement loads. The original three-family assets total 677,340 bytes across 33 files; the default Light Plex pair is about 53KB, Iosevka Light about 29KB and Road Light about 15KB. Other weights stay unloaded until selected. [Baseline results](typography-baseline.json), [current results](typography-benchmark.json), [asset manifest](../public/fonts/manifest.json).
 
 To reproduce, build and start a Vite production preview on port 5183, then run `node tests/benchmark-typography.mjs`. `FONT_URL`, `FONT_LABEL` and `FONT_OUTPUT` select the server and output. The baseline was measured before the font-system/positioning changes at `7c71d0b`; its original timings and method are retained. Source/validation captures use `FONT_URL=http://127.0.0.1:5183 node tests/capture-typography.mjs` and remain under ignored `.impeccable/review/typography/`.
 
-## Verification
+## Original-system verification
 
 Implementation revision `d3cfcb0` passes 107 unit tests, the three-entry production build and the final 36-case font browser matrix across Chrome, WebKit and Firefox. Those font checks exercise every offered primary face and all three interfaces. A zero-sized host fixture additionally verifies that lens/font readiness can resolve before a visible layout exists and that disposal cannot commit a late font.
 

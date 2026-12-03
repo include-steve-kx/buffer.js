@@ -2,6 +2,8 @@
 
 Mode: Operate, with existing character effects as application content and screensavers.
 
+TERMINAL FONT EXTENSION (2026-12-02): Add the redistributable families from the supplied terminal-font article, plus a separate genuine Victor Mono Italic profile. Keep Plex Light as the default. Use self-hosted licensed subsets, family-native cell proportions, genuine available weights and matched terminal symbols; preserve the shared layout/picking transaction and model data. Retain the removal of IBM VGA. See `public/fonts/TERMINAL-SOURCES.md`.
+
 TEXT SHUFFLE / LOGIN RETURN (2026-12-02): Add a dense printable-character field with randomly sized, independently timed regions that shuffle rapidly and then settle. Keep theme-derived inverted highlights, HTML Buffer composition, pause and world navigation. Add a left-arrow ESC footer action to collapse login back to the same screensaver without authentication. Preserve effect phase, documents and editor selection; clear entered passwords and invalidate pending verification. Keep the narrow centered form, one-row footer gap, reduced motion and repeat-key guards. See `docs/text-shuffle.md`.
 
 DISPLAY INTERACTION (2026-12-02): Promote the user's live Chrome `/computer.html?app=playroom` Bloom values to defaults: On, 100% strength, 8 framebuffer px, 25% threshold. Preserve other display preferences. Passive pointer moves may restore/paint only the old/new target cells in the same Buffer, with full composition for controls, gestures, active canvases, menus and animation. Keep the original HTML cursor, exact lens transform and complete SVG visual pipeline. Report raster-task work separately from main-thread work, scheduling and unmeasured physical latency; see `docs/display-performance.md`.
