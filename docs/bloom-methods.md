@@ -2,6 +2,8 @@
 
 Implemented and measured December 2, 2026. **Keep SVG reference as the default.** The GPU modes work and their quarter-resolution filters are cheaper than their half-resolution filters, but the complete native HTML-capture path used more main-thread time than SVG in this experiment. No measured interaction improvement justifies automatically switching existing users.
 
+Later extension: [cell-derived Bloom](cell-bloom.md) adds coarse and glyph-detail light maps from cell data, with no native HTML capture. It compares the complete path against both SVG methods in a separate production run. The measurements below remain the earlier pixel-method experiment.
+
 Follow-up: [Original SVG versus Soft Glow](svg-bloom-comparison.md) adds 84 controlled paired cases, actual theme-color/text measurements and an alpha experiment explaining their different halo brightness. It finds no consistent SVG speed winner.
 
 Open **View → Display effects → Bloom → Method** in either Computer (including Playroom) or the graphics playground. **Glow resolution → Half / Quarter** applies to GPU modes. The sharp source always keeps full physical resolution. The original defaults remain enabled / strength 100% / spread 8 framebuffer pixels / threshold 25% / SVG reference.

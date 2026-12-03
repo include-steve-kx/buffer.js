@@ -356,3 +356,7 @@ Hover feedback belongs to the active, foremost window. All four frame edges and 
 ### Pixel Bloom alternatives — December 2, 2026
 
 The existing shared-grid Bloom menu gains a method selector and Half/Quarter glow resolution. Preserve SVG reference as the default. Native HTML-capture GPU modes filter pixels from the same browser-rasterized text, keeping the sharp base at full physical resolution; unsupported browsers show SVG fallback. No new palette, typography, window chrome or cell-based lighting is introduced. SVG soft glow has no brightness threshold and can lift dark surfaces; its disabled threshold control explains that difference. See [the method comparison](docs/bloom-methods.md).
+
+### Cell-derived Bloom — December 2, 2026
+
+The user now authorizes cell-derived lighting, superseding the exclusion in the earlier pixel-method phase. Add Cell glow (coarse) and Cell glow (glyph detail) to the existing method menu without changing the default SVG, typography, palettes, window layout or input transform. Foreground/background emission is thresholded separately, then weighted by cached font coverage. A small WebGL canvas adds only blurred light over the original HTML. The two fixed field resolutions trade shape fidelity for cost; unsupported contexts restore SVG with visible status. Preserve static idling, font/DPR lifecycle and physical spread. Judge complete browser cost as well as blur cost; see [measured comparison](docs/cell-bloom.md).
