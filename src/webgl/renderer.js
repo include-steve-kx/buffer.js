@@ -10,6 +10,9 @@ export class WebGLCellRenderer {
   constructor(canvas,stage) {
     this.canvas=canvas;this.stage=stage;this.targets={};this.invalid=true;this.profiling=false;
     this.contextEpoch={invalid:false};
+    // Blink rounds vertical text origins to CSS pixels. WebKit/Gecko retain
+    // fractional baselines. Cell geometry itself stays continuous in all cases.
+    this.snapTextY=/(?:HeadlessChrome|Chrome|Chromium|Edg)\//.test(stage.ownerDocument.defaultView.navigator.userAgent);
     const gl=this.gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
     if(!gl)throw Error('WebGL2 is unavailable.');
     this.stats={frames:0,draws:0,uploads:0,uploadBytes:0,changedCells:0,fullUploads:0,atlasBuilds:0,reallocations:0,rendererCpuMs:0,packCpuMs:0,submitCpuMs:0};
@@ -28,7 +31,7 @@ export class WebGLCellRenderer {
     const key=[value.font,value.size,value.weight,dpr].join(':');
     if(this.atlas?.key===key)return null;
     let atlas;
-    try {atlas=new GlyphAtlas(this.gl,this.stage.ownerDocument,value,dpr,this.contextEpoch);this.checkMemory(atlas.bytes);return atlas;}
+    try {const start=performance.now();atlas=new GlyphAtlas(this.gl,this.stage.ownerDocument,value,dpr,this.contextEpoch);this.stats.atlasBuildCpuMs=performance.now()-start;this.checkMemory(atlas.bytes);return atlas;}
     catch(e){atlas?.dispose();throw e;}
   }
   commitTypography(atlas) {
@@ -80,7 +83,8 @@ export class WebGLCellRenderer {
     this.bindTexture(0,this.cellTexture);this.bindTexture(1,a.metadata);this.bindTexture(2,a.texture,gl.TEXTURE_2D_ARRAY);this.bindTexture(3,a.colorTexture??a.texture,gl.TEXTURE_2D_ARRAY);
     gl.uniform1i(u.uCells,0);gl.uniform1i(u.uMeta,1);gl.uniform1i(u.uAtlas,2);gl.uniform1i(u.uColorAtlas,3);gl.uniform1i(u.uColumns,l.cols);
     gl.uniform2f(u.uCssSize,l.width,l.height);gl.uniform2f(u.uGap,l.gapX,l.gapY);gl.uniform4f(u.uLayout,l.cellWidth,l.cellHeight,l.menuInset,l.menuRowHeight);
-    gl.uniform1f(u.uDpr,a.dpr);gl.uniform1f(u.uAtlasSize,a.size);gl.uniform1f(u.uBaseline,(l.cellHeight-a.ascent-a.descent)/2+a.ascent);
+    gl.uniform1f(u.uDpr,a.dpr);gl.uniform1f(u.uAtlasSize,a.size);gl.uniform1f(u.uBaseline,l.baseline??((l.cellHeight-a.ascent-a.descent)/2+a.ascent));
+    gl.uniform1i(u.uSnapTextY,this.snapTextY?1:0);
     if(this.profiling)this.timer.begin('glyphs');gl.drawArraysInstanced(gl.TRIANGLES,0,6,l.cols*l.rows*2);if(this.profiling)this.timer.end();
   }
   present(buffer,dirtyRows,settings,map){
@@ -131,13 +135,14 @@ export class WebGLCellRenderer {
   abandon(){
     // Context loss already freed the GPU objects. Deleting their stale handles
     // after restoration would itself produce INVALID_OPERATION.
-    this.contextEpoch.invalid=true;if(this.timer){this.timer.pending=[];this.timer.active=null;}this.atlas?.glyphs.clear();this.atlas=null;this.targets={};this.gl=null;
+    this.disposed=true;this.contextEpoch.invalid=true;if(this.timer){this.timer.pending=[];this.timer.active=null;}this.atlas?.glyphs.clear();this.atlas=null;this.table=null;this.targets={};this.gl=null;
   }
   dispose(){
-    const gl=this.gl;if(!gl)return;if(gl.isContextLost()){this.abandon();return;}this.timer?.clear();this.atlas?.dispose();
+    const gl=this.gl;if(this.disposed||!gl)return;if(gl.isContextLost()){this.abandon();return;}this.disposed=true;this.timer?.clear();this.atlas?.dispose();
     for(const name of Object.keys(this.targets))this.releaseTarget(name);
     for(const p of [this.cellsProgram,this.warpProgram,this.brightProgram,this.blurProgram,this.outputProgram])if(p)gl.deleteProgram(p.p);
     for(const t of [this.cellTexture,this.lens,this.emptyGlow])if(t)gl.deleteTexture(t);
     gl.deleteVertexArray(this.vao);
+    this.contextEpoch.invalid=true;this.atlas=this.table=this.cellTexture=this.lens=this.emptyGlow=this.vao=null;
   }
 }

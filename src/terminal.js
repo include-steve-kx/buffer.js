@@ -100,8 +100,10 @@ export class TerminalScreen {
     // An explicit configure before this microtask wins without a second build.
     this.display.ready = Promise.resolve().then(() => !this.display.destroyed && !this.display.activated ? this.display.configure({}) : false);
     this.rendererReady=Promise.resolve().then(async()=>{
+      if(this.disposed)return null;
       if(!this.typographyController.pending&&!this.typographyController.committed)await this.setTypography(this.typography);
       else await this.typographyReady;
+      if(this.disposed)return null;
       if(this.fallbackReason)this.display.status='WebGL unavailable; using HTML. '+this.fallbackReason;
       this.onRendererChange(this.rendererInfo);return this.rendererInfo;
     }).catch(error=>{this.fallback(error);return this.rendererInfo;});
@@ -115,29 +117,35 @@ export class TerminalScreen {
   fallback(error) {
     if(this.disposed||this.fallingBack)return;
     this.fallingBack=true;this.fallbackReason=error.message;
-    this.rendererReady=this.switchRenderer('html',this.requestedRenderer,false).finally(()=>{this.fallingBack=false;});
+    this.rendererReady=this.switchRenderer('html',this.requestedRenderer,false,false).finally(()=>{this.fallingBack=false;});
   }
   setRenderer(name) {
     if(!rendererNames.has(name))return Promise.reject(Error('Choose html or webgl2 rendering.'));
     return this.rendererReady=this.switchRenderer(name,name,true);
   }
-  async switchRenderer(name,requested,persist) {
+  async switchRenderer(name,requested,persist,waitForTypography=true) {
     const serial=++this.rendererSerial;this.requestedRenderer=requested;
+    this.pendingDisplay?.dispose();this.pendingDisplay=null;
     if(persist)this.fallbackReason='';
     if(persist)try{this.element.ownerDocument.defaultView.localStorage.setItem('buffer-renderer-v1',requested);}catch{}
-    await this.typographyReady.catch(()=>{});
+    if(waitForTypography)await this.typographyReady.catch(()=>{});
     if(this.disposed||serial!==this.rendererSerial)return null;
     if(name===this.display.kind){this.onRendererChange(this.rendererInfo);return this.rendererInfo;}
     const old=this.display,settings={...old.settings};
     if(name==='webgl2')this.fallbackReason='';
     const next=this.createDisplay(name);
+    this.pendingDisplay=next;
     try {
-      next.layout(this.geometry.width,this.geometry.height,this.gapX,this.gapY,this.geometry.dpr,this.geometry);
-      if(next.kind==='webgl2')next.commitTypography(next.prepareTypography(this.typography));
-      await next.configure(settings);
+      let geometry,typography;
+      do {
+        geometry=this.geometry;typography=this.typography;
+        next.layout(geometry.width,geometry.height,geometry.gapX,geometry.gapY,geometry.dpr,geometry);
+        if(next.kind==='webgl2')next.commitTypography(next.prepareTypography(typography));
+        await next.configure(settings);
+      }while(!this.disposed&&serial===this.rendererSerial&&(geometry!==this.geometry||typography!==this.typography));
     }catch(error){next.dispose();this.fallbackReason=error.message;this.onRendererChange(this.rendererInfo);return this.rendererInfo;}
     if(this.disposed||serial!==this.rendererSerial){next.dispose();return null;}
-    this.display=next;old.dispose();
+    this.pendingDisplay=null;this.display=next;old.dispose();
     for(const line of this.buffer._lines)line.remove();this.buffer._lines=[];this.buffer._keys=[];
     this.buffer.htmlContainer=next.ink??null;this.buffer.setRenderer(next.kind==='webgl2'?next:null);this.buffer.invalidate();
     next.attach?.();this.element.dataset.renderer=next.kind;
@@ -198,7 +206,7 @@ export class TerminalScreen {
     el.style.setProperty('--terminal-menu-height', this.menuRowHeight + 'px');
     el.style.paddingLeft = `${this.gapX}px`;
     el.style.paddingTop = `${this.gapY}px`;
-    this.geometry={width:r.width,height:r.height,gapX:this.gapX,gapY:this.gapY,dpr:window.devicePixelRatio||1,cols:this.cols,rows:this.rows,cellWidth:this.cellWidth,cellHeight:this.cellHeight,menuInset:this.menuInset,menuRowHeight:this.menuRowHeight};
+    this.geometry={width:r.width,height:r.height,gapX:this.gapX,gapY:this.gapY,dpr:window.devicePixelRatio||1,cols:this.cols,rows:this.rows,cellWidth:this.cellWidth,cellHeight:this.cellHeight,menuInset:this.menuInset,menuRowHeight:this.menuRowHeight,baseline:this.fontMetrics?.baseline};
     try {this.display.layout(r.width,r.height,this.gapX,this.gapY,this.geometry.dpr,this.geometry);}catch(error){queueMicrotask(()=>this.fallback(error));}
     this.buffer.resize(this.cols, this.rows);
     this.buffer.setCellWidth(this.cellWidth);
@@ -224,6 +232,7 @@ export class TerminalScreen {
   }
   dispose() {
     this.disposed=true;this.rendererSerial++;
+    this.pendingDisplay?.dispose();this.pendingDisplay=null;
     this.typographyController.dispose(); for (const resolve of this.compositionWaiters) resolve(); this.compositionWaiters.clear();
     this.element.removeEventListener("compositionstart", this.compositionStart, true); this.element.removeEventListener("compositionend", this.compositionEnd, true);
     this.observer.disconnect();

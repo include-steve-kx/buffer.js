@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { signIn } from './computer-session.js';
+import { glyphImageMetrics } from './glyph-image-metrics.js';
 
 const app=()=>window.bufferComputer??window.bufferDesktop;
 async function ready(page,route='/computer.html?renderer=webgl2'){
@@ -123,4 +124,52 @@ test('GPU allocation limits trigger a visible HTML fallback without altering aut
   await page.waitForFunction(()=>fixture.rendererInfo.effective==='html');
   const r=await page.evaluate(()=>({info:fixture.rendererInfo,text:fixture.buffer.text(),saved:localStorage.getItem('buffer-renderer-v1'),status:fixture.display.status}));
   expect(r.info.requested).toBe('webgl2');expect(r.info.fallbackReason).toContain('GPU limits');expect(r.text).toContain('KEEP');expect(r.saved).toBe('webgl2');expect(r.status).toContain('using HTML');
+});
+
+test('clickable cell callbacks use the same warped geometry and ignore margins',async({page})=>{
+  await fixture(page);await page.setViewportSize({width:1001,height:777});
+  const p=await page.evaluate(async()=>{const s=fixture;await s.display.configure({enabled:true,fisheye:true,fisheyeStrength:.35,bloom:false});window.cellClicks=[];const pixel=s.buffer.b[5][8];pixel.clickable=true;pixel.clickCbs.push(p=>cellClicks.push([p.x,p.y]));s.buffer.draw();return s.client(8.5,5.5);});
+  await page.mouse.click(p.x,p.y);await page.mouse.click(.25,.25);expect(await page.evaluate(()=>cellClicks)).toEqual([[8,5]]);
+});
+
+test('a font prepared before context loss cannot commit stale atlas handles after IME ends',async({page})=>{
+  await fixture(page);
+  await page.evaluate(async()=>{await fixture.setTypography({font:'turret-road'});await fixture.setTypography({font:'ibm-plex-mono'});fixture.element.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));window.pendingFont=fixture.setTypography({font:'turret-road'});});
+  await page.waitForFunction(()=>fixture.compositionWaiters.size>0);
+  await page.evaluate(()=>{window.contextLoss=fixture.display.renderer.gl.getExtension('WEBGL_lose_context');contextLoss.loseContext();});
+  await page.waitForFunction(()=>fixture.display.lost);await page.evaluate(()=>contextLoss.restoreContext());await page.waitForFunction(()=>fixture.rendererInfo.ready);
+  const r=await page.evaluate(async()=>{fixture.element.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));await pendingFont;fixture.buffer.draw();return{font:fixture.typography,info:fixture.rendererInfo,error:fixture.display.renderer.gl.getError()};});
+  expect(r.font.font).toBe('turret-road');expect(r.info.effective).toBe('webgl2');expect(r.error).toBe(0);
+});
+
+test('pending HTML preparation follows resize and disposal cancels its lens without a late presentation',async({page})=>{
+  await fixture(page);
+  await page.evaluate(async()=>{
+    await fixture.display.configure({enabled:true,fisheye:true});
+    const Native=Image;window.Image=class extends Native{set onload(fn){this.callback=fn;super.onload=fn?()=>setTimeout(()=>this.callback?.(),120):null;}get onload(){return this.callback;}};
+    window.switching=fixture.setRenderer('html');
+  });
+  await page.waitForFunction(()=>fixture.pendingDisplay?.pending);
+  await page.setViewportSize({width:1103,height:789});
+  const r=await page.evaluate(async()=>{await fixture.setTypography({font:'iosevka-fixed'});await switching;return{info:fixture.rendererInfo,gap:fixture.gapX,left:parseFloat(fixture.display.ink.style.left),width:fixture.display.map.width,expected:fixture.geometry.width};});
+  expect(r.info.effective).toBe('html');expect(r.left).toBe(r.gap);expect(r.width).toBe(r.expected);
+  await page.evaluate(async()=>{await fixture.setRenderer('webgl2');window.switching=fixture.setRenderer('html');});await page.waitForFunction(()=>fixture.pendingDisplay?.pending);
+  const end=await page.evaluate(async()=>{fixture.dispose();return{result:await switching,children:document.querySelectorAll('#stage canvas,#stage .terminal-presentation,#stage .terminal-filter-definitions').length};});
+  expect(end).toEqual({result:null,children:0});
+});
+
+test.describe('Retina typography',()=>{
+  test.use({viewport:{width:1001,height:777},deviceScaleFactor:2});
+  test('rendered glyph coverage and baselines match the HTML reference',async({page})=>{
+    await fixture(page);
+    for(const font of ['ibm-plex-mono','victor-mono-italic','turret-road','vt323']){
+      await page.evaluate(async font=>{const s=fixture;await s.setTypography({font,size:20,weight:font==='vt323'?400:300});s.buffer.setClearArgs(' ','white','black');s.buffer.clearAll();s.buffer.writeText(2,2,'Mg@','white','black');s.buffer.draw();},font);
+      const images=[],g=await page.evaluate(()=>({...fixture.client(2,2),width:fixture.cellWidth,height:fixture.cellHeight,dpr:devicePixelRatio}));
+      for(const backend of ['html','webgl2']){await page.evaluate(async backend=>{await fixture.setRenderer(backend);fixture.buffer.draw();},backend);images.push((await page.screenshot()).toString('base64'));}
+      const result=await page.evaluate(glyphImageMetrics,{images,g});
+      // One cached coverage mask is linearly sampled at fractional X positions;
+      // allow subpixel rasterizer variation, while keeping baselines stricter.
+      for(const r of result){expect(Math.abs(r.deltaX),font+r.glyph).toBeLessThan(1);expect(Math.abs(r.deltaY),font+r.glyph).toBeLessThan(.6);expect(r.energyRatio,font+r.glyph).toBeGreaterThan(.85);expect(r.energyRatio,font+r.glyph).toBeLessThan(1.15);}
+    }
+  });
 });

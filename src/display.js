@@ -19,7 +19,7 @@ export class DisplaySurface {
   updateTexture() {
     const s = this.settings, enabled = s.enabled;
     this.texture.hidden = !enabled || !(s.led && s.ledStrength || s.scanlines && s.scanlineStrength || s.vignette && s.vignetteStrength);
-    this.stage.dataset.displayEffects = enabled ? 'on' : 'off';
+    if (this.presentation.parentNode === this.stage) this.stage.dataset.displayEffects = enabled ? 'on' : 'off';
     const set = (k, v) => this.texture.style.setProperty('--display-' + k, String(v));
     set('led', enabled && s.led ? s.ledStrength : 0); set('led-pitch', s.ledPitch / this.dpr + 'px');
     set('scanlines', enabled && s.scanlines ? s.scanlineStrength : 0); set('scanline-pitch', s.scanlinePitch / this.dpr + 'px');
@@ -50,12 +50,12 @@ export class DisplaySurface {
   clearFilter() {
     this.presentation.style.filter = ''; this.ink.style.transform = '';
     this.svg?.remove(); this.svg = this.filter = null; this.filterKind = ''; this.nodes = {};
-    delete this.stage.dataset.fisheye; delete this.stage.dataset.bloom;
+    if (this.presentation.parentNode === this.stage) { delete this.stage.dataset.fisheye; delete this.stage.dataset.bloom; }
   }
   syncFilter() {
     const bloom = bloomParameters(this.settings, this.dpr), lens = !!(this.settings.enabled && this.map);
     this.activeMethod = bloom.active ? this.settings.bloomMethod : 'none';
-    this.stage.dataset.bloomMethod = this.activeMethod;
+    if (this.presentation.parentNode === this.stage) this.stage.dataset.bloomMethod = this.activeMethod;
     if (this.destroyed || !this.activated || !(this.width > 0 && this.height > 0) || !lens && !bloom.active) { this.clearFilter(); return; }
     if (!this.svg) {
       const id = 'terminal-display-' + ++serial;
@@ -93,14 +93,14 @@ export class DisplaySurface {
       for (const node of [this.nodes.image, this.nodes.displace]) attributes(node, { width: this.width, height: this.height });
       attributes(this.nodes.image, { href: this.lensUrl }); attributes(this.nodes.displace, { scale: this.map.scale });
       this.ink.style.transform = `translate(${this.map.bias}px, ${this.map.bias}px)`;
-      this.stage.dataset.fisheye = 'on';
-    } else { this.ink.style.transform = ''; delete this.stage.dataset.fisheye; }
+      if (this.presentation.parentNode === this.stage) this.stage.dataset.fisheye = 'on';
+    } else { this.ink.style.transform = ''; if (this.presentation.parentNode === this.stage) delete this.stage.dataset.fisheye; }
     if (bloom.active) {
       const k = bloom.slope;
       if(this.nodes.cutoff)attributes(this.nodes.cutoff, { values: `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${.2126 * k} ${.7152 * k} ${.0722 * k} 0 ${-bloom.threshold * k}` });
       attributes(this.nodes.blur, { stdDeviation: bloom.deviation });
-      attributes(this.nodes.add, { k3: bloom.strength }); this.stage.dataset.bloom = 'on';
-    } else delete this.stage.dataset.bloom;
+      attributes(this.nodes.add, { k3: bloom.strength }); if (this.presentation.parentNode === this.stage) this.stage.dataset.bloom = 'on';
+    } else if (this.presentation.parentNode === this.stage) delete this.stage.dataset.bloom;
   }
   prepareLens() {
     if (!(this.width > 0 && this.height > 0) || this.destroyed) { this.ready = this.lensReady = Promise.resolve(false); return; }
@@ -131,5 +131,5 @@ export class DisplaySurface {
   }
   toSource(x, y) { return displayToSource(this.map, x, y); }
   toDisplay(x, y) { return sourceToDisplay(this.map, x, y); }
-  dispose() { this.destroyed = true; this.cancelMap(); this.presentation.remove(); this.texture.remove(); delete this.stage.dataset.displayEffects;delete this.stage.dataset.bloomMethod; }
+  dispose() { if(this.destroyed)return;this.destroyed = true; this.cancelMap(); const attached=this.presentation.parentNode===this.stage;this.presentation.remove(); this.texture.remove();if(attached){delete this.stage.dataset.displayEffects;delete this.stage.dataset.bloomMethod;} }
 }

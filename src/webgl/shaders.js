@@ -8,6 +8,7 @@ precision highp float; precision highp int;
 uniform highp usampler2D uCells;
 uniform sampler2D uMeta;
 uniform int uColumns;
+uniform int uSnapTextY;
 uniform vec2 uCssSize,uGap;
 uniform vec4 uLayout;
 uniform float uDpr,uBaseline,uAtlasSize;
@@ -24,7 +25,10 @@ void main(){
   vColor=unpackColor(data.z);vKind=0;
  }else{
   vec4 box=texelFetch(uMeta,ivec2(0,int(data.x)),0),at=texelFetch(uMeta,ivec2(1,int(data.x)),0);
-  pos=base+vec2(0.,uBaseline+(y==0?uLayout.z:0.))+(box.xy+corner*box.zw)/uDpr;
+  vec2 glyphBase=base+vec2(0.,uBaseline+(y==0?uLayout.z:0.));
+  // Match the browser's vertical text-origin snapping without snapping cells.
+  if(uSnapTextY==1)glyphBase.y=floor(glyphBase.y+.5);
+  pos=glyphBase+(box.xy+corner*box.zw)/uDpr;
   vTex=(at.xy+corner*box.zw)/uAtlasSize;vPage=at.z;vKind=at.w>0.?2:1;vColor=unpackColor(data.y);
  }
  gl_Position=vec4(pos/uCssSize*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
@@ -37,7 +41,7 @@ in vec2 vTex; flat in vec4 vColor; flat in float vPage; flat in int vKind;
 out vec4 outColor;
 void main(){
  if(vKind==0){outColor=vec4(vColor.rgb*vColor.a,vColor.a);return;}
- if(vKind==2){vec4 c=texture(uColorAtlas,vec3(vTex,vPage));outColor=vec4(c.rgb*c.a,c.a)*vColor.a;return;}
+ if(vKind==2){outColor=texture(uColorAtlas,vec3(vTex,vPage))*vColor.a;return;}
  float a=texture(uAtlas,vec3(vTex,vPage)).r*vColor.a;outColor=vec4(vColor.rgb*a,a);
 }`;
 

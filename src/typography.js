@@ -32,7 +32,13 @@ export async function prepareTypography(value, document = globalThis.document) {
   try {
     const widths = spans.map((span, i) => span.getBoundingClientRect().width / (terminalGlyphs[i] === "M" ? 100 : 32)), width = widths[terminalGlyphs.indexOf("M")];
     if (!Number.isFinite(width) || width <= 0 || widths.some(w => Math.abs(w - width) > 1 / 64)) throw Error(`${font.name} did not produce a uniform character grid.`);
-    const metrics = Object.freeze({ width, height: Math.round(value.size * font.lineRatio) });
+    const height=Math.round(value.size*font.lineRatio);
+    const line=document.createElement('span'),marker=document.createElement('span');
+    line.style.cssText=`display:block;width:max-content;line-height:${height}px`;
+    marker.style.cssText='display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline';
+    line.append(document.createTextNode('Mg'),marker);probe.append(line);
+    const baseline=marker.getBoundingClientRect().top-line.getBoundingClientRect().top;
+    const metrics = Object.freeze({ width, height, baseline });
     cache.stats.measurements++; cache.metrics.set(key, metrics); return metrics;
   } finally { probe.remove(); }
 }

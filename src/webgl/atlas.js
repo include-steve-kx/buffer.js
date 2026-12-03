@@ -42,6 +42,8 @@ export class GlyphAtlas {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,this.x,this.y,this.page,w,h,1,gl.RED,gl.UNSIGNED_BYTE,mask);
     if (colored) {
+      // Filter color-font edges in premultiplied form, just like the stage.
+      for(let i=0;i<data.length;i+=4){const a=data[i+3]/255;data[i]=Math.round(data[i]*a);data[i+1]=Math.round(data[i+1]*a);data[i+2]=Math.round(data[i+2]*a);}
       this.colorTexture ??= this.allocate(gl.RGBA8); gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.colorTexture);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,this.x,this.y,this.page,w,h,1,gl.RGBA,gl.UNSIGNED_BYTE,data);
     }

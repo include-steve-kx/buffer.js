@@ -42,9 +42,11 @@ export class WebGLDisplaySurface {
     const previous=this.settings;this.settings=displaySettings(value,this.settings);this.activated=true;
     if(this.settings.fisheyeStrength!==previous.fisheyeStrength||!this.map||!this.settings.enabled||!this.settings.fisheye)this.prepareLens();
     this.activeMethod=bloomParameters(this.settings,this.dpr).active?this.settings.bloomMethod:'none';
-    this.stage.dataset.displayEffects=this.settings.enabled?'on':'off';this.stage.dataset.bloomMethod=this.activeMethod;
-    if(this.map)this.stage.dataset.fisheye='on';else delete this.stage.dataset.fisheye;
-    if(this.activeMethod!=='none')this.stage.dataset.bloom='on';else delete this.stage.dataset.bloom;
+    if(this.canvas.parentNode===this.stage){
+      this.stage.dataset.displayEffects=this.settings.enabled?'on':'off';this.stage.dataset.bloomMethod=this.activeMethod;
+      if(this.map)this.stage.dataset.fisheye='on';else delete this.stage.dataset.fisheye;
+      if(this.activeMethod!=='none')this.stage.dataset.bloom='on';else delete this.stage.dataset.bloom;
+    }
     this.renderer.invalidate();this.onChange();return this.ready;
   }
   prepareLens(){
@@ -56,8 +58,11 @@ export class WebGLDisplaySurface {
   present(buffer,dirty){if(this.destroyed||this.lost)return;try{this.renderer.present(buffer,dirty,this.settings,this.map);}catch(error){this.onFailure(error);}}
   invalidate(){this.renderer.invalidate();}
   dispose(){
+    if(this.destroyed)return;
     this.destroyed=true;clearTimeout(this.restoreTimer);this.styleObserver.disconnect();
     this.canvas.removeEventListener('webglcontextlost',this.contextLost);this.canvas.removeEventListener('webglcontextrestored',this.contextRestored);
-    const gl=this.renderer.gl;this.renderer.dispose();gl?.getExtension('WEBGL_lose_context')?.loseContext();this.canvas.remove();
+    const gl=this.renderer.gl;this.renderer.dispose();gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    if(this.canvas.parentNode===this.stage)for(const key of ['displayEffects','bloomMethod','fisheye','bloom','renderer'])delete this.stage.dataset[key];
+    this.canvas.remove();
   }
 }
