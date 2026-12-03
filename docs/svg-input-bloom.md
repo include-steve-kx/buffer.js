@@ -1,5 +1,7 @@
 # Bitmap and vector cell-light inputs inside SVG
 
+**Archived research.** The experimental methods in this report have been removed. The current app supports only **Original SVG** and **SVG soft glow**. Reproduction commands and implementation descriptions below apply to [revision 8f6ff34](https://github.com/include-steve-kx/buffer.js/tree/8f6ff34), not the current checkout. See [current display controls](display-effects.md).
+
 Implemented and measured December 2, 2026. **Both methods work, look close to Original SVG in frozen scenes, and are slower in this experiment. Keep Original SVG as the default.** Feeding known cell light into the same filter removes the visible WebGL overlay, but adds image-delivery or SVG-path rasterization costs. One SVG filter still uses intermediate images; it does not imply one cheap rendering operation.
 
 Try **View → Display effects → Bloom → Method → SVG bitmap input / SVG vector input** in [Computer / Playroom](http://127.0.0.1:5180/computer.html?app=playroom) or the graphics playground. Existing Strength, physical Spread and Brightness threshold apply. Half/Quarter remains specific to native HTML-capture GPU modes; these two inputs use fixed 4 × 8 coverage per cell. Defaults and saved method choices remain authoritative.
@@ -106,7 +108,7 @@ There were long stalls in this run, **including Original SVG**. None were discar
 
 The initial implementation used an ordinary 2D canvas request. Its first 108-case run showed large intermittent bitmap CPU/export spikes. A separate **eight-case**, reversed-order probe compared that request with `willReadFrequently:true` on static pointer movement and window dragging. The hint substantially reduced main-thread cost in that probe, so the shipped version requests it and all primary tables above were measured again on the final build.
 
-This is evidence that canvas backing/readback policy matters, not proof that a particular GPU transfer caused every stall. The hint does not promise a specific browser backend. Async export/publication tails still occur. Archived evidence: [initial run](svg-input-bloom-initial-benchmark.json), [focused canvas probe](svg-input-canvas-probe.json), [reproducible probe script](../tests/benchmark-svg-input-canvas.mjs). Do not mix their numbers into the final comparison.
+This is evidence that canvas backing/readback policy matters, not proof that a particular GPU transfer caused every stall. The hint does not promise a specific browser backend. Async export/publication tails still occur. Archived evidence: [initial run](svg-input-bloom-initial-benchmark.json), [focused canvas probe](svg-input-canvas-probe.json), [reproducible probe script](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/tests/benchmark-svg-input-canvas.mjs). Do not mix their numbers into the final comparison.
 
 ## Frozen visual comparison
 
@@ -171,6 +173,6 @@ npm run benchmark:svg-input-bloom
 node tests/capture-svg-input-bloom.mjs
 ```
 
-`SVG_INPUT_PERF_URL`, `SVG_INPUT_PERF_OUTPUT`, `SVG_INPUT_PERF_STEPS` and `SVG_INPUT_PERF_ROUNDS` customize the main benchmark. It uses an isolated browser profile and synthetic app windows, without reading user files or changing the regular browser's preferences. Complete final data: [108-case benchmark](svg-input-bloom-benchmark.json), [visual measurements](svg-input-bloom-visuals.json). Sources: [renderer](../src/svg-cell-bloom.js), [encoding/path helpers](../src/svg-emission.js), [benchmark](../tests/benchmark-svg-input-bloom.mjs), [capture](../tests/capture-svg-input-bloom.mjs). Earlier reports: [cell overlays](cell-bloom.md), [pixel methods](bloom-methods.md).
+`SVG_INPUT_PERF_URL`, `SVG_INPUT_PERF_OUTPUT`, `SVG_INPUT_PERF_STEPS` and `SVG_INPUT_PERF_ROUNDS` customize the main benchmark. It uses an isolated browser profile and synthetic app windows, without reading user files or changing the regular browser's preferences. Complete final data: [108-case benchmark](svg-input-bloom-benchmark.json), [visual measurements](svg-input-bloom-visuals.json). Sources: [renderer](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/src/svg-cell-bloom.js), [encoding/path helpers](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/src/svg-emission.js), [benchmark](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/tests/benchmark-svg-input-bloom.mjs), [capture](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/tests/capture-svg-input-bloom.mjs). Earlier reports: [cell overlays](cell-bloom.md), [pixel methods](bloom-methods.md).
 
 Primary references: [SVG feImage input and resampling](https://www.w3.org/TR/filter-effects-1/#feImageElement), [SVG filter intermediates](https://www.w3.org/TR/filter-effects-1/#FilterPrimitivesOverview), [canvas Blob export](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob). Browser-specific performance and compatibility findings above come from local measurements.

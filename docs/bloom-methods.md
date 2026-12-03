@@ -1,5 +1,7 @@
 # Pixel Bloom methods and measured comparison
 
+**Archived research.** The experimental methods in this report have been removed. The current app supports only **Original SVG** and **SVG soft glow**. Reproduction commands and implementation descriptions below apply to [revision 8f6ff34](https://github.com/include-steve-kx/buffer.js/tree/8f6ff34), not the current checkout. See [current display controls](display-effects.md).
+
 Latest comparison: [bitmap and vector light inputs inside SVG](svg-input-bloom.md) measures both new inputs against Original SVG and the existing cell overlays in the same production run. Earlier results below retain their original conditions.
 
 Implemented and measured December 2, 2026. **Keep SVG reference as the default.** The GPU modes work and their quarter-resolution filters are cheaper than their half-resolution filters, but the complete native HTML-capture path used more main-thread time than SVG in this experiment. No measured interaction improvement justifies automatically switching existing users.
@@ -120,7 +122,7 @@ npm run benchmark:bloom-methods
 node tests/capture-bloom-methods.mjs
 ```
 
-`BLOOM_PERF_URL`, `BLOOM_PERF_OUTPUT`, `BLOOM_PERF_STEPS` and `BLOOM_PERF_ROUNDS` customize the script. The checked-in run used the defaults (48 steps, two rounds). It uses an isolated browser profile and synthetic app windows; it does not open user files or change the regular browser's saved preferences. Source: [benchmark script](../tests/benchmark-bloom-methods.mjs). Complete results, including all lens-off cases, frame counts, traces, CPU capture counters, setup costs and timestamp samples: [raw JSON](bloom-methods-benchmark.json).
+`BLOOM_PERF_URL`, `BLOOM_PERF_OUTPUT`, `BLOOM_PERF_STEPS` and `BLOOM_PERF_ROUNDS` customize the script. The checked-in run used the defaults (48 steps, two rounds). It uses an isolated browser profile and synthetic app windows; it does not open user files or change the regular browser's saved preferences. Source: [benchmark script](https://github.com/include-steve-kx/buffer.js/blob/8f6ff34/tests/benchmark-bloom-methods.mjs). Complete results, including all lens-off cases, frame counts, traces, CPU capture counters, setup costs and timestamp samples: [raw JSON](bloom-methods-benchmark.json).
 
 ## Primary implementation references
 

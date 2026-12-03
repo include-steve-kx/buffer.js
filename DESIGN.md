@@ -364,3 +364,7 @@ The user now authorizes cell-derived lighting, superseding the exclusion in the 
 ### Bitmap and vector light inputs to SVG — December 2, 2026
 
 Add SVG bitmap input and SVG vector input to the incumbent Bloom method menu. Both reuse cached 4 × 8 glyph coverage and the same SVG lens/blur/add graph, preserving HTML text with no new visible overlay. Bitmap coalescing and explicit vector reference refresh are implementation details; controls retain ordinary Enable, Strength, physical Spread and Threshold. Keep Original SVG as default and judge the complete measured path before proposing a change. See [visuals and performance](docs/svg-input-bloom.md).
+
+### SVG-only Bloom — December 2, 2026
+
+Latest user instruction supersedes the earlier experimental extensions: retain only Original SVG and SVG soft glow. Remove the resolution and fallback items from the incumbent Bloom menu. Keep typography, palettes, filter appearance, physical spread, lens/picking and defaults. Old experiment selections normalize to Original SVG while keeping other preferences. Experimental code is deleted; historical comparisons are marked archived.
