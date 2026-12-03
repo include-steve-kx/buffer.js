@@ -1,0 +1,92 @@
+import { test, expect } from '@playwright/test';
+import { signIn } from './computer-session.js';
+
+const app=()=>window.bufferComputer??window.bufferDesktop;
+async function ready(page,route='/computer.html?renderer=webgl2'){
+  await page.goto(route);await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);
+  await page.evaluate(async()=>{const c=window.bufferComputer??window.bufferDesktop;await c.screen.rendererReady;if(window.bufferComputer){await c.setSetting('idleEnabled',false);await c.setSetting('motion',false);}else c.state.paused=true;c.render();});
+}
+async function fixture(page){
+  await ready(page);
+  await page.evaluate(async()=>{
+    const c=bufferComputer,Type=c.screen.constructor;c.dispose();const stage=document.querySelector('#stage');stage.replaceChildren();
+    window.fixture=new Type(stage,{renderer:'webgl2',menuPadding:3});await fixture.rendererReady;await fixture.display.configure({enabled:false});
+    fixture.buffer.setClearArgs(' ','#fff','#10167d');fixture.buffer.clearAll();fixture.buffer.draw();
+  });
+}
+test.beforeEach(({page})=>{page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));});
+test.afterEach(({page})=>expect(page.errors).toEqual([]));
+
+test('both interfaces default to one WebGL canvas with no HTML painting',async({page})=>{
+  for(const route of ['/?renderer=webgl2','/computer.html?app=playroom&renderer=webgl2']){
+    await ready(page,route);
+    expect(await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.screen.rendererInfo;})).toMatchObject({requested:'webgl2',effective:'webgl2',ready:true,fallbackReason:''});
+    await expect(page.locator('#stage canvas.terminal-webgl')).toHaveCount(1);await expect(page.locator('[data-buffer-y],.terminal-filter-definitions,.terminal-display-texture')).toHaveCount(0);
+  }
+});
+
+test('direct mutation uploads one cell, unchanged draws upload nothing, colors and picking agree',async({page})=>{
+  await fixture(page);
+  const r=await page.evaluate(()=>{
+    const s=fixture,b=s.buffer,g=s.display.renderer,gl=g.gl;
+    b.b[4][5].c='@';b.draw();const changed={...g.stats};b.draw();const unchanged={...g.stats};
+    b.set(2,3,' ','#fff','#123456');b.draw();const p=s.client(2.5,3.5),rect=s.element.getBoundingClientRect(),bytes=new Uint8Array(4);
+    gl.readPixels(Math.floor((p.x-rect.left)*s.display.dpr),s.display.canvas.height-1-Math.floor((p.y-rect.top)*s.display.dpr),1,1,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+    return {changed,unchanged,bytes:[...bytes],pick:s.point(p.x,p.y),rows:b._lines.length,error:gl.getError()};
+  });
+  expect(r.changed.changedCells).toBe(1);expect(r.unchanged.uploadBytes).toBe(r.changed.uploadBytes);expect(r.unchanged.draws).toBe(r.changed.draws);
+  expect(r.bytes).toEqual([18,52,86,255]);expect(r.pick).toMatchObject({x:2,y:3});expect(r.rows).toBe(0);expect(r.error).toBe(0);
+});
+
+test('backend switches preserve application state, text inputs and only one presentation',async({page})=>{
+  await ready(page);
+  const before=await page.evaluate(()=>{const c=bufferComputer,w=c.openApp('notebook',{}, {animate:false});c.render();return {id:w.id,apps:c.manager.windows.map(w=>w.app),font:c.screen.typography};});
+  for(const renderer of ['html','webgl2','html','webgl2']){
+    await page.evaluate(async renderer=>{await bufferComputer.screen.setRenderer(renderer);bufferComputer.render();},renderer);
+    expect(await page.evaluate(()=>({apps:bufferComputer.manager.windows.map(w=>w.app),font:bufferComputer.screen.typography,info:bufferComputer.screen.rendererInfo}))).toMatchObject({apps:before.apps,font:before.font,info:{effective:renderer,ready:true}});
+    await expect(page.locator('#stage canvas.terminal-webgl')).toHaveCount(renderer==='webgl2'?1:0);
+    if(renderer==='webgl2')await expect(page.locator('[data-buffer-y],.terminal-filter-definitions')).toHaveCount(0);
+    else expect(await page.locator('[data-buffer-y]').count()).toBeGreaterThan(1);
+  }
+});
+
+test('all font faces build glyphs with stable geometry, fallback symbols and no GL errors',async({page})=>{
+  test.setTimeout(120000);await fixture(page);
+  const result=await page.evaluate(async()=>{
+    const s=fixture,results=[];
+    for(const font of s.fonts)for(const weight of font.weights){
+      await s.setTypography({font:font.id,weight,size:16});s.buffer.writeText(1,3,'Mg@┌─┬┐█░↗é😀', '#c9cbd0','#10167d');s.buffer.draw();
+      const p=s.client(s.cols-1.5,s.rows-1.5);
+      results.push({font:font.id,weight,p:s.point(p.x,p.y),expected:{x:s.cols-2,y:s.rows-2},error:s.display.renderer.gl.getError(),atlas:s.display.renderer.atlas.key});
+    }return results;
+  });
+  expect(result.length).toBeGreaterThan(60);for(const r of result){expect(r.p,`${r.font} ${r.weight}`).toMatchObject(r.expected);expect(r.error,`${r.font} ${r.weight}`).toBe(0);}
+});
+
+test('fisheye mapping and physical effects keep cell targets aligned through resize',async({page})=>{
+  await fixture(page);await page.setViewportSize({width:1001,height:777});
+  const result=await page.evaluate(async()=>{
+    const s=fixture;await s.display.configure({enabled:true,fisheye:true,fisheyeStrength:.35,bloom:true,bloomRadius:8});s.buffer.draw();
+    const checks=[];for(const x of [.5,8.5,s.cols-.5])for(const y of [.5,5.5,s.rows-.5]){const p=s.client(x,y);checks.push({x:Math.floor(x),y:Math.floor(y),p:s.point(p.x,p.y)});}
+    const a=s.rendererInfo;await s.display.configure({bloomMethod:'svg-glow'});s.buffer.draw();const b=s.rendererInfo;
+    return {checks,a,b,gapX:s.gapX,gapY:s.gapY,width:s.geometry.width,height:s.geometry.height,error:s.display.renderer.gl.getError()};
+  });
+  for(const c of result.checks)expect(c.p).toMatchObject({x:c.x,y:c.y});expect(result.a.effective).toBe('webgl2');expect(result.b.effective).toBe('webgl2');expect(result.error).toBe(0);expect(result.gapX).toBeGreaterThanOrEqual(0);expect(result.gapY).toBeGreaterThanOrEqual(0);
+});
+
+test('context loss restores GPU resources from the existing Buffer',async({page})=>{
+  await fixture(page);
+  await page.evaluate(()=>{fixture.buffer.writeText(2,2,'PRESERVE');fixture.buffer.draw();window.contextLoss=fixture.display.renderer.gl.getExtension('WEBGL_lose_context');contextLoss.loseContext();});
+  await page.waitForFunction(()=>fixture.display.lost);
+  await page.evaluate(()=>contextLoss.restoreContext());
+  await page.waitForFunction(()=>fixture.rendererInfo.ready);
+  const r=await page.evaluate(()=>{fixture.buffer.draw();return{info:fixture.rendererInfo,text:fixture.buffer.text(),error:fixture.display.renderer.gl.getError()};});
+  expect(r.info.effective).toBe('webgl2');expect(r.text).toContain('PRESERVE');expect(r.error).toBe(0);
+});
+
+test('unavailable WebGL falls back to HTML without changing the requested backend',async({page})=>{
+  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind==='webgl2'?null:get.call(this,kind,...args);};});
+  await ready(page);const info=await page.evaluate(()=>bufferComputer.screen.rendererInfo);
+  expect(info).toMatchObject({requested:'webgl2',effective:'html',ready:true});expect(info.fallbackReason).toContain('unavailable');
+  expect(await page.locator('[data-buffer-y]').count()).toBeGreaterThan(0);
+});

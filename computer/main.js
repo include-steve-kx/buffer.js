@@ -649,6 +649,7 @@ function menuGroups() {
       { label: "Character size", children: [10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: settings.characterSize === n, action: () => guard(() => setSetting("characterSize", n)) })) },
       { label: "Font weight", children: fontById(settings.font).weights.map(n => ({ label: `${fontWeights[n]} (${n})`, checked: settings.fontWeight === n, action: () => guard(() => setSetting("fontWeight", n)) })) },
       { label: "Display effects", children: () => ctx.displayMenu() },
+      { label: "Renderer", children: () => ["webgl2", "html"].map(id => ({ label: id === "webgl2" ? "WebGL" : "HTML", checked: screen.rendererInfo.effective === id, action: () => guard(() => screen.setRenderer(id)), tooltip: screen.rendererInfo.fallbackReason || "Change presentation without resetting your work." })) },
       { separator: true },
       { label: "Zoom in", shortcut: "+", disabled: !viewportApps.includes(active?.app), action: () => changeZoom(active, viewportZoom(active) * 1.2) },
       { label: "Zoom out", shortcut: "-", disabled: !viewportApps.includes(active?.app), action: () => changeZoom(active, viewportZoom(active) / 1.2) },
@@ -843,7 +844,6 @@ function render(now = performance.now()) {
   scrollbars?.refresh();
   cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? gesture.cursor : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
-  for (const line of buffer._lines) line.setAttribute("aria-hidden", "true");
   ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.win) manager.focus(r.win); if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false; pointerOnly = false;
   // Resize, paging, window changes and overlays can change the target even when

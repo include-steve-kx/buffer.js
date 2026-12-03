@@ -1,10 +1,20 @@
 import { Buffer } from "./index.js";
 import { DisplaySurface } from "./display.js";
+import { WebGLDisplaySurface } from "./webgl/display.js";
 import { fonts, fontById, resolveTypography } from "./fonts.js";
 import { TypographyController, fontStack, prepareTypography, typographyStats } from "./typography.js";
 export { fontWeights } from "./fonts.js";
 
-/** One fixed-pitch HTML framebuffer for the scene and every visible control. */
+const rendererNames = new Set(['html', 'webgl2']);
+function preferredRenderer(element) {
+  const view=element.ownerDocument.defaultView;
+  const query=new URLSearchParams(view.location.search).get('renderer');
+  if(rendererNames.has(query))return query;
+  try {const saved=view.localStorage.getItem('buffer-renderer-v1');if(rendererNames.has(saved))return saved;}catch{}
+  return 'webgl2';
+}
+
+/** One fixed-pitch framebuffer for the scene and every visible control. */
 export class TerminalScreen {
   constructor(
     element,
@@ -19,9 +29,14 @@ export class TerminalScreen {
       onTypographyChange = () => {},
       beforeTypographyChange = () => {},
       onTypographyCommit = () => {},
+      renderer,
+      onRendererChange = () => {},
     } = {},
   ) {
     this.element = element;
+    this.disposed=false;this.rendererSerial=0;this.onDisplayChange=onDisplayChange;this.onRendererChange=onRendererChange;
+    this.requestedRenderer=renderer??preferredRenderer(element);
+    if(!rendererNames.has(this.requestedRenderer))throw Error('Choose html or webgl2 rendering.');
     const initial = resolveTypography({ font, size: fontSize, weight: fontWeight });
     this.fontSize = fontSize;
     this.fontId = initial.font;
@@ -31,9 +46,18 @@ export class TerminalScreen {
     this.onTypographyCommit = onTypographyCommit;
     this.fonts = fonts; this.composing = false; this.compositionWaiters = new Set();
     this.typographyController = new TypographyController({ initial: { font: this.fontId, size: fontSize, weight: fontWeight },
-      prepare: value => prepareTypography(value, element.ownerDocument),
+      prepare: async value => {
+        const metrics=await prepareTypography(value,element.ownerDocument),display=this.display;
+        const resource={display,atlas:display.kind==='webgl2'?display.prepareTypography(value):null};
+        return {...metrics,resource,dispose(){resource.atlas?.dispose();resource.atlas=null;}};
+      },
       beforeCommit: () => this.waitForComposition(),
       commit: (value, metrics) => {
+        if(this.display.kind==='webgl2') {
+          const resource=metrics.resource;
+          const atlas=resource?.display===this.display?resource.atlas:this.display.prepareTypography(value);
+          this.display.commitTypography(atlas);if(resource)resource.atlas=null;
+        }else metrics.dispose?.();
         this.beforeTypographyChange(value);
         this.fontId = value.font; this.fontSize = value.size; this.fontWeight = value.weight; this.cellHeight = metrics.height; this.fontMetrics = metrics;
         element.style.fontFamily = fontStack(fontById(value.font));
@@ -47,8 +71,12 @@ export class TerminalScreen {
     element.addEventListener("compositionstart", this.compositionStart, true); element.addEventListener("compositionend", this.compositionEnd, true);
     this.onResize = onResize;
     this.menuPadding = Math.max(0, Math.min(8, Number(menuPadding) || 0));
-    this.display = new DisplaySurface(element, onDisplayChange);
-    this.buffer = new Buffer(1, 1, this.display.ink);
+    this.display = this.createDisplay(this.requestedRenderer);
+    this.display.attach?.();element.dataset.renderer=this.display.kind??'html';
+    this.buffer = new Buffer(1, 1, this.display.ink??null);
+    this.buffer.htmlContainer?.removeEventListener('click',this.buffer._click);
+    this.buffer.setPresentationHidden();
+    if(this.display.kind==='webgl2')this.buffer.setRenderer(this.display);
     this.onCellClick = event => {
       const p = this.point(event.clientX, event.clientY), pixel = p && this.buffer.b[p.y]?.[p.x];
       if (pixel?.clickable) for (const cb of pixel.clickCbs) cb({ x: p.x, y: p.y, pixel, event });
@@ -70,6 +98,53 @@ export class TerminalScreen {
     // Initial effects start after the owning app has created its input models.
     // An explicit configure before this microtask wins without a second build.
     this.display.ready = Promise.resolve().then(() => !this.display.destroyed && !this.display.activated ? this.display.configure({}) : false);
+    this.rendererReady=Promise.resolve().then(async()=>{
+      if(!this.typographyController.pending&&!this.typographyController.committed)await this.setTypography(this.typography);
+      else await this.typographyReady;
+      this.onRendererChange(this.rendererInfo);return this.rendererInfo;
+    }).catch(error=>{this.fallback(error);return this.rendererInfo;});
+  }
+  createDisplay(name) {
+    if(name==='webgl2')try {
+      const display=new WebGLDisplaySurface(this.element,this.onDisplayChange,error=>{if(this.display===display)this.fallback(error);});return display;
+    }catch(error){this.fallbackReason=error.message;}
+    const display=new DisplaySurface(this.element,this.onDisplayChange);display.kind='html';return display;
+  }
+  fallback(error) {
+    if(this.disposed||this.fallingBack)return;
+    this.fallingBack=true;this.fallbackReason=error.message;
+    this.rendererReady=this.switchRenderer('html',this.requestedRenderer,false).finally(()=>{this.fallingBack=false;});
+  }
+  setRenderer(name) {
+    if(!rendererNames.has(name))return Promise.reject(Error('Choose html or webgl2 rendering.'));
+    return this.rendererReady=this.switchRenderer(name,name,true);
+  }
+  async switchRenderer(name,requested,persist) {
+    const serial=++this.rendererSerial;this.requestedRenderer=requested;
+    if(persist)try{this.element.ownerDocument.defaultView.localStorage.setItem('buffer-renderer-v1',requested);}catch{}
+    await this.typographyReady.catch(()=>{});
+    if(this.disposed||serial!==this.rendererSerial)return null;
+    if(name===this.display.kind){this.onRendererChange(this.rendererInfo);return this.rendererInfo;}
+    const old=this.display,settings={...old.settings};
+    if(name==='webgl2')this.fallbackReason='';
+    const next=this.createDisplay(name);
+    try {
+      next.layout(this.geometry.width,this.geometry.height,this.gapX,this.gapY,this.geometry.dpr,this.geometry);
+      if(next.kind==='webgl2')next.commitTypography(next.prepareTypography(this.typography));
+    }catch(error){next.dispose();this.fallbackReason=error.message;this.onRendererChange(this.rendererInfo);return this.rendererInfo;}
+    this.display=next;old.dispose();
+    for(const line of this.buffer._lines)line.remove();this.buffer._lines=[];this.buffer._keys=[];
+    this.buffer.htmlContainer=next.ink??null;this.buffer.setRenderer(next.kind==='webgl2'?next:null);this.buffer.invalidate();
+    next.attach?.();this.element.dataset.renderer=next.kind;
+    await next.configure(settings);
+    if(this.disposed||serial!==this.rendererSerial)return null;
+    if(this.fallbackReason)next.status='WebGL unavailable; using HTML. '+this.fallbackReason;
+    this.buffer.draw();this.onDisplayChange();this.onRendererChange(this.rendererInfo);return this.rendererInfo;
+  }
+  get rendererInfo() {
+    const d=this.display,r=d?.renderer;
+    return {requested:this.requestedRenderer,effective:d?.kind??'html',ready:!this.disposed&&(d?.kind!=='webgl2'||!!r?.atlas&&!d.lost),
+      fallbackReason:this.fallbackReason??'',diagnostics:r?{...r.stats,memoryBytes:r.memoryBytes,glyphs:r.atlas?.glyphs.size??0,glowFormat:r.float?'RGBA16F':'RGBA8',gpuTimingSupported:!!r.timer.ext}: {frames:this.buffer?.stats.frames??0}};
   }
   setCharacterSize(value) {
     return this.setTypography({ size: value });
@@ -119,7 +194,8 @@ export class TerminalScreen {
     el.style.setProperty('--terminal-menu-height', this.menuRowHeight + 'px');
     el.style.paddingLeft = `${this.gapX}px`;
     el.style.paddingTop = `${this.gapY}px`;
-    this.display.layout(r.width, r.height, this.gapX, this.gapY, window.devicePixelRatio || 1);
+    this.geometry={width:r.width,height:r.height,gapX:this.gapX,gapY:this.gapY,dpr:window.devicePixelRatio||1,cols:this.cols,rows:this.rows,cellWidth:this.cellWidth,cellHeight:this.cellHeight,menuInset:this.menuInset,menuRowHeight:this.menuRowHeight};
+    try {this.display.layout(r.width,r.height,this.gapX,this.gapY,this.geometry.dpr,this.geometry);}catch(error){queueMicrotask(()=>this.fallback(error));}
     this.buffer.resize(this.cols, this.rows);
     this.buffer.setCellWidth(this.cellWidth);
   }
@@ -143,6 +219,7 @@ export class TerminalScreen {
     return { x: r.left + p.x, y: r.top + p.y };
   }
   dispose() {
+    this.disposed=true;this.rendererSerial++;
     this.typographyController.dispose(); for (const resolve of this.compositionWaiters) resolve(); this.compositionWaiters.clear();
     this.element.removeEventListener("compositionstart", this.compositionStart, true); this.element.removeEventListener("compositionend", this.compositionEnd, true);
     this.observer.disconnect();

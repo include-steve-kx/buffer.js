@@ -834,6 +834,7 @@ const menuGroups = [
       },
       { label: "Font", children: fontItems },
       { label: "Font weight", children: fontWeightItems },
+      { label: "Renderer", children: () => ["webgl2", "html"].map(id => ({ label: id === "webgl2" ? "WebGL" : "HTML", checked: screen.rendererInfo.effective === id, action: () => guard(() => screen.setRenderer(id)), tooltip: screen.rendererInfo.fallbackReason || "Change presentation without resetting your work." })) },
       { label: "Display effects", children: () => displayEffectItems(state.display, value => guard(() => setDisplayEffects(value)), screen.display.status) },
       { label: "Display settings", action: () => openWindow("display") },
       sep,
@@ -2029,9 +2030,6 @@ function render() {
     blocked: pointer ? overlayAt(pointer) : false,
   }));
   buffer.draw();
-  for (const line of buffer._lines)
-    if (!line.hasAttribute("aria-hidden"))
-      line.setAttribute("aria-hidden", "true");
   ui.describe(controlTree, stage, (region) => {
     if (region.window) { region.window.z = ++windowSerial; activeWindow = region.window.id; }
     if (region.scrollbar) scrollbars.focus(region);
