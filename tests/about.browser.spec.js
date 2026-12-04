@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {signIn} from './computer-session.js';
 import {collectBuildInfo} from '../scripts/build-info.mjs';
 const ready=async(page,renderer='webgl2')=>{page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));await page.goto('/computer.html?renderer='+renderer);await page.waitForFunction(()=>window.bufferComputer);await signIn(page);await page.evaluate(async()=>{await bufferComputer.setSetting('motion',false);await bufferComputer.setSetting('idleEnabled',false);});};
-const click=async(page,id)=>{const point=await page.evaluate(id=>{const c=bufferComputer;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(1.5,r.width/2),r.y+.5);},id);await page.mouse.click(point.x,point.y);};
+const click=async(page,id)=>{const point=await page.evaluate(id=>{const c=bufferComputer;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+Math.min(1.5,r.width/2),r.y+.5);},id);await page.mouse.click(point.x,point.y);await page.evaluate(()=>bufferComputer.render());};
 const about=async page=>{
  const direct=await page.evaluate(()=>bufferComputer.ui.regions.some(r=>r.id==='bar-Computer'));
  if(direct)await click(page,'bar-Computer');
