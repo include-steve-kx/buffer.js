@@ -44,6 +44,10 @@ Launching selects the icon immediately, emits a short pool of theme-colored spar
 
 Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is chosen. Creative windows retain their latest workspace when closed; More > Save also writes a portable project. Quit processes unsaved windows in sequence. Saved session state includes windows, restored bounds, minimized state, unsaved editor buffers, drawings and settings. Program previews survive reload as static cells; use Run or Code/Terminal to execute their saved source again. Workers are not restarted automatically on reload.
 
+## About this computer
+
+Computer → **About This Computer** is the first menu item. It shows the software version, Git revision and branch, browser-reported operating system and browser version, and the active renderer. GitHub opens the matching source revision; Copy info copies the full revision and system details for a bug report. The panel uses the shared character grid, scrolls on small screens, and restores the active editor and its selection when closed. [Version metadata and reporting limits](system-info.md).
+
 ## Files and saving
 
 A fresh app launch creates a new draft named after the app and its creation timestamp. Clicking an already running app restores that session; explicit Open and workspace reload keep the requested document. Save a new document by choosing a folder and filename; create folders directly in the Save dialog. Subsequent Save updates that file. Save As (Ctrl/Command+Shift+S) chooses a new name or location. Open file (Ctrl/Command+O) uses the same folder browser.

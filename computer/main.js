@@ -11,6 +11,7 @@ import { GridTooltips } from "../playground/tooltips.js";
 import { DesktopCursor, cursorForInteraction } from "../playground/cursor.js";
 import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName, validateName, diskLimits, uniqueName } from "./filesystem.js";
 import { documentFileName, readShortcut } from "./file-names.js";
+import { compiledBuildInfo, browserEnvironment, inspectBrowser, currentBuildInfo, sourceLink, aboutText, copyableInfo } from "./system-info.js";
 import { FilePicker, FileManager } from "./file-browser.js";
 import { IdleController } from "./idle.js";
 import { LoginScreen, paintWakeHint } from "./login.js";
@@ -326,6 +327,19 @@ function showHelp(title, text) {
 function showAppHelp(win = manager.active) {
   const topic = win ? appHelp(win, applications) : interfaceHelp();
   showHelp(topic.title, topic.text);
+}
+function showAbout() {
+  const saved=fieldEdit?{id:fieldEdit.id,start:editor.selectionStart,end:editor.selectionEnd}:lastInput;
+  const returnInput=saved&&ui.regions.some(r=>r.id===saved.id&&r.input&&r.win===manager.active)?saved:null;
+  const build=compiledBuildInfo,environment=browserEnvironment(),renderer=screen.rendererInfo.effective;
+  endGesture();tooltips.dismiss();
+  showDialog({kind:"help",about:true,title:"About This Computer",text:aboutText(build,environment,renderer),build,environment,scroll:0,returnInput});
+  const current=dialog;live.textContent=current.title+". "+current.text;
+  Promise.all([currentBuildInfo(),inspectBrowser()]).then(([build,environment])=>{
+    if(disposed||dialog!==current)return;
+    Object.assign(current,{build,environment,text:aboutText(build,environment,screen.rendererInfo.effective)});
+    live.textContent=current.title+". "+current.text;changed();
+  }).catch(()=>{});
 }
 function scrollHelp(delta) {
   if (dialog?.kind !== "help") return;
@@ -692,6 +706,8 @@ function menuGroups() {
   const focusEditor = () => { if (!editRegion) return false; activateInput(editRegion); editor.setSelectionRange(editable.start, editable.end); updateSelection(); return true; };
   return [
     { name: "Computer", items: [
+      { label: "About This Computer", action: showAbout, tooltip: "Software version, source revision, browser and operating system." },
+      { separator: true },
       { label: "Search", action: openSearch, tooltip: "Search apps and files. " + searchShortcutLabel },
       { label: "Launcher", action: () => activateApp("launcher") },
       { label: "Playroom", action: () => activateApp("playroom") },
@@ -820,9 +836,9 @@ function paintFileConflict() {
 function paintHelp() {
   const d = dialog, layout = helpLayout(d.text, screen.cols, screen.rows, d.scroll);
   ui.regions = [];
-  ui.region("modal-backdrop", "Help", 0, 0, screen.cols, screen.rows, null, { block: true });
+  ui.region("modal-backdrop", d.about?d.title:"Help", 0, 0, screen.cols, screen.rows, null, { block: true });
   if (!layout) {
-    ui.overlayText(0, 1, "Enlarge to read help", screen.cols);
+    ui.overlayText(0, 1, d.about?"Enlarge to read system information":"Enlarge to read help", screen.cols);
     ui.button("dialog-ok", "Close", 0, Math.max(0, screen.rows - 1), Math.min(9, screen.cols), () => dismissDialog(d)); return;
   }
   const { x, y, width, height } = layout;
@@ -836,9 +852,17 @@ function paintHelp() {
     ui.region("dialog-help-text", "Help text", view.x, view.y, view.width, view.height, null, { helpScroll: true });
   });
   d.helpMaxScroll = pane.maxY; d.helpPage = pane.rect.height;
-  if (pane.maxY > 0) {
+  if (pane.maxY > 0 && !d.about) {
     const pages = Math.ceil(pane.content.height / pane.rect.height), page = d.scroll === pane.maxY ? pages : Math.floor(d.scroll / pane.rect.height) + 1;
     ui.text(x + 2, y + height - 2, `${page}/${pages}`, undefined, undefined, Math.max(1, width - 13));
+  }
+  if(d.about && width>=30) {
+    const narrow=width<45,sourceWidth=narrow?9:12,copyWidth=narrow?8:12;
+    ui.button("dialog-about-source","GitHub",x+2,y+height-2,sourceWidth,()=>{const url=sourceLink(d.build);if(url)openExternal(url);},{disabled:!sourceLink(d.build),tooltip:"View this software revision on GitHub."});
+    ui.button("dialog-about-copy",d.copied?"Copied":narrow?"Copy":"Copy info",x+3+sourceWidth,y+height-2,copyWidth,()=>guard(async()=>{
+      try {await navigator.clipboard.writeText(copyableInfo(d.build,d.environment,screen.rendererInfo.effective));if(dialog===d){d.copied=true;live.textContent="System information copied.";changed();}}
+      catch {if(dialog===d){d.text=aboutText(d.build,d.environment,screen.rendererInfo.effective)+"\n\nCopy unavailable. Your browser blocked clipboard access.";changed();}}
+    }),{disabled:!navigator.clipboard?.writeText,tooltip:"Copy software and browser information for a bug report."});
   }
   ui.button("dialog-ok", "Close", width >= 23 ? x + width - 8 : x + 2, y + height - 2, width >= 23 ? 7 : width - 4, () => dismissDialog(d));
 }
