@@ -786,7 +786,7 @@ const menuGroups = [
       sep,
       {
         label: "Original 3D example",
-        action: () => window.open("/classic.html", "_blank", "noopener"),
+        action: () => window.open(`${import.meta.env.BASE_URL}classic.html`, "_blank", "noopener"),
       },
     ],
   },

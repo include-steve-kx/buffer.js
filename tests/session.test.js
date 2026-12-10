@@ -65,6 +65,22 @@ test('old URLs preserve query and fragment, select Playroom and respect explicit
   assert.equal(computerRedirect('/playroom.html?from=saved#bookmark'), '/computer.html?from=saved&app=playroom#bookmark');
   assert.equal(computerRedirect('/playroom.html?app=draw'), '/computer.html?app=draw');
   assert.equal(computerRedirect('https://example.org/playroom.html'), '/computer.html?app=playroom');
+  assert.equal(computerRedirect('/buffer.js/playroom.html?from=saved#bookmark'), '/buffer.js/computer.html?from=saved&app=playroom#bookmark');
+  assert.equal(computerRedirect('https://example.org/buffer.js/playroom.html?app=draw'), '/buffer.js/computer.html?app=draw');
+});
+
+test('legacy aliases retain a configured project base in development and preview', () => {
+  const plugin = legacyPlayroomRedirect();
+  plugin.configResolved({ base: '/buffer.js/' });
+  for (const hook of ['configureServer', 'configurePreviewServer']) {
+    let middleware, code, headers, ended = false, next = false;
+    plugin[hook]({ middlewares: { use(fn) { middleware = fn; } } });
+    middleware({ url: '/buffer.js/playroom.html?app=draw#saved' }, {
+      writeHead(value, fields) { code=value; headers=fields; }, end() { ended=true; }
+    }, () => assert.fail('project alias must redirect'));
+    assert.equal(code,302); assert.equal(headers.Location,'/buffer.js/computer.html?app=draw#saved'); assert.equal(ended,true);
+    middleware({ url: '/other/playroom.html' }, {}, () => { next=true; }); assert.equal(next,true);
+  }
 });
 
 test('development/preview aliases redirect while static output contains no second application', () => {

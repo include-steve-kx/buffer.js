@@ -718,7 +718,7 @@ function menuGroups() {
       { separator: true },
       { label: "Export virtual disk", action: () => download("computer-files.json", JSON.stringify({ version: 2, files: fs.snapshot() })) },
       { label: "Restore virtual disk", action: () => importFiles("/", "backup") },
-      { label: "Graphics playground", action: () => { saveSession(); location.href = "/"; } },
+      { label: "Graphics playground", action: () => { saveSession(); location.href = import.meta.env.BASE_URL; } },
     ] },
     { name: "File", items: [
       ...(fileTarget ? files.menu(fileTarget).filter(i=>["New","Open","Get info","Restore","Empty Trash…"].includes(i.label)) : []),
