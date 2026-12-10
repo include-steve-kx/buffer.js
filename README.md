@@ -2,6 +2,8 @@
 
 Declarative character graphics with a shared cell model and switchable WebGL2 / HTML presentation. This experimental branch defaults to WebGL2. The original software 3D example is preserved at `/classic.html`.
 
+**On the web:** [Computer](https://include-steve-kx.github.io/buffer.js/computer.html) · [Graphics playground](https://include-steve-kx.github.io/buffer.js/) · [Playroom](https://include-steve-kx.github.io/buffer.js/computer.html?app=playroom). Sign in as **admin** with no password by pressing Enter. GitHub Pages publishes this branch automatically; [deployment and verification](docs/github-pages.md).
+
 ```sh
 npm ci
 npm run dev -- --port 5184   # http://127.0.0.1:5184; keeps the HTML checkout on 5180

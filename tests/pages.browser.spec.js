@@ -1,0 +1,50 @@
+import {test,expect} from '@playwright/test';
+import {signIn} from './computer-session.js';
+
+const click = async (page,id) => {
+  const point=await page.evaluate(id=>{const c=window.bufferComputer??window.bufferDesktop;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+r.width/2,r.y+.5);},id);
+  await page.mouse.click(point.x,point.y);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).render());
+};
+async function computer(page,route='computer.html') {
+  await page.goto(route);await page.waitForFunction(()=>window.bufferComputer);await signIn(page);
+  await page.evaluate(async()=>{const c=bufferComputer;await c.screen.rendererReady;await c.setSetting('idleEnabled',false);await c.setSetting('motion',false);c.render();});
+}
+test.beforeEach(({page})=>{
+  page.errors=[];page.failedAssets=[];
+  page.on('pageerror',e=>page.errors.push(e.message));
+  page.on('response',r=>{if(new URL(r.url()).origin===new URL(test.info().project.use.baseURL).origin&&r.status()>=400)page.failedAssets.push(r.status()+' '+r.url());});
+  page.on('requestfailed',r=>page.failedAssets.push(r.url()+': '+r.failure()?.errorText));
+});
+test.afterEach(({page})=>{expect(page.errors).toEqual([]);expect(page.failedAssets).toEqual([]);});
+
+test('published Computer defaults to WebGL and loads fonts, cursors, worker and WASM from its base',async({page})=>{
+  await computer(page);
+  expect(await page.evaluate(()=>bufferComputer.screen.rendererInfo)).toMatchObject({requested:'webgl2',effective:'webgl2',ready:true,fallbackReason:''});
+  await expect(page.locator('#stage canvas.terminal-webgl')).toHaveCount(1);await expect(page.locator('[data-buffer-y]')).toHaveCount(0);
+  const id=await page.evaluate(async()=>{await bufferComputer.fs.write('/Projects/pages-check.js','console.log("PAGES_WORKER_READY");');return bufferComputer.jobs.run('/Projects/pages-check.js').id;});
+  await expect.poll(()=>page.evaluate(id=>bufferComputer.jobs.jobs.find(j=>j.id===id)?.status,id)).toBe('completed');
+  expect(await page.evaluate(id=>bufferComputer.jobs.jobs.find(j=>j.id===id).output.join('\n'),id)).toContain('PAGES_WORKER_READY');
+  const assets=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name));
+  const prefix=new URL('.',test.info().project.use.baseURL).pathname;
+  expect(assets.some(url=>new URL(url).pathname.startsWith(prefix+'fonts/'))).toBe(true);
+  expect(assets.some(url=>new URL(url).pathname.startsWith(prefix+'cursors/'))).toBe(true);
+  await click(page,'bar-Computer');await click(page,'menu-0-0');
+  expect(await page.evaluate(()=>bufferComputer.dialog.text)).toContain('Build Production');
+  expect(await page.evaluate(()=>bufferComputer.dialog.build.revision)).toMatch(/^[a-f0-9]{40}$/);
+});
+
+test('legacy Playroom bookmarks retain their project path, query and fragment',async({page})=>{
+  await computer(page,'playroom.html?from=bookmark#saved');
+  const expected=new URL('computer.html',test.info().project.use.baseURL),url=new URL(page.url());
+  expect(url.pathname).toBe(expected.pathname);expect(url.searchParams.get('app')).toBe('playroom');expect(url.searchParams.get('from')).toBe('bookmark');expect(url.hash).toBe('#saved');
+  expect(await page.evaluate(()=>bufferComputer.manager.active?.app)).toBe('playroom');
+});
+
+test('Computer navigation stays within the project and the graphics playground retains WebGL',async({page})=>{
+  await computer(page);await click(page,'bar-Computer');
+  const id=await page.evaluate(()=>bufferComputer.ui.regions.find(r=>r.id.startsWith('menu-')&&r.label.trim()==='Graphics playground')?.id);
+  const expected=new URL('.',test.info().project.use.baseURL).href;
+  const point=await page.evaluate(id=>{const c=bufferComputer,r=c.ui.regions.find(r=>r.id===id);return c.screen.client(r.x+r.width/2,r.y+.5);},id);
+  await Promise.all([page.waitForURL(expected),page.mouse.click(point.x,point.y)]);await page.waitForFunction(()=>window.bufferDesktop);await page.evaluate(()=>bufferDesktop.screen.rendererReady);
+  expect(await page.evaluate(()=>bufferDesktop.screen.rendererInfo.effective)).toBe('webgl2');
+});
