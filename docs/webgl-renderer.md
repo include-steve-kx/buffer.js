@@ -1,6 +1,6 @@
 # WebGL rendering branch
 
-`codex/webgl-renderer` starts from HTML revision `aa2289c8157cde6fbce7cf75c0fc0563af59a65e`. The original checkout and its port 5180 server remain separate. In this worktree run `npm run dev -- --port 5184`, then open `/computer.html` or `/`. `/playroom.html` still redirects to Computer's Playroom app.
+`codex/webgl-renderer` starts from HTML revision `aa2289c8157cde6fbce7cf75c0fc0563af59a65e`. The original checkout and its port 5180 server remain separate. In this worktree run `npm run dev -- --port 5184`, then open `/computer.html` or `/`. Old Playroom URLs resolve to the normal Computer entry; Playroom remains available inside the desktop.
 
 ## Selection and API compatibility
 

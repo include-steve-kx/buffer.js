@@ -1,7 +1,7 @@
 export function computerRedirect(requestUrl) {
   const url = new URL(requestUrl, 'http://localhost');
   url.pathname = new URL('./computer.html', url).pathname;
-  if (!url.searchParams.has('app')) url.searchParams.set('app', 'playroom');
+  if (url.searchParams.get('app') === 'playroom') url.searchParams.delete('app');
   return url.pathname + url.search + url.hash;
 }
 
@@ -9,9 +9,9 @@ export const legacyPlayroomPage = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open Computer</title><link rel="canonical" href="./computer.html">
-<meta http-equiv="refresh" content="0;url=./computer.html?app=playroom">
+<meta http-equiv="refresh" content="0;url=./computer.html">
 <script>location.replace((${computerRedirect.toString()})(location.href));</script>
-</head><body><a href="./computer.html?app=playroom">Open Computer</a></body></html>`;
+</head><body><a href="./computer.html">Open Computer</a></body></html>`;
 
 export function legacyPlayroomRedirect() {
   let base = '/';

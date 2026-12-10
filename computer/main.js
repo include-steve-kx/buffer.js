@@ -46,10 +46,15 @@ import { PointerHighlight, passivePointerChange } from "./pointer-highlight.js";
 
 const stage = document.getElementById("stage"), events = new AbortController();
 const listen = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: events.signal });
-const requestedApp = new URLSearchParams(location.search).get("app");
+const entryUrl = new URL(location.href);
+if (entryUrl.searchParams.get("app") === "playroom") {
+  entryUrl.searchParams.delete("app");
+  try { history.replaceState(history.state, "", entryUrl.pathname + entryUrl.search + entryUrl.hash); } catch { /* Keep the desktop usable when a host disallows history changes. */ }
+}
+const requestedApp = entryUrl.searchParams.get("app");
 const initialApp = applications.some(app => app.id === requestedApp) ? requestedApp : null;
 let stored, migratedSession = false;
-try { ({ stored, migrated: migratedSession } = loadComputerSession(localStorage, initialApp === "playroom")); } catch {}
+try { ({ stored, migrated: migratedSession } = loadComputerSession(localStorage)); } catch {}
 const upgradingPreferences = stored?.version === 1 && stored.preferencesRevision !== preferencesRevision;
 if (upgradingPreferences) stored = upgradePreferences(stored, "computer");
 const defaults = defaultPreferences();

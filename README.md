@@ -2,7 +2,7 @@
 
 Declarative character graphics with a shared cell model and switchable WebGL2 / HTML presentation. This experimental branch defaults to WebGL2. The original software 3D example is preserved at `/classic.html`.
 
-**On the web:** [Computer](https://include-steve-kx.github.io/buffer.js/computer.html) · [Graphics playground](https://include-steve-kx.github.io/buffer.js/) · [Playroom](https://include-steve-kx.github.io/buffer.js/computer.html?app=playroom). Sign in as **admin** with no password by pressing Enter. GitHub Pages publishes this branch automatically; [deployment and verification](docs/github-pages.md).
+**On the web:** [Computer](https://include-steve-kx.github.io/buffer.js/computer.html) · [Graphics playground](https://include-steve-kx.github.io/buffer.js/). Sign in as **admin** with no password by pressing Enter. GitHub Pages publishes this branch automatically; [deployment and verification](docs/github-pages.md).
 
 ```sh
 npm ci
@@ -17,7 +17,7 @@ explicitly available as `npm run verify:all`; it is not a routine feature check.
 
 The playground opens in **Effects** mode, as requested. **Automata** is a separate workspace. Visible graphics and UI share one character grid. WebGL draws the existing characters and colors with a cached glyph atlas; HTML remains an inactive comparison/fallback backend. View → Renderer switches without resetting your work. Add `?renderer=html` or `?renderer=webgl2` to choose a backend on load. No runtime scene readback or HTML capture is used. Photo Booth still samples its camera input offscreen. Fonts are served locally; their licenses are in `public/licenses/`.
 
-Open `/computer.html` for the simulated computer, including Playroom and its creative pieces. The former `/playroom.html` URL redirects here and opens the Playroom app. Sign in as **admin** with no password by pressing **Enter** or **→**. The **← ESC** button or Escape returns to the screensaver. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
+Open `/computer.html` for the simulated computer, including Playroom and its creative pieces. Open Playroom from its desktop icon or the Computer menu. Old Playroom links resolve to the normal Computer entry without launching an extra app. Sign in as **admin** with no password by pressing **Enter** or **→**. The **← ESC** button or Escape returns to the screensaver. **Settings → Account** changes the shared username/password. The login appears over the screensaver on startup and wake; password fields have **Show/Hide** and stay hidden in the login when no password is set. [Login guide](docs/login.md).
 
 [Requirements and commit progress](docs/requirements-and-progress.md) · [Computer guide](docs/computer.md) · [Creative apps](docs/creative-apps.md) · [Virtual filesystem](docs/virtual-filesystem.md)
 

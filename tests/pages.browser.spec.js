@@ -33,11 +33,23 @@ test('published Computer defaults to WebGL and loads fonts, cursors, worker and 
   expect(await page.evaluate(()=>bufferComputer.dialog.build.revision)).toMatch(/^[a-f0-9]{40}$/);
 });
 
-test('legacy Playroom bookmarks retain their project path, query and fragment',async({page})=>{
+test('legacy Playroom bookmarks resolve to Computer and retain unrelated query parameters and fragments',async({page})=>{
   await computer(page,'playroom.html?from=bookmark#saved');
   const expected=new URL('computer.html',test.info().project.use.baseURL),url=new URL(page.url());
-  expect(url.pathname).toBe(expected.pathname);expect(url.searchParams.get('app')).toBe('playroom');expect(url.searchParams.get('from')).toBe('bookmark');expect(url.hash).toBe('#saved');
-  expect(await page.evaluate(()=>bufferComputer.manager.active?.app)).toBe('playroom');
+  expect(url.pathname).toBe(expected.pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('from')).toBe('bookmark');expect(url.hash).toBe('#saved');
+  expect(await page.evaluate(()=>bufferComputer.manager.windows.some(w=>w.app==='playroom'))).toBe(false);
+});
+
+test('retired Playroom launch links use Computer while the in-desktop app and saved workspace remain available',async({page})=>{
+  await computer(page,'computer.html?app=playroom&renderer=webgl2#saved');
+  const url=new URL(page.url());expect(url.pathname).toBe(new URL('computer.html',test.info().project.use.baseURL).pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('renderer')).toBe('webgl2');expect(url.hash).toBe('#saved');
+  expect(await page.evaluate(()=>bufferComputer.manager.windows.some(w=>w.app==='playroom'))).toBe(false);
+  await click(page,'desktop-playroom');await page.keyboard.press('Enter');await expect.poll(()=>page.evaluate(()=>bufferComputer.manager.active?.app)).toBe('playroom');
+  await page.evaluate(()=>{const c=bufferComputer;c.openApp('notebook',{text:'Retain this draft',dirty:true},{animate:false});c.saveSession();});
+  await computer(page,'computer.html?app=playroom');
+  expect(new URL(page.url()).searchParams.has('app')).toBe(false);
+  expect(await page.evaluate(()=>bufferComputer.manager.windows.filter(w=>w.app==='playroom').length)).toBe(1);
+  expect(await page.evaluate(()=>bufferComputer.manager.active?.data.text)).toBe('Retain this draft');
 });
 
 test('Computer navigation stays within the project and the graphics playground retains WebGL',async({page})=>{

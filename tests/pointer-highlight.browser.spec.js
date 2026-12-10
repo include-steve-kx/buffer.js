@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import { signIn } from './computer-session.js';
 
 async function ready(page) {
-  await page.goto('/computer.html?app=playroom'); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
-  await page.evaluate(async () => { const c = bufferComputer; await c.setSetting('motion', false); await c.setSetting('idleEnabled', false); for (const win of [...c.manager.windows]) if (win.app !== 'playroom') c.closeWindow(win, true); c.render(); });
+  await page.goto('/computer.html'); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
+  await page.evaluate(async () => { const c = bufferComputer; await c.setSetting('motion', false); await c.setSetting('idleEnabled', false); for (const win of [...c.manager.windows]) if (win.app !== 'playroom') c.closeWindow(win, true); if(!c.manager.windows.some(w=>w.app==='playroom'))c.openApp('playroom',{}, {animate:false}); c.render(); });
 }
 async function move(page, x, y) {
   const target = await page.evaluate(({ x, y }) => { const c = bufferComputer; return { ...c.screen.client(x + .5, y + .5), frames: c.buffer.stats.frames }; }, { x, y });

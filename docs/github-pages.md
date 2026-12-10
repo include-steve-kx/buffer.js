@@ -1,6 +1,6 @@
 # GitHub Pages
 
-The public Computer is at <https://include-steve-kx.github.io/buffer.js/computer.html>. The graphics playground is at <https://include-steve-kx.github.io/buffer.js/>. Playroom remains available inside Computer with `?app=playroom`; the old `playroom.html` bookmark preserves its query and fragment while redirecting there.
+The public Computer is at <https://include-steve-kx.github.io/buffer.js/computer.html>. The graphics playground is at <https://include-steve-kx.github.io/buffer.js/>. Playroom is available from the desktop icon and Computer menu. There is no separate Playroom launch page: old Playroom links resolve to the normal Computer entry, preserving unrelated query parameters and fragments without launching an extra app.
 
 New visitors get WebGL2 by default, with the existing HTML fallback if their browser cannot use WebGL2. Computer → About This Computer identifies the deployed revision and effective renderer. Sign in as admin with an empty password using Enter. This is the simulated computer's local login, not a server account.
 

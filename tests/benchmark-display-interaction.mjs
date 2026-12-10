@@ -31,7 +31,7 @@ async function finishTrace(cdp) {
 try {
   const page = await browser.newPage({ viewport: { width: 1676, height: 907 }, deviceScaleFactor: 2 });
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(base + '/computer.html?app=playroom'); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
+  await page.goto(base + '/computer.html'); await page.waitForFunction(() => window.bufferComputer); await signIn(page);
   await page.evaluate(async () => {
     const c = bufferComputer; await c.setSetting('motion', false); await c.setSetting('idleEnabled', false);
     for (const win of [...c.manager.windows]) c.closeWindow(win, true);

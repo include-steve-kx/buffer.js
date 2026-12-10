@@ -52,16 +52,17 @@ test('both old sessions migrate once, retaining drafts, appearance, shared files
   expect(await page.evaluate(() => bufferComputer.fs.read('/Projects/merged-note.txt'))).toBe('shared file');
 });
 
-test('legacy entry redirects to Computer, retains its first-session preferences and opens the same Playroom app', async ({ page }) => {
+test('legacy entry resolves to Computer, retains its first-session preferences and does not launch Playroom', async ({ page }) => {
   await page.addInitScript(({ key, revision }) => localStorage.setItem(key, JSON.stringify({ version: 1, preferencesRevision: revision, settings: { theme: 'phosphor' }, windows: [] })), { key: previousPlayroomSessionKey, revision: preferencesRevision });
   await ready(page, '/playroom.html?from=bookmark#saved');
   const url = new URL(page.url());
   expect(url.pathname).toBe('/computer.html'); expect(url.searchParams.get('from')).toBe('bookmark');
-  expect(url.searchParams.get('app')).toBe('playroom'); expect(url.hash).toBe('#saved');
-  expect(await page.evaluate(() => bufferComputer.manager.active?.app)).toBe('playroom');
+  expect(url.searchParams.has('app')).toBe(false); expect(url.hash).toBe('#saved');
+  expect(await page.evaluate(() => bufferComputer.manager.windows.some(w=>w.app==='playroom'))).toBe(false);
   expect(await page.evaluate(() => bufferComputer.settings.theme)).toBe('phosphor');
   await ready(page, '/computer.html?app=playroom');
-  expect(await page.evaluate(() => bufferComputer.manager.windows.filter(win => win.app === 'playroom').length)).toBe(1);
+  expect(new URL(page.url()).searchParams.has('app')).toBe(false);
+  expect(await page.evaluate(() => bufferComputer.manager.windows.filter(win => win.app === 'playroom').length)).toBe(0);
   const response = await page.request.get('/playroom.html?from=test', { maxRedirects: 0 });
-  expect(response.status()).toBe(302); expect(response.headers().location).toBe('/computer.html?from=test&app=playroom');
+  expect(response.status()).toBe(302); expect(response.headers().location).toBe('/computer.html?from=test');
 });

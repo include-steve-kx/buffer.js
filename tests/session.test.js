@@ -60,13 +60,14 @@ test('invalid record shapes cannot prevent a valid legacy fallback', () => {
   assert.deepEqual(loadComputerSession(disk).stored.folders, []);
 });
 
-test('old URLs preserve query and fragment, select Playroom and respect explicit app links', () => {
-  assert.equal(computerRedirect('/playroom.html'), '/computer.html?app=playroom');
-  assert.equal(computerRedirect('/playroom.html?from=saved#bookmark'), '/computer.html?from=saved&app=playroom#bookmark');
+test('old URLs preserve query and fragment, resolve to Computer and respect other explicit app links', () => {
+  assert.equal(computerRedirect('/playroom.html'), '/computer.html');
+  assert.equal(computerRedirect('/playroom.html?from=saved#bookmark'), '/computer.html?from=saved#bookmark');
   assert.equal(computerRedirect('/playroom.html?app=draw'), '/computer.html?app=draw');
-  assert.equal(computerRedirect('https://example.org/playroom.html'), '/computer.html?app=playroom');
-  assert.equal(computerRedirect('/buffer.js/playroom.html?from=saved#bookmark'), '/buffer.js/computer.html?from=saved&app=playroom#bookmark');
+  assert.equal(computerRedirect('https://example.org/playroom.html'), '/computer.html');
+  assert.equal(computerRedirect('/buffer.js/playroom.html?from=saved#bookmark'), '/buffer.js/computer.html?from=saved#bookmark');
   assert.equal(computerRedirect('https://example.org/buffer.js/playroom.html?app=draw'), '/buffer.js/computer.html?app=draw');
+  assert.equal(computerRedirect('/buffer.js/playroom.html?app=playroom&renderer=webgl2#saved'), '/buffer.js/computer.html?renderer=webgl2#saved');
 });
 
 test('legacy aliases retain a configured project base in development and preview', () => {
@@ -91,7 +92,7 @@ test('development/preview aliases redirect while static output contains no secon
     let code, headers, ended = false, next = false;
     const response = { writeHead(value, fields) { code = value; headers = fields; }, end() { ended = true; } };
     middleware({ url: '/playroom.html?from=old' }, response, () => assert.fail('alias must redirect'));
-    assert.equal(code, 302); assert.equal(headers.Location, '/computer.html?from=old&app=playroom'); assert.equal(ended, true);
+    assert.equal(code, 302); assert.equal(headers.Location, '/computer.html?from=old'); assert.equal(ended, true);
     middleware({ url: '/computer.html' }, response, () => { next = true; }); assert.equal(next, true);
   }
   const assets = [];
@@ -100,4 +101,5 @@ test('development/preview aliases redirect while static output contains no secon
   assert.equal(assets[0].source, legacyPlayroomPage);
   assert.match(legacyPlayroomPage, /location.replace/);
   assert.doesNotMatch(legacyPlayroomPage, /id="stage"|computer\/main\.js/);
+  assert.doesNotMatch(legacyPlayroomPage, /app=playroom/);
 });

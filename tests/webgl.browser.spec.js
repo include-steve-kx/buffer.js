@@ -19,8 +19,9 @@ test.beforeEach(({page})=>{page.errors=[];page.on('pageerror',e=>page.errors.pus
 test.afterEach(({page})=>expect(page.errors).toEqual([]));
 
 test('both interfaces default to one WebGL canvas with no HTML painting',async({page})=>{
-  for(const route of ['/?renderer=webgl2','/computer.html?app=playroom&renderer=webgl2']){
+  for(const route of ['/?renderer=webgl2','/computer.html?renderer=webgl2']){
     await ready(page,route);
+    await page.evaluate(()=>{if(window.bufferComputer){bufferComputer.openApp('playroom',{}, {animate:false});bufferComputer.render();}});
     expect(await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.screen.rendererInfo;})).toMatchObject({requested:'webgl2',effective:'webgl2',ready:true,fallbackReason:''});
     await expect(page.locator('#stage canvas.terminal-webgl')).toHaveCount(1);await expect(page.locator('[data-buffer-y],.terminal-filter-definitions,.terminal-display-texture')).toHaveCount(0);
   }
