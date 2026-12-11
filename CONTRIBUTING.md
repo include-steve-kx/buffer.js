@@ -4,13 +4,15 @@ The active application lives on `codex/webgl-renderer`. Open pull requests again
 
 ## Start locally
 
-Fork the repository, then clone the application branch from your fork. Use Node.js 24 and npm, matching CI.
+Fork the repository, then fetch the application branch from upstream. This also works when your fork initially contains only `main`. Use Node.js 24 and npm, matching CI.
 
 ```sh
-git clone --branch codex/webgl-renderer https://github.com/YOUR-USERNAME/buffer.js.git
+git clone https://github.com/YOUR-USERNAME/buffer.js.git
 cd buffer.js
+git remote add upstream https://github.com/include-steve-kx/buffer.js.git
+git fetch upstream codex/webgl-renderer
+git switch -c my-change FETCH_HEAD
 npm ci
-git switch -c my-change
 npm run dev -- --port 5184
 ```
 
@@ -54,5 +56,7 @@ For visual changes, capture the affected state at normal and compact sizes with 
 ## Send a pull request
 
 Explain the concrete problem, resulting behavior and focused validation. Include a screenshot or recording for visual/interaction changes. Keep the diff small enough to review and identify remaining limits.
+
+Push your feature branch with `git push -u origin my-change`, then select `codex/webgl-renderer` as the pull request's base branch on GitHub.
 
 The Pages workflow publishes accepted pushes to `codex/webgl-renderer`; ordinary feature branches do not deploy. Default-branch introduction changes remain documentation/media changes unless a broader code migration has been agreed.
