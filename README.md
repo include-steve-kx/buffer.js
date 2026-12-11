@@ -44,7 +44,7 @@ Open [localhost:5184/computer.html](http://127.0.0.1:5184/computer.html) for the
 | Open a desktop file or folder | Double-click, or select it and press Enter |
 | Open or return to an app | Click its Dock icon; use Launcher for more apps |
 | Find an app or file | Click Search at the top right |
-| Save / Save as | Ctrl or Command + S / Shift + S |
+| Save / Save as | Ctrl/Cmd + S / Ctrl/Cmd + Shift + S |
 | Move or resize a window | Drag its title, edges or corners |
 | Pan a drawing or effect | Wheel, Space + drag, or middle drag |
 | Zoom the world | Modified wheel/pinch, or + / −; Home centers it |
