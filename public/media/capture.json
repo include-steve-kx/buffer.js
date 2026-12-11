@@ -1,0 +1,20 @@
+{
+  "revision": "bfa858d52d09aa6cb84dcdfad6d0da3bcffef438",
+  "workingTreeModified": true,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "dpr": 1,
+  "renderer": "webgl2",
+  "font": "IBM Plex Mono Light",
+  "characterSize": 16,
+  "display": "Unmodified defaults",
+  "fixtures": "Fresh browser storage; synthetic note and built-in effects/patterns",
+  "files": [
+    "desktop.png",
+    "globe.png",
+    "automata.png",
+    "tour.mp4"
+  ]
+}
