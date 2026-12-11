@@ -16,7 +16,7 @@ The measure is **WCAG contrast ratio**, calculated from linearized sRGB relative
 
 These are **authored solid-color ratios**, before glyph antialiasing, shadows and display effects. They are not measurements of every final displayed pixel or a claim of whole-application WCAG conformance. Bloom and LED modulation can change perceived contrast even when the authored pair passes; the default treatment is therefore also inspected visually. A lower bright-area fill, rather than a higher ratio alone, addresses the Blue screenshot's glare. The highlight fills have lower relative luminance than the old panel fills.
 
-The shared TextUI paints the same cells for HTML and WebGL. Color roles are resolved once from the theme, with no additional render pass, glyph measurement or per-frame contrast calculation. Custom hosts with older theme objects fall back to their existing ink/panel pair.
+The shared TextUI paints the same cells for HTML and WebGL. Color roles are resolved once from the theme; this palette update adds no rendering pass, glyph measurement or per-frame contrast calculation. Overlay controls retain their existing contrast helper for the scene colors beneath them. Custom hosts with older theme objects fall back to their existing ink/panel pair.
 
 Focused verification:
 

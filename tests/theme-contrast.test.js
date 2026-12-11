@@ -11,6 +11,14 @@ function luminance(color) {
 }
 const ratio=(a,b)=>(Math.max(luminance(a),luminance(b))+0.05)/(Math.min(luminance(a),luminance(b))+0.05);
 
+test('overlay controls retain contrast helpers and readable text over light and dark cells',()=>{
+  for(const t of Object.values(themes))for(const background of [t.panel,t.inputBackground]){
+    const b=new Buffer(12,3),ui=new ComputerUI(b);b.setClearArgs(' ',t.inputForeground,background);b.clearAll();ui.begin(t,null);
+    ui.button('overlay','Help',1,1,8,()=>{}, {overlay:true});
+    const c=b.get(3,1);assert.equal(c.backgroundColor,background);assert.ok(ratio(c.color,c.backgroundColor)>=4.5);b.dispose();
+  }
+});
+
 test('input, selection, callout and active-control pairs exceed 7:1 in every theme',()=>{
   assert.equal(ratio('#ffffff','#000000'),21);
   for(const[id,t]of Object.entries(themes))for(const[label,a,b]of [

@@ -3,6 +3,15 @@ import { scrollPane, scrollViewportId } from "./scrollbars.js";
 import { textMetrics, textCaret } from "../src/text-viewport.js";
 import { scrollClamp } from "../src/scrollbar.js";
 // These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
+// Overlay labels still choose readable text against the scene beneath each cell.
+const luminance = color => {
+  const hex=/^#([\da-f]{6})$/i.exec(color??'');if(!hex)return null;
+  return [0.2126,0.7152,0.0722].reduce((sum,weight,i)=>{
+    const channel=parseInt(hex[1].slice(i*2,i*2+2),16)/255;
+    return sum+weight*(channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4);
+  },0);
+};
+const contrast = (a,b) => (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
 export class TextUI {
   constructor(buffer) {
     this.buffer = buffer;
