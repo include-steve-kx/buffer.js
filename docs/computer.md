@@ -46,7 +46,7 @@ Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is c
 
 ## About this computer
 
-Computer → **About This Computer** is the first menu item. It shows the software version, Git revision and branch, browser-reported operating system and browser version, and the active renderer. GitHub opens the matching source revision; Copy info copies the full revision and system details for a bug report. The panel uses the shared character grid, scrolls on small screens, and restores the active editor and its selection when closed. [Version metadata and reporting limits](system-info.md).
+Computer → **About This Computer** is the first menu item. It shows the software version, Git revision and branch, browser-reported operating system and browser version, and the active renderer. GitHub opens the repository home page; the bracketed revision opens its exact commit. Copy info includes both links and system details. The panel uses the shared character grid, scrolls on small screens, and restores the active editor and its selection when closed. [Version metadata and reporting limits](system-info.md).
 
 ## Files and saving
 

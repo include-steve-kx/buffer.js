@@ -4,7 +4,8 @@ import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {collectBuildInfo,githubRepository} from '../scripts/build-info.mjs';
-import {browserEnvironment,inspectBrowser,aboutText,copyableInfo,sourceLink} from '../computer/system-info.js';
+import {browserEnvironment,inspectBrowser,aboutText,copyableInfo,sourceLink,revisionLink,aboutRevisionFragments} from '../computer/system-info.js';
+import {wrapHelp} from '../src/help.js';
 const sha='a'.repeat(40);
 const mac={userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36',platform:'MacIntel',maxTouchPoints:0};
 test('build metadata reflects current Git state and never includes remote credentials',()=>{
@@ -20,7 +21,10 @@ test('source archives without Git retain package version and report an unavailab
 });
 test('source links normalize SSH remotes and reject non-GitHub destinations',()=>{
  assert.equal(githubRepository('git@github.com:owner/repo.git'),'https://github.com/owner/repo');assert.equal(githubRepository('ssh://git@github.com/owner/repo.git'),'https://github.com/owner/repo');assert.equal(githubRepository('https://example.com/owner/repo'),null);
- assert.equal(sourceLink({repository:'https://github.com/owner/repo',revision:sha}),'https://github.com/owner/repo/commit/'+sha);assert.equal(sourceLink({repository:'javascript:alert(1)',revision:sha}),null);
+ const build={repository:'https://github.com/owner/repo',revision:sha};
+ assert.equal(sourceLink(build),'https://github.com/owner/repo');assert.equal(revisionLink(build),'https://github.com/owner/repo/commit/'+sha);
+ assert.equal(sourceLink({...build,revision:null}),build.repository);assert.equal(revisionLink({...build,revision:null}),null);
+ assert.equal(sourceLink({repository:'javascript:alert(1)',revision:sha}),null);assert.equal(revisionLink({repository:'javascript:alert(1)',revision:sha}),null);
 });
 test('OS detection avoids frozen UA versions and recognizes desktop-mode iPads',()=>{
  assert.equal(browserEnvironment(mac).os,'macOS');assert.equal(browserEnvironment({...mac,maxTouchPoints:5}).os,'iPadOS');
@@ -37,6 +41,17 @@ test('client hints supply full versions, ignore GREASE brands and fall back when
 });
 test('About text names the actual renderer and copies a complete, source-linked revision',()=>{
  const build={version:'1.2.3',revision:sha,branch:'codex/example',dirty:true,mode:'development',repository:'https://github.com/owner/repo'},env=browserEnvironment(mac);
- const text=aboutText(build,env,'html');assert.match(text,/Version 1.2.3/);assert.match(text,/#aaaaaaaaaa · local changes/);assert.match(text,/Renderer: HTML/);assert.match(text,/Operating system: macOS\n/);
+ const text=aboutText(build,env,'html');assert.match(text,/Version 1.2.3/);assert.match(text,/\[#aaaaaaaaaa\] · local changes/);assert.match(text,/Renderer: HTML/);assert.match(text,/Operating system: macOS\n/);
  const copied=copyableInfo(build,env,'webgl2');assert.ok(copied.includes('Full revision: '+sha));assert.ok(copied.includes('https://github.com/owner/repo/commit/'+sha));assert.equal(text.includes('undefined'),false);
+});
+test('revision link fragments follow word wrapping at normal and tiny grid widths',()=>{
+ const build={repository:'https://github.com/owner/repo',revision:sha,version:'1.2.3',dirty:true};
+ const body=aboutText(build,browserEnvironment(mac),'webgl2');
+ for(const width of [1,7,8,12,13,20,58]){
+   const lines=wrapHelp(body,width),parts=aboutRevisionFragments(build,body,width);
+   assert.equal(parts.map(p=>p.text).join(''),'[#aaaaaaaaaa]');
+   for(const p of parts){assert.equal(lines[p.line].slice(p.x,p.x+p.text.length),p.text);assert.ok(p.x+p.text.length<=width);}
+ }
+ assert.deepEqual(aboutRevisionFragments({...build,revision:null},body,20),[]);
+ assert.deepEqual(aboutRevisionFragments({...build,repository:null},body,20),[]);
 });

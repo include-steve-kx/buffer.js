@@ -11,7 +11,7 @@ import { GridTooltips } from "../playground/tooltips.js";
 import { DesktopCursor, cursorForInteraction } from "../playground/cursor.js";
 import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName, validateName, diskLimits, uniqueName } from "./filesystem.js";
 import { documentFileName, readShortcut } from "./file-names.js";
-import { compiledBuildInfo, browserEnvironment, inspectBrowser, currentBuildInfo, sourceLink, aboutText, copyableInfo } from "./system-info.js";
+import { compiledBuildInfo, browserEnvironment, inspectBrowser, currentBuildInfo, sourceLink, revisionLink, aboutRevisionFragments, aboutText, copyableInfo } from "./system-info.js";
 import { FilePicker, FileManager } from "./file-browser.js";
 import { IdleController } from "./idle.js";
 import { LoginScreen, paintWakeHint } from "./login.js";
@@ -855,6 +855,10 @@ function paintHelp() {
     const lines = wrapHelp(d.text, view.width);
     lines.slice(offset.y, offset.y + view.height).forEach((line, i) => ui.text(view.x, view.y + i, line, undefined, undefined, view.width));
     ui.region("dialog-help-text", "Help text", view.x, view.y, view.width, view.height, null, { helpScroll: true });
+    if(d.about)aboutRevisionFragments(d.build,d.text,view.width).forEach((part,i)=>{
+      if(part.line<offset.y||part.line>=offset.y+view.height)return;
+      ui.button("dialog-about-revision"+(i?"-"+i:""),part.text,view.x+part.x,view.y+part.line-offset.y,part.text.length,()=>{const url=revisionLink(d.build);if(url)openExternal(url);},{bare:true,description:"View revision #"+d.build.revision.slice(0,10)+" on GitHub",tooltip:"Open this exact software commit on GitHub."});
+    });
   });
   d.helpMaxScroll = pane.maxY; d.helpPage = pane.rect.height;
   if (pane.maxY > 0 && !d.about) {
@@ -863,7 +867,7 @@ function paintHelp() {
   }
   if(d.about && width>=30) {
     const narrow=width<45,sourceWidth=narrow?9:12,copyWidth=narrow?8:12;
-    ui.button("dialog-about-source","GitHub",x+2,y+height-2,sourceWidth,()=>{const url=sourceLink(d.build);if(url)openExternal(url);},{disabled:!sourceLink(d.build),tooltip:"View this software revision on GitHub."});
+    ui.button("dialog-about-source","GitHub",x+2,y+height-2,sourceWidth,()=>{const url=sourceLink(d.build);if(url)openExternal(url);},{disabled:!sourceLink(d.build),tooltip:"Open the project's GitHub home page."});
     ui.button("dialog-about-copy",d.copied?"Copied":narrow?"Copy":"Copy info",x+3+sourceWidth,y+height-2,copyWidth,()=>guard(async()=>{
       try {await navigator.clipboard.writeText(copyableInfo(d.build,d.environment,screen.rendererInfo.effective));if(dialog===d){d.copied=true;live.textContent="System information copied.";changed();}}
       catch {if(dialog===d){d.text=aboutText(d.build,d.environment,screen.rendererInfo.effective)+"\n\nCopy unavailable. Your browser blocked clipboard access.";changed();}}

@@ -8,7 +8,7 @@ The panel contains:
 - A short description of the character desktop.
 - The browser-reported operating system and browser version.
 - The effective presentation backend: HTML or WebGL2.
-- GitHub, which opens the exact commit when available, and Copy info, which includes the full revision for reporting a problem. On very narrow grids, only Close is shown and the information remains scrollable.
+- GitHub, which opens the repository home page. The bracketed revision itself opens the exact commit. Copy info includes the full revision and both links for reporting a problem. On very narrow grids the footer shows only Close; the revision link remains in the scrollable text, including when it wraps across lines.
 
 Development reads Git metadata only when opening the panel. A later commit appears the next time it opens; no server restart is required. Production bundles embed the revision at build time, so deployed software reports its own revision. A source archive without Git still reports the package version and marks the revision unavailable. No GitHub API or network lookup is required for the information itself.
 
