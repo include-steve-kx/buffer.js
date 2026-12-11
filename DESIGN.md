@@ -8,7 +8,8 @@ colors:
   blue-accent: "#fff18d"
   blue-panel: "#bfc3cc"
   blue-ink: "#141c47"
-  blue-selected: "#233ca5"
+  blue-selected: "#1c2c76"
+  blue-highlight-background: "#a9aec1"
   blue-trail: "#6068aa"
   blue-live: "#f9f4cb"
   orchid-background: "#2D216B"
@@ -17,7 +18,8 @@ colors:
   orchid-accent: "#F2E8FF"
   orchid-panel: "#BAAFF1"
   orchid-ink: "#21164F"
-  orchid-selected: "#44308E"
+  orchid-selected: "#2c1e60"
+  orchid-highlight-background: "#afa4e0"
   orchid-trail: "#867ADF"
   orchid-live: "#F5EFFF"
   phosphor-background: "#07130c"
@@ -26,7 +28,8 @@ colors:
   phosphor-accent: "#d9f9b1"
   phosphor-panel: "#a5c9a3"
   phosphor-ink: "#0c2416"
-  phosphor-selected: "#1e5333"
+  phosphor-selected: "#103721"
+  phosphor-highlight-background: "#91b88f"
   phosphor-trail: "#3e704c"
   phosphor-live: "#b4f5a9"
   amber-background: "#211509"
@@ -35,7 +38,8 @@ colors:
   amber-accent: "#fff1ca"
   amber-panel: "#d8bc8e"
   amber-ink: "#33220e"
-  amber-selected: "#745325"
+  amber-selected: "#412d13"
+  amber-highlight-background: "#c8ad80"
   amber-trail: "#8a6338"
   amber-live: "#ffe1a9"
   paper-background: "#e5e3d5"
@@ -44,7 +48,8 @@ colors:
   paper-accent: "#902947"
   paper-panel: "#f1efe5"
   paper-ink: "#242b30"
-  paper-selected: "#365d5b"
+  paper-selected: "#294b49"
+  paper-highlight-background: "#bec6ba"
   paper-trail: "#a8b2a3"
   paper-live: "#1d4b48"
 typography:
@@ -221,7 +226,7 @@ Each named theme supplies the same nine semantic slots. The frontmatter records 
 | Amber monitor | Brown-black field, warm amber text, tan panels, dark brown ink. | Implemented extension. |
 | Paper terminal | Warm pale field, dark graphite text, light paper panels, teal selection. | Implemented extension. |
 
-Purple retains nine distinct role colors. Main text/background contrast is approximately 7.96:1, panel ink 8.12:1, selected menu text 5.09:1 and muted text on the field 5.41:1. Accents, panel fills, selected surfaces, live cells and fading trails must retain their separate shades.
+Purple retains its original nine distinct roles plus dedicated input/highlight roles. Main text/background contrast is approximately 7.96:1, panel ink 8.12:1, selected menu text 7.18:1 and muted text on the field 5.41:1. Accents, panel fills, selected surfaces, live cells and fading trails retain their separate shades.
 
 **The Shared Palette Rule.** Apply the same named theme to the desktop, text effects, menus, windows, focus indication, and cursor; preserve authored artwork on its own layer.
 
@@ -290,7 +295,7 @@ Compact, square, and explicit. The standard command has a fine ink border and a 
 
 ### Fields
 
-Text and number inputs, selects, and text areas use panel ground, ink text, a fine ink outline, square corners, and control padding. The caret uses ink. Focus follows the shared accent outline with the field's closer offset (1px). Labels remain visible above controls. Text areas resize vertically and have a compact minimum height (65px). Range and checkbox controls use the selected theme color as their native accent.
+Shared-grid text and number inputs and multiline editors use `inputBackground` (the theme's dark ink) and `inputForeground` (its soft panel color). Focus brightens only the boundary rails. Selected text uses the darker `highlightForeground` on a restrained `highlightBackground`; the insertion caret reverses the input pair in one cell. These same highlight colors serve Terminal selections and effect callouts. Large bright accents never fill an editor. The checked input, highlight and active-control pairs exceed 7:1 in every built-in theme. Fonts, geometry, display effects and saved appearance settings remain unchanged. [Measurements and scope](docs/readable-inputs.md).
 
 ### Application menu bar and cascading menus
 

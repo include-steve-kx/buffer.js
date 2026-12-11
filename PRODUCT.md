@@ -20,6 +20,8 @@ Preserve existing Buffer / Shape drawing calls and the software 3D example. Opti
 
 ## Brand Commitments
 
+READABLE INPUTS AND HIGHLIGHTS (2026-12-10): Keep the user's current display effects, typography and saved settings. Separate bright scene accents from editing surfaces. Inputs use dark theme ink with soft panel text; range selections and dynamic callouts use restrained, opaque highlight fills, and the caret remains a distinct single-cell inversion. Target at least 7:1 authored text/background contrast in all five themes for these roles and active controls, then inspect with display effects enabled. Preserve the recognizable palette families and the original background/foreground colors. See `docs/readable-inputs.md`.
+
 The user requests early text-based terminals and OS interfaces: blue-white, Purple, and black-green themes. Purple uses #C8BEFF text on #2D216B (about 8:1 contrast), with distinct muted, accent, panel, ink, selection, live-cell and trail colors. The user requested stronger contrast after trying #867ADF / #35297A and called out lost highlights when roles were merged; all nine semantic slots now remain distinct within the purple family. This supersedes its earlier purple-pink palette and name. Its saved theme ID remains `orchid` so existing projects select the updated palette. Blue's white foreground and panel are now deliberately greyer. Menus work like layered computer application menus. Built-in sprites and application icons have hand-redrawn compact variants. The detached cursor is a positioned 16px HTML image using the existing licensed vintage assets; its icon and hotspot are verified independently of the character grid.
 
 ## Evidence on Hand
