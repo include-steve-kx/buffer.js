@@ -80,7 +80,7 @@ test("focused login text uses a readable existing palette role in the paper them
   ui.begin(themes.paper, null); ui.focus = "login-username";
   login.open(0); login.tick(260); login.paint(ui, 260, () => {});
   const field = ui.controls().find(r => r.id === "login-username"), cell = buffer.get(field.x + 1, field.y);
-  assert.equal(cell.color, themes.paper.panel); assert.equal(cell.backgroundColor, themes.paper.accent);
+  assert.equal(cell.color, themes.paper.inputForeground); assert.equal(cell.backgroundColor, themes.paper.inputBackground);
   login.dispose(); buffer.dispose();
 });
 

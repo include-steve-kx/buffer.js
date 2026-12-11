@@ -100,6 +100,7 @@ function code(ctx, win, ui, r) {
 }
 function terminal(ctx, win, ui, r) {
   const d = win.data, shell = d.shell, tools = flow(ui, win, r);
+  const foreground = ctx.theme.inputForeground ?? ctx.theme.foreground, background = ctx.theme.inputBackground ?? ctx.theme.background;
   tools.button("clear", "Clear", () => { shell.output = []; d.scroll = 0; ctx.changed(); });
   tools.button("stop", "Stop", () => ctx.stopFor(win), { tooltip: "Interrupt this terminal's running programs. Ctrl+C." });
   tools.button("help", "Help", () => ctx.execute(win, "help"));
@@ -129,16 +130,17 @@ function terminal(ctx, win, ui, r) {
   }, (view, offset) => {
     remember(offset.y);
     const lines = rows.slice(offset.y, offset.y + outputHeight), inputY = view.y + lines.length, caret = ui.edit?.id === win.id + "-command" ? (ui.edit.active ?? ui.edit.start) + prompt.length : text.length, firstLine = Math.max(0, Math.min(inputLines - visibleInput, Math.floor(caret / view.width) - visibleInput + 1));
-    ui.fill(view.x, view.y, view.width, view.height, " ", ctx.theme.foreground, ctx.theme.background);
+    ui.fill(view.x, view.y, view.width, view.height, " ", foreground, background);
     ui.region(win.id + "-terminal", "Terminal output and prompt", view.x, view.y, view.width, view.height, () => ctx.focusInput(win.id + "-command"), { cursor: "text" });
-    lines.forEach((line, i) => ui.text(view.x, view.y + i, line.text, ctx.theme.foreground, ctx.theme.background, view.width));
+    lines.forEach((line, i) => ui.text(view.x, view.y + i, line.text, foreground, background, view.width));
     for (let line = 0; line < visibleInput; line++) {
       const at = (line + firstLine) * view.width, value = text.slice(at, at + view.width);
-      ui.text(view.x, inputY + line, value, ctx.theme.foreground, ctx.theme.background, view.width);
+      ui.text(view.x, inputY + line, value, foreground, background, view.width);
       if (ui.edit?.id === win.id + "-command") for (let x = 0; x < view.width; x++) {
         const index = at + x - prompt.length;
-        if (index >= ui.edit.start && index < ui.edit.end || ui.edit.start === ui.edit.end && index === ui.edit.start)
-          ui.text(view.x + x, inputY + line, text[at + x] ?? " ", ctx.theme.panel, ctx.theme.selected);
+        const isCaret = ui.edit.start === ui.edit.end && index === ui.edit.start;
+        if (index >= ui.edit.start && index < ui.edit.end || isCaret)
+          ui.text(view.x + x, inputY + line, text[at + x] ?? " ", isCaret ? background : (ctx.theme.highlightForeground ?? ctx.theme.ink), isCaret ? foreground : (ctx.theme.highlightBackground ?? ctx.theme.panel));
       }
     }
     ui.region(win.id + "-command", "Terminal command", view.x, inputY, view.width, visibleInput, null, {

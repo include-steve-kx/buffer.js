@@ -3,15 +3,6 @@ import { scrollPane, scrollViewportId } from "./scrollbars.js";
 import { textMetrics, textCaret } from "../src/text-viewport.js";
 import { scrollClamp } from "../src/scrollbar.js";
 // These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
-const luminance = (color) => {
-  const hex = /^#([\da-f]{6})$/i.exec(color ?? "");
-  if (!hex) return null;
-  return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
-    const channel = parseInt(hex[1].slice(i * 2, i * 2 + 2), 16) / 255;
-    return sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
-  }, 0);
-};
-const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 export class TextUI {
   constructor(buffer) {
     this.buffer = buffer;
@@ -264,9 +255,8 @@ export class TextUI {
   input(id, label, value, x, y, w, onInput, options = {}) {
     if (options.multiline) return this.multilineInput(id, label, String(value), x, y, w, onInput, options);
     const focused = this.focus === id && !options.disabled;
-    const background = focused ? this.theme.accent : this.theme.panel;
-    const light = luminance(background), ink = luminance(this.theme.ink);
-    const foreground = light !== null && ink !== null && contrast(light, ink) < 4.5 ? this.theme.panel : this.theme.ink;
+    const background = this.theme.inputBackground ?? this.theme.ink;
+    const foreground = this.theme.inputForeground ?? this.theme.panel;
     const h = options.multiline ? (options.height ?? 3) : 1;
     this.fill(x, y, w, h);
     const lines = String(value).split("\n");
@@ -300,6 +290,9 @@ export class TextUI {
         background,
         w,
       );
+      // Focus is a narrow rail, not a bright full-field fill.
+      this.text(x, y + j, "│", focused ? foreground : this.theme.muted, background);
+      this.text(x + w - 1, y + j, "│", focused ? foreground : this.theme.muted, background);
       if (focused && this.edit?.id === id)
         for (let i = 0; i < w - 2; i++) {
           const at = index + offset + i;
@@ -313,8 +306,8 @@ export class TextUI {
               x + 1 + i,
               y + j,
               s[offset + i] ?? " ",
-              this.theme.panel,
-              this.theme.selected,
+              isCaret ? background : (this.theme.highlightForeground ?? this.theme.ink),
+              isCaret ? foreground : (this.theme.highlightBackground ?? this.theme.panel),
             );
         }
       index += s.length + 1;
@@ -340,14 +333,14 @@ export class TextUI {
     return { input, toggle };
   }
   multilineInput(id, label, value, x, y, w, onInput, options) {
-    const h = Math.max(1, options.height ?? 3), focused = this.focus === id;
+    const h = Math.max(1, options.height ?? 3), focused = this.focus === id && !options.disabled;
     let state = this.inputViews.get(id);
     if (!state) { state = { x: 0, y: 0 }; this.inputViews.set(id, state); }
     if (state.metrics?.value !== value) state.metrics = { ...textMetrics(value), value };
     const metrics = state.metrics, edit = focused && this.edit?.id === id ? this.edit : null;
-    const bg = focused ? this.theme.accent : this.theme.panel;
-    this.fill(x, y, w, h, " ", this.theme.ink, bg);
-    for (let j = 0; j < h; j++) { this.text(x, y + j, "│", this.theme.ink, bg); this.text(x + w - 1, y + j, "│", this.theme.ink, bg); }
+    const bg = this.theme.inputBackground ?? this.theme.ink, fg = this.theme.inputForeground ?? this.theme.panel;
+    this.fill(x, y, w, h, " ", fg, bg);
+    for (let j = 0; j < h; j++) { this.text(x, y + j, "│", focused ? fg : this.theme.muted, bg); this.text(x + w - 1, y + j, "│", focused ? fg : this.theme.muted, bg); }
     const paneId = id + "-editor";
     const pane = scrollPane(this, paneId, label, { x: x + 1, y, width: Math.max(1, w - 2), height: h }, {
       measure: () => ({ width: metrics.width, height: metrics.height }), get: axis => state[axis], set: (axis, value) => { state[axis] = value; state.manual = true; },
@@ -363,11 +356,12 @@ export class TextUI {
       for (let j = 0; j < rect.height; j++) {
         const line = metrics.lines[j + state.y]; if (!line) continue;
         const visible = line.cells.slice(state.x, state.x + rect.width); while (visible.length < rect.width) visible.push(" ");
-        this.text(rect.x, rect.y + j, visible.join(""), this.theme.ink, bg, rect.width);
+        this.text(rect.x, rect.y + j, visible.join(""), fg, bg, rect.width);
         if (edit) for (let i = 0; i < rect.width; i++) {
           const at = line.indices[Math.min(line.indices.length - 1, state.x + i)];
-          if (at >= edit.start && at < edit.end || edit.start === edit.end && at === active && state.x + i < line.indices.length)
-            this.text(rect.x + i, rect.y + j, line.cells[state.x + i] ?? " ", this.theme.panel, this.theme.selected);
+          const isCaret = edit.start === edit.end && at === active && state.x + i < line.indices.length;
+          if (at >= edit.start && at < edit.end || isCaret)
+            this.text(rect.x + i, rect.y + j, line.cells[state.x + i] ?? " ", isCaret ? bg : (this.theme.highlightForeground ?? this.theme.ink), isCaret ? fg : (this.theme.highlightBackground ?? this.theme.panel));
         }
       }
     });

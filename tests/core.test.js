@@ -484,7 +484,7 @@ test("programmable text effects retain exact glyphs at fractional world samples"
     for (let y = 0; y < 40; y++)
       for (let x = 0; x < 150; x++) {
         const p = f(x + 0.5, y + 0.5);
-        if (p.backgroundColor === themes.blue.panel) continue;
+        if (p.backgroundColor === themes.blue.highlightBackground) continue;
         assert.ok(["A", " "].includes(p.c), id);
         if (p.c === "A") count++;
       }
@@ -504,8 +504,8 @@ test("every effect has opaque readable callouts using only the selected theme", 
         assert.ok(label.x >= 0 && label.x + label.width <= 100 && label.y >= 0 && label.y < 44, id);
         for (let i = 0; i < label.width; i++) {
           const cell = frame(label.x + i + 0.5, label.y + 0.5);
-          assert.equal(cell.color, theme.ink, id);
-          assert.equal(cell.backgroundColor, theme.panel, id);
+          assert.equal(cell.color, theme.highlightForeground, id);
+          assert.equal(cell.backgroundColor, theme.highlightBackground, id);
           assert.equal(cell.c, (" " + label.text + " ")[i], id);
         }
       }

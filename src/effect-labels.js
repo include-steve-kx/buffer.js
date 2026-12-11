@@ -42,7 +42,7 @@ export class EffectLabels {
       const record = { x, y, width: size, text: content, anchor: { ...anchor }, kind, data };
       this.labels.push(record);
       [...value].forEach((c, i) => this.cells.set(x + i + y * w, {
-        c, color: this.theme.ink, backgroundColor: this.theme.panel,
+        c, color: this.theme.highlightForeground ?? this.theme.ink, backgroundColor: this.theme.highlightBackground ?? this.theme.panel,
       }));
       if (marker && !this.cells.has(ax + ay * w))
         this.cells.set(ax + ay * w, { c: "+", color: this.theme.accent });

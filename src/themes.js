@@ -7,7 +7,8 @@ export const themes = {
     accent: "#fff18d",
     panel: "#bfc3cc",
     ink: "#141c47",
-    selected: "#233ca5",
+    selected: "#1c2c76",
+    highlightBackground: "#a9aec1",
     trail: "#6068aa",
     live: "#f9f4cb",
   },
@@ -19,7 +20,8 @@ export const themes = {
     accent: "#F2E8FF",
     panel: "#BAAFF1",
     ink: "#21164F",
-    selected: "#44308E",
+    selected: "#2c1e60",
+    highlightBackground: "#afa4e0",
     trail: "#867ADF",
     live: "#F5EFFF",
   },
@@ -31,7 +33,8 @@ export const themes = {
     accent: "#d9f9b1",
     panel: "#a5c9a3",
     ink: "#0c2416",
-    selected: "#1e5333",
+    selected: "#103721",
+    highlightBackground: "#91b88f",
     trail: "#3e704c",
     live: "#b4f5a9",
   },
@@ -43,7 +46,8 @@ export const themes = {
     accent: "#fff1ca",
     panel: "#d8bc8e",
     ink: "#33220e",
-    selected: "#745325",
+    selected: "#412d13",
+    highlightBackground: "#c8ad80",
     trail: "#8a6338",
     live: "#ffe1a9",
   },
@@ -55,11 +59,19 @@ export const themes = {
     accent: "#902947",
     panel: "#f1efe5",
     ink: "#242b30",
-    selected: "#365d5b",
+    selected: "#294b49",
+    highlightBackground: "#bec6ba",
     trail: "#a8b2a3",
     live: "#1d4b48",
   },
 };
+// Editing surfaces use the existing dark ink and soft panel text. Bright scene
+// accents stay available for art, without lighting up an entire focused editor.
+for (const theme of Object.values(themes)) {
+  theme.inputBackground = theme.ink;
+  theme.inputForeground = theme.panel;
+  theme.highlightForeground = theme.ink;
+}
 export function applyTheme(element, name) {
   const theme = themes[name];
   if (!theme) throw new Error("Unknown theme.");
