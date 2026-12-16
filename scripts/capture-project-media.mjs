@@ -15,7 +15,7 @@ const errors=[];
 try {
   const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,recordVideo:{dir:temporary,size:{width:1440,height:900}}});
   const created=Date.now(),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(new URL('computer.html?renderer=webgl2',base).href);await page.waitForFunction(()=>window.bufferComputer);await signIn(page);
+  await page.goto(new URL('?renderer=webgl2',base).href);await page.waitForFunction(()=>window.bufferComputer);await signIn(page);
   await page.evaluate(async()=>{
     const c=bufferComputer;await c.setSetting('idleEnabled',false);await c.setSetting('motion',false);
     for(const w of [...c.manager.windows])c.closeWindow(w,true);
@@ -34,23 +34,24 @@ try {
   await page.mouse.move(title.x,title.y);await page.mouse.down();await page.mouse.move(title.x+100,title.y-105,{steps:24});await page.mouse.up();
   await page.waitForTimeout(1800);
   await page.evaluate(()=>bufferComputer.activateApp('calculator'));await page.waitForTimeout(1800);
-  await page.goto(base.href);await page.waitForFunction(()=>window.bufferDesktop);
-  await page.evaluate(async()=>{const c=bufferDesktop;await c.screen.rendererReady;const globe=c.effects.find(e=>/globe/i.test(e.name));if(!globe)throw Error('Globe effect unavailable.');c.setEffect(globe.id);c.state.paused=false;c.render();});
+  await page.evaluate(()=>{
+    const c=bufferComputer;for(const w of [...c.manager.windows])c.closeWindow(w,true);
+    c.openApp('effects',{effect:'sphere3d',paused:false},{animate:false,bounds:{x:16,y:5,width:112,height:32}});c.render();
+  });
   await page.waitForTimeout(3000);await page.screenshot({path:join(output,'globe.png')});
   await page.evaluate(()=>{
-    const c=bufferDesktop;c.setMode('automata');c.setRule('life');c.automaton.clear();
-    const gun=c.patterns.find(p=>p.id==='gun'),pulsar=c.patterns.find(p=>p.id==='pulsar');
-    c.automaton.stamp(gun.cells,-35,-12);c.automaton.stamp(pulsar.cells,12,-7);
-    for(let i=0;i<12;i++)c.automaton.stamp(c.patterns.find(p=>p.id==='glider').cells,-45+i*8,13);
-    c.viewport.setZoom(1.4);c.state.paused=false;c.render();
+    const c=bufferComputer;for(const w of [...c.manager.windows])c.closeWindow(w,true);
+    const lines=['                 .       *       .','        /\\                         *','       /  \\          +--------+','      /____\\         | HELLO, |','      | [] |         | WORLD! |','      |    |         +--------+','~~~~~~|_[]_|~~~~~~~~~~~~~~~~~~~~~'];
+    const cells=lines.flatMap((line,y)=>[...line].flatMap((ch,x)=>ch===' '?[]:[[`${x+25},${y+6}`,{c:ch}]]));
+    c.openApp('draw',{cells,dirty:true},{animate:false,bounds:{x:10,y:5,width:126,height:32}});c.render();
   });
-  await page.waitForTimeout(3000);await page.screenshot({path:join(output,'automata.png')});
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(2500);await page.screenshot({path:join(output,'drawing.png')});
+  await page.waitForTimeout(1500);
   if(errors.length)throw Error(errors.join('\n'));
   const video=page.video();await context.close();
   execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-ss',clipStart.toFixed(3),'-i',await video.path(),'-an','-vf','fps=25','-c:v','libx264','-preset','medium','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',join(output,'tour.mp4')],{stdio:'inherit'});
   const head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   const workingTreeModified=!!execFileSync('git',['status','--porcelain','--untracked-files=no'],{encoding:'utf8'}).trim();
-  await writeFile(join(output,'capture.json'),JSON.stringify({revision:head,workingTreeModified,viewport:{width:1440,height:900},dpr:1,renderer:'webgl2',font:'IBM Plex Mono Light',characterSize:16,display:'Unmodified defaults',fixtures:'Fresh browser storage; synthetic note and built-in effects/patterns',files:['desktop.png','globe.png','automata.png','tour.mp4']},null,2)+'\n');
+  await writeFile(join(output,'capture.json'),JSON.stringify({revision:head,workingTreeModified,viewport:{width:1440,height:900},dpr:1,renderer:'webgl2',font:'IBM Plex Mono Light',characterSize:16,display:'Unmodified defaults',fixtures:'Fresh browser storage; synthetic note and built-in effects and synthetic character drawing',files:['desktop.png','globe.png','drawing.png','tour.mp4']},null,2)+'\n');
   console.log('Wrote the README screenshots and tour to '+output);
 } finally {await browser.close();await rm(temporary,{recursive:true,force:true});}

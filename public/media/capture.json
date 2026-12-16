@@ -1,5 +1,5 @@
 {
-  "revision": "bfa858d52d09aa6cb84dcdfad6d0da3bcffef438",
+  "revision": "234c269a217f01dffb42953740b0c1b7da5da071",
   "workingTreeModified": true,
   "viewport": {
     "width": 1440,
@@ -10,11 +10,11 @@
   "font": "IBM Plex Mono Light",
   "characterSize": 16,
   "display": "Unmodified defaults",
-  "fixtures": "Fresh browser storage; synthetic note and built-in effects/patterns",
+  "fixtures": "Fresh browser storage; synthetic note and built-in effects and synthetic character drawing",
   "files": [
     "desktop.png",
     "globe.png",
-    "automata.png",
+    "drawing.png",
     "tour.mp4"
   ]
 }

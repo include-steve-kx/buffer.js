@@ -1,20 +1,37 @@
-# GitHub Pages
+# Publishing the Computer
 
-The public Computer is at <https://include-steve-kx.github.io/buffer.js/computer.html>. The graphics playground is at <https://include-steve-kx.github.io/buffer.js/>. Playroom is available from the desktop icon and Computer menu. There is no separate Playroom launch page: old Playroom links resolve to the normal Computer entry, preserving unrelated query parameters and fragments without launching an extra app.
+The public site is [ascii-computer.stevekx.com](https://ascii-computer.stevekx.com/). Its source lives on `main`. The root opens Computer with WebGL2 by default. The optional HTML backend remains available under View → Renderer and as an automatic fallback. CPU drawing APIs, app sessions and the virtual disk are shared between backends.
 
-New visitors get WebGL2 by default, with the existing HTML fallback if their browser cannot use WebGL2. Computer → About This Computer identifies the deployed revision and effective renderer. Sign in as admin with an empty password using Enter. This is the simulated computer's local login, not a server account.
+`/computer.html` remains a compatible Computer entry. Old `/playroom.html` bookmarks resolve to Computer, preserving unrelated query parameters and fragments. The in-desktop Playroom app remains available. Standalone `/playground`, `/playground.html`, `/classic` and `/classic.html` have been removed, including their entry points, old 3D dependencies and navigation. They return 404 instead of falling through to a second app.
 
-`.github/workflows/deploy-pages.yml` builds and publishes pushes to `codex/webgl-renderer`. It does not merge into or publish `main` or the HTML branch. The workflow checks project-path redirects, runs `npm ci`, builds with `--base=/buffer.js/`, uploads only `dist`, and deploys through the `github-pages` environment. Action versions are pinned to verified commit hashes. Repository Settings → Pages uses GitHub Actions; the environment permits the WebGL branch.
+## Custom domain: Cloudflare Workers Static Assets
 
-The `/buffer.js/` base is required for project-site URLs. Font and cursor assets already use Vite's base; internal links and the Playroom alias preserve it as well. The JavaScript worker and its WASM module are emitted by Vite. See [Vite's Pages guide](https://vite.dev/guide/static-deploy.html#github-pages) and [GitHub's custom workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+`wrangler.jsonc` records the existing `ascii-computer` worker, custom domain and asset directory. It publishes `dist/` at the domain root with a real 404 page, without SPA fallback. No server-side application or secrets are bundled.
 
-For a local check, build once with `npm run build -- --base=/buffer.js/` and serve the output as the `/buffer.js/` directory of an ordinary static server. Then run:
+From a clean checkout of the accepted `main` revision, using Node.js 24 and a Cloudflare login authorized for this worker:
 
 ```sh
-npm test -- tests/session.test.js --grep 'old URLs|legacy aliases|development/preview aliases'
-BUFFER_TEST_URL=http://127.0.0.1:5188/buffer.js/ npm run test:browser -- tests/pages.browser.spec.js
+npm ci
+npm run build
+# Check this same output before publishing it:
+npm exec playwright -- test --config=playwright.production.config.js --project=chrome tests/pages.browser.spec.js
+npx wrangler@4.172.1 deploy --config wrangler.jsonc
 ```
 
-The same browser spec can target the public site with `BUFFER_TEST_URL=https://include-steve-kx.github.io/buffer.js/`. It checks actual WebGL presentation, fonts/cursors, QuickJS worker/WASM execution, production revision metadata, legacy redirects and navigation. Each run uses isolated browser storage.
+This custom-domain publish is explicit; the repository does not contain a Cloudflare deployment credential. Changes pushed to `main` do not automatically publish to Cloudflare. The generated About panel records the exact source revision, branch and tracked dirty state. Publish clean output so it can be matched to GitHub.
 
-Files and preferences are stored in the browser, not on GitHub. The hosted site has separate storage from localhost; use Export/Restore virtual disk to transfer files. Camera, clipboard, radio and audio retain their existing browser permission and remote-service requirements.
+## GitHub Pages mirror
+
+`.github/workflows/deploy-pages.yml` builds and publishes accepted pushes to `main` at [the Pages mirror](https://include-steve-kx.github.io/buffer.js/). Feature branches do not deploy. The workflow checks redirects, runs `npm ci`, builds with `--base=/buffer.js/`, uploads only `dist/`, and deploys through the `github-pages` environment. Action versions are pinned. Repository Settings → Pages uses GitHub Actions; its deployment environment must permit `main`.
+
+The mirror requires the `/buffer.js/` asset prefix. Fonts, cursor assets, workers, WASM and compatibility links use the configured base. The custom domain instead uses `/`.
+
+## Verify the release
+
+The focused production spec checks the root's actual WebGL presentation, font and cursor loads, QuickJS worker/WASM execution, revision metadata, saved sessions, legacy redirects and removal of old demos. It uses isolated browser storage:
+
+```sh
+BUFFER_TEST_URL=https://ascii-computer.stevekx.com/ npm run test:browser -- tests/pages.browser.spec.js
+```
+
+Sign in as admin with Enter; the default local account has no password. Computer → About This Computer identifies the effective renderer and revision. This login and all virtual files/preferences are local to the browser. Updating the site preserves storage on the same origin. Localhost, the custom domain and the Pages mirror have separate storage; Export/Restore virtual disk transfers files. Camera, clipboard, radio and audio retain their browser permissions and remote-service requirements.

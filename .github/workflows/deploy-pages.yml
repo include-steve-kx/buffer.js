@@ -1,8 +1,8 @@
-name: Publish WebGL to GitHub Pages
+name: Publish main to GitHub Pages
 
 on:
   push:
-    branches: [codex/webgl-renderer]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,11 +14,11 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/codex/webgl-renderer'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out the WebGL version
+      - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

@@ -1,6 +1,6 @@
 # Drawing with buffer.js
 
-These examples run from the `codex/webgl-renderer` source checkout with Vite. The repository is not currently published as an npm package.
+These examples run from the `main` source checkout with Vite. The repository is not currently published as an npm package.
 
 ## Complete browser example
 
@@ -15,7 +15,7 @@ Save this as `grid.html` in the project root. With the development server runnin
   <body>
     <main id="stage" tabindex="0" aria-label="My character grid"></main>
     <script type="module">
-      import './playground/style.css';
+      import './src/ui/style.css';
       import { TerminalScreen, applyTheme } from './src/index.js';
 
       const stage = document.querySelector('#stage');
@@ -112,4 +112,4 @@ console.log(screen.rendererInfo);
 
 Reuse buffers during animation and draw after model changes. Dispose the screen when its owner is removed. Keep bundled fonts/cursors available under the Vite base.
 
-[Renderer details](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/webgl-renderer.md) · [Typography](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/typography.md) · [Computer program API](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/computer.md#program-api)
+[Renderer details](https://github.com/include-steve-kx/buffer.js/blob/main/docs/webgl-renderer.md) · [Typography](https://github.com/include-steve-kx/buffer.js/blob/main/docs/typography.md) · [Computer program API](https://github.com/include-steve-kx/buffer.js/blob/main/docs/computer.md#program-api)

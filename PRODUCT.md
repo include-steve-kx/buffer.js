@@ -1,3 +1,7 @@
+# Current release direction — December 16, 2026
+
+The Computer is the only site experience and WebGL2 is its default renderer on `main`. Keep shared Buffer/Pixel/Shape authoring APIs, apps, settings, virtual files, sessions, independent cursor, native input helpers and the optional HTML fallback. The standalone playground, classic 3D demo, their menus and their dedicated runtime code are retired. Shared stage UI lives in `src/ui/`. The custom domain is deployed through the checked-in Cloudflare configuration; GitHub Pages mirrors `main`. The following product notes are historical where they conflict with this release.
+
 # buffer.js
 
 <!-- impeccable:product-schema 1 -->

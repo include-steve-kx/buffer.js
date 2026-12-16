@@ -1,6 +1,6 @@
 ---
 name: "buffer.js / Character desktop"
-description: "An HTML character desktop for dynamic text effects and cellular automata."
+description: "A shared character-grid desktop with WebGL2 presentation and optional HTML fallback."
 colors:
   blue-background: "#10167d"
   blue-foreground: "#c9cbd0"

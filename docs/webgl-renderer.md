@@ -1,6 +1,6 @@
-# WebGL rendering branch
+# WebGL renderer
 
-`codex/webgl-renderer` starts from HTML revision `aa2289c8157cde6fbce7cf75c0fc0563af59a65e`. The original checkout and its port 5180 server remain separate. In this worktree run `npm run dev -- --port 5184`, then open `/computer.html` or `/`. Old Playroom URLs resolve to the normal Computer entry; Playroom remains available inside the desktop.
+WebGL2 is the default Computer renderer on `main`, merged from `codex/webgl-renderer` (original HTML baseline `aa2289c8157cde6fbce7cf75c0fc0563af59a65e`). Run `npm run dev -- --port 5184` and open `/`; `/computer.html` remains a compatible entry. The standalone playground and classic demo have been removed. Old Playroom URLs resolve to Computer; Playroom remains available inside the desktop.
 
 ## Selection and API compatibility
 

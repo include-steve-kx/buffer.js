@@ -4,9 +4,9 @@ A computer made of characters, running in your browser.
 
 Open apps, write a note, run JavaScript, draw with symbols, or watch a world evolve. Windows, menus, drawings and animations share the same programmable character grid.
 
-**[Open the Computer](https://include-steve-kx.github.io/buffer.js/computer.html)** · [Try the graphics playground](https://include-steve-kx.github.io/buffer.js/) · [Watch the tour](https://include-steve-kx.github.io/buffer.js/media/tour.mp4)
+**[Open the Computer](https://ascii-computer.stevekx.com/)** · [Watch the tour](https://ascii-computer.stevekx.com/media/tour.mp4)
 
-[![The buffer.js desktop with Files, rotating ASCII axes and a notebook](public/media/desktop.png)](https://include-steve-kx.github.io/buffer.js/media/tour.mp4)
+[![The buffer.js desktop with Files, rotating ASCII axes and a notebook](public/media/desktop.png)](https://ascii-computer.stevekx.com/media/tour.mp4)
 
 Press **Enter** to sign in as **admin**. The default account has no password.
 
@@ -15,27 +15,27 @@ Press **Enter** to sign in as **admin**. The default account has no password.
 - **Use the desktop.** Open Files, Notebook, Terminal, Calculator, Graph, Calendar and other apps. Move, resize and stack their windows; save documents anywhere on the virtual disk.
 - **Make something.** Draw with characters and sprites, edit JavaScript in Code, or open Playroom from the desktop for interactive creative experiments.
 - **Play with motion.** Explore ASCII globes, rotating axes, a tesseract, text shuffling and other live effects with highlighted labels and coordinates.
-- **Build a living pattern.** Stamp gliders, oscillators and glider guns. Try Life, Wireworld, Brian's Brain and other cellular rules on a canvas you can pan and zoom.
+- **Explore creative apps.** Try interactive simulations, sequencers and text experiments inside Playroom.
 - **Make it yours.** Choose a terminal theme, font and character size. Adjust bloom, RGB texture, scan lines, vignette and fisheye in View → Display effects.
 
-| 3D text experiments | Cellular automata |
+| 3D text experiments | Character drawing |
 | --- | --- |
-| [![A rotating globe rendered as characters with city labels](public/media/globe.png)](https://include-steve-kx.github.io/buffer.js/) | [![Game of Life patterns on the character grid](public/media/automata.png)](https://include-steve-kx.github.io/buffer.js/) |
+| [![A rotating globe rendered as characters with city labels](public/media/globe.png)](https://ascii-computer.stevekx.com/) | [![Drawing with character brushes and sprites](public/media/drawing.png)](https://ascii-computer.stevekx.com/) |
 
 ## Install and run
 
-Use **Node.js 24 and npm**, matching CI. The current application source is on **`codex/webgl-renderer`**; `main` also contains this project introduction.
+Use **Node.js 24 and npm**, matching CI. The Computer and its default WebGL2 backend live on **`main`**.
 
 ```sh
-git clone --branch codex/webgl-renderer --single-branch https://github.com/include-steve-kx/buffer.js.git
+git clone https://github.com/include-steve-kx/buffer.js.git
 cd buffer.js
 npm ci
 npm run dev -- --port 5184
 ```
 
-Open [localhost:5184/computer.html](http://127.0.0.1:5184/computer.html) for the Computer or [localhost:5184](http://127.0.0.1:5184/) for the graphics playground.
+Open [localhost:5184](http://127.0.0.1:5184/) for the Computer.
 
-`npm run build` creates `dist/`. [GitHub Pages deployment](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/github-pages.md) uses the `/buffer.js/` project prefix.
+`npm run build` creates `dist/`. [Deployment](https://github.com/include-steve-kx/buffer.js/blob/main/docs/github-pages.md) covers the custom domain and GitHub Pages mirror.
 
 ## Use it
 
@@ -52,11 +52,11 @@ Open [localhost:5184/computer.html](http://127.0.0.1:5184/computer.html) for the
 | Toggle fullscreen | Alt/Option + Enter |
 | Get help for the current app | Help in the top menu |
 
-In the playground, **B** draws, **E** erases, **S** stamps and **T** types. Choose the brush character in the Drawing controls. World zoom and character size are separate controls.
+In Draw, choose a brush, eraser or sprite stamp from the left toolbar. World zoom and character size are separate controls.
 
 Files and preferences stay in your browser. **Computer → Export virtual disk** creates a backup you can restore elsewhere. Terminal commands work on that virtual disk; programs run through the built-in JavaScript runtime.
 
-[Computer guide](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/computer.md) · [Creative apps](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/creative-apps.md) · [Files and saving](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/virtual-filesystem.md)
+[Computer guide](https://github.com/include-steve-kx/buffer.js/blob/main/docs/computer.md) · [Creative apps](https://github.com/include-steve-kx/buffer.js/blob/main/docs/creative-apps.md) · [Files and saving](https://github.com/include-steve-kx/buffer.js/blob/main/docs/virtual-filesystem.md)
 
 ## Draw with the API
 
@@ -80,25 +80,25 @@ grid.draw();
 
 Coordinates start at the **top left**: X goes right and Y goes down. The library also provides `Buffer`, `Pixel`, `Shape`, transparent layers, sprites, software 3D effects and cellular automata.
 
-WebGL2 is the default stage backend. **View → Renderer** switches to HTML while retaining the same cells and application state. The original renderer remains available in the [classic demo](https://include-steve-kx.github.io/buffer.js/classic.html).
+WebGL2 is the default stage backend. **View → Renderer** switches to HTML while retaining the same cells and application state. The HTML backend remains an optional fallback; standalone playground and classic demo pages have been retired.
 
-[Complete browser example and API guide](docs/api.md) · [Renderer architecture](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/webgl-renderer.md) · [Measured comparison](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/webgl-comparison.md)
+[Complete browser example and API guide](docs/api.md) · [Renderer architecture](https://github.com/include-steve-kx/buffer.js/blob/main/docs/webgl-renderer.md) · [Measured comparison](https://github.com/include-steve-kx/buffer.js/blob/main/docs/webgl-comparison.md)
 
 ## Contribute
 
 Bug reports, small fixes, new sprites and interactive experiments are welcome. Include the steps to reproduce an issue, your browser and the revision shown in **Computer → About This Computer**.
 
-Open pull requests against **`codex/webgl-renderer`**. Select tests for the behavior you changed:
+Open pull requests against **`main`**. Select tests for the behavior you changed:
 
 ```sh
 npm test -- tests/system-info.test.js
 BUFFER_TEST_URL=http://127.0.0.1:5184 npm run test:browser -- tests/about.browser.spec.js
 ```
 
-[Contribution guide](CONTRIBUTING.md) · [Report an issue](https://github.com/include-steve-kx/buffer.js/issues) · [Testing guide](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/testing.md)
+[Contribution guide](CONTRIBUTING.md) · [Report an issue](https://github.com/include-steve-kx/buffer.js/issues) · [Testing guide](https://github.com/include-steve-kx/buffer.js/blob/main/docs/testing.md)
 
 ## Credits and licenses
 
 Rendering and interaction research draws on [Andreas Gysin's play.core](https://github.com/ertdfgcvb/play.core). [Golly](https://golly.sourceforge.io/) is a reference for cellular rules and larger constructions. The README media shows this app running with synthetic content; [capture details](public/media/SOURCES.md).
 
-The repository currently has no project-wide license file. Bundled fonts, cursor art and runtime dependencies retain their [individual licenses](https://github.com/include-steve-kx/buffer.js/tree/codex/webgl-renderer/public/licenses).
+The repository currently has no project-wide license file. Bundled fonts, cursor art and runtime dependencies retain their [individual licenses](https://github.com/include-steve-kx/buffer.js/tree/main/public/licenses).

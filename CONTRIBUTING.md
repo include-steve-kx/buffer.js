@@ -1,22 +1,22 @@
 # Contributing to buffer.js
 
-The active application lives on `codex/webgl-renderer`. Open pull requests against that branch. The `main` branch carries the project introduction alongside the original renderer; it is not the current app checkout.
+The application lives on `main`. Open pull requests against `main`. WebGL2 is the default backend; HTML remains a comparison and fallback backend.
 
 ## Start locally
 
-Fork the repository, then fetch the application branch from upstream. This also works when your fork initially contains only `main`. Use Node.js 24 and npm, matching CI.
+Fork the repository, then fetch the main branch from upstream. This also works when your fork initially contains only `main`. Use Node.js 24 and npm, matching CI.
 
 ```sh
 git clone https://github.com/YOUR-USERNAME/buffer.js.git
 cd buffer.js
 git remote add upstream https://github.com/include-steve-kx/buffer.js.git
-git fetch upstream codex/webgl-renderer
+git fetch upstream main
 git switch -c my-change FETCH_HEAD
 npm ci
 npm run dev -- --port 5184
 ```
 
-Open `http://127.0.0.1:5184/computer.html` or the graphics playground at `/`.
+Open `http://127.0.0.1:5184/` for the Computer.
 
 ## Pick a change
 
@@ -49,7 +49,7 @@ For relevant production behavior, build/check once and reuse the bundle:
 npm run test:production -- tests/about.browser.spec.js --grep 'opens About first|compact grids'
 ```
 
-The delayed development-metadata case targets a development server. See the [testing policy](https://github.com/include-steve-kx/buffer.js/blob/codex/webgl-renderer/docs/testing.md).
+The delayed development-metadata case targets a development server. See the [testing policy](https://github.com/include-steve-kx/buffer.js/blob/main/docs/testing.md).
 
 For visual changes, capture the affected state at normal and compact sizes with real content. Keep display effects, font and theme settings explicit. Performance claims need matched measurements; small UI changes do not require unrelated benchmarks.
 
@@ -57,6 +57,6 @@ For visual changes, capture the affected state at normal and compact sizes with 
 
 Explain the concrete problem, resulting behavior and focused validation. Include a screenshot or recording for visual/interaction changes. Keep the diff small enough to review and identify remaining limits.
 
-Push your feature branch with `git push -u origin my-change`, then select `codex/webgl-renderer` as the pull request's base branch on GitHub.
+Push your feature branch with `git push -u origin my-change`, then select `main` as the pull request's base branch on GitHub.
 
-The Pages workflow publishes accepted pushes to `codex/webgl-renderer`; ordinary feature branches do not deploy. Default-branch introduction changes remain documentation/media changes unless a broader code migration has been agreed.
+The Pages workflow publishes accepted pushes to `main`; ordinary feature branches do not deploy. The custom domain uses the Cloudflare deployment described in `docs/github-pages.md`.
