@@ -1,0 +1,7003 @@
+{
+  "environment": {
+    "date": "2026-12-03T09:00:33.300Z",
+    "sourceCommit": "ee15bfb62a2fca0b1e6ea42bd3b9320f6c75bc07",
+    "runtimeDirty": "",
+    "bundleSha256": "604b13679e38957154f18c582a347680646bc96cd37cab3eee427255bf55c1af",
+    "harnessSha256": "28115cf8c506ca31057679d3cf7c465b518c46d9d0f5e6fb5fbb7a2ae6c22501",
+    "hardware": "Apple M1 Max",
+    "os": "26.5.1",
+    "browser": "158.0.8127.89",
+    "gpu": [
+      {
+        "vendorId": 4203,
+        "deviceId": 0,
+        "vendorString": "Google Inc. (Apple)",
+        "deviceString": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Version 26.5.1 (Build 25F80))",
+        "driverVendor": "Apple",
+        "driverVersion": "26.5.1"
+      }
+    ],
+    "featureStatus": {
+      "2d_canvas": "enabled",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "enabled",
+      "multiple_raster_threads": "enabled_on",
+      "opengl": "enabled_on",
+      "rasterization": "enabled",
+      "skia_graphite": "enabled_on",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "enabled",
+      "video_encode": "enabled",
+      "webgl": "enabled",
+      "webgpu": "enabled",
+      "webnn": "disabled_off"
+    },
+    "base": "http://127.0.0.1:5186",
+    "rounds": 5,
+    "seconds": 5,
+    "warmup": 120,
+    "warmupPolicy": "120 frames on first condition/backend; 12 settling frames for subsequent paired rounds. Timed CPU/CDP measurements exclude warm-up."
+  },
+  "cold": [],
+  "gpu": [],
+  "traces": [],
+  "cases": [
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 0,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 39,
+          "draws": 33,
+          "uploads": 34,
+          "uploadBytes": 5222448,
+          "changedCells": 2592,
+          "fullUploads": 32,
+          "atlasBuilds": 1,
+          "reallocations": 6,
+          "rendererCpuMs": 1,
+          "packCpuMs": 0.7999999523162842,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 15.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0.3999999761581421,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 0.671543,
+        "ScriptDuration": 0.21880900000000003,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.028488,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "maxMs": 16.80000000000109,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.2999999523162842,
+          "p95Ms": 0.6999999284744263,
+          "maxMs": 2.200000047683716,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 13.5,
+          "p95Ms": 17.699999928474426,
+          "maxMs": 22.40000009536743,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.7999999523162842,
+          "samples": 301
+        },
+        "wallMs": 5026.400000095367,
+        "frames": 301,
+        "initial": {
+          "frames": 42,
+          "draws": 34,
+          "uploads": 36,
+          "uploadBytes": 5222496,
+          "changedCells": 0,
+          "fullUploads": 32,
+          "atlasBuilds": 1,
+          "reallocations": 6,
+          "rendererCpuMs": 0.7000000476837158,
+          "packCpuMs": 0.7000000476837158,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 15.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 343,
+          "draws": 335,
+          "uploads": 1185,
+          "uploadBytes": 5250512,
+          "changedCells": 6,
+          "fullUploads": 32,
+          "atlasBuilds": 1,
+          "reallocations": 6,
+          "rendererCpuMs": 0.19999992847442627,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 15.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "inputEvents": 301,
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 0,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 346
+        }
+      },
+      "switchMs": 21.40000009536743,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 0.435365,
+        "ScriptDuration": 0.07627999999999996,
+        "LayoutDuration": 0.038438,
+        "RecalcStyleDuration": 0.028520999999999998,
+        "LayoutCount": 301
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "maxMs": 16.80000000000291,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.3999999761581421,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 16.299999952316284,
+          "p95Ms": 18,
+          "maxMs": 19.299999952316284,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.19999992847442627,
+          "maxMs": 0.20000004768371582,
+          "samples": 301
+        },
+        "wallMs": 5029.5,
+        "frames": 301,
+        "initial": {
+          "frames": 349
+        },
+        "final": {
+          "frames": 650
+        },
+        "inputEvents": 301,
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 1,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.40000009536743164,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 25.40000009536743,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 0.767771,
+        "ScriptDuration": 0.230524,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.034624,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.700000000000728,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.30000007152557373,
+          "p95Ms": 0.7999999523162842,
+          "maxMs": 1.600000023841858,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 13.200000047683716,
+          "p95Ms": 17.5,
+          "maxMs": 24,
+          "samples": 300
+        },
+        "handlers": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.40000009536743164,
+          "maxMs": 0.8999999761581421,
+          "samples": 300
+        },
+        "wallMs": 5012.599999904633,
+        "frames": 300,
+        "initial": {
+          "frames": 3,
+          "draws": 3,
+          "uploads": 5,
+          "uploadBytes": 163296,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.10000002384185791,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 303,
+          "draws": 303,
+          "uploads": 1150,
+          "uploadBytes": 191216,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.2999999523162842,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "inputEvents": 300,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 1,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 955
+        }
+      },
+      "switchMs": 10.699999928474426,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 0.428134,
+        "ScriptDuration": 0.07364499999999996,
+        "LayoutDuration": 0.036436,
+        "RecalcStyleDuration": 0.028185,
+        "LayoutCount": 301
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000000728,
+          "maxMs": 16.80000000000291,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 16.299999952316284,
+          "p95Ms": 17.90000009536743,
+          "maxMs": 19.40000009536743,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.19999992847442627,
+          "maxMs": 0.20000004768371582,
+          "samples": 301
+        },
+        "wallMs": 5028.600000023842,
+        "frames": 301,
+        "initial": {
+          "frames": 957
+        },
+        "final": {
+          "frames": 1258
+        },
+        "inputEvents": 301,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 2,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 1259
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 0.44485600000000014,
+        "ScriptDuration": 0.07551699999999995,
+        "LayoutDuration": 0.038043999999999994,
+        "RecalcStyleDuration": 0.027601000000000014,
+        "LayoutCount": 301
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 16.80000000000291,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.40000009536743164,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 16.299999952316284,
+          "p95Ms": 18,
+          "maxMs": 19.200000047683716,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "wallMs": 5028.899999976158,
+        "frames": 301,
+        "initial": {
+          "frames": 1260
+        },
+        "final": {
+          "frames": 1561
+        },
+        "inputEvents": 301,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 2,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.2999999523162842,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 6,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 25.399999976158142,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 0.7186790000000003,
+        "ScriptDuration": 0.2294409999999999,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.032055,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999995634,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.30000007152557373,
+          "p95Ms": 0.7999999523162842,
+          "maxMs": 2,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 14,
+          "p95Ms": 17.799999952316284,
+          "maxMs": 21.800000071525574,
+          "samples": 300
+        },
+        "handlers": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 1,
+          "samples": 300
+        },
+        "wallMs": 5014.100000023842,
+        "frames": 300,
+        "initial": {
+          "frames": 4,
+          "draws": 3,
+          "uploads": 5,
+          "uploadBytes": 163296,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.10000002384185791,
+          "packCpuMs": 0.10000002384185791,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 6,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 304,
+          "draws": 303,
+          "uploads": 1150,
+          "uploadBytes": 191216,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.09999990463256836,
+          "submitCpuMs": 0.30000007152557373,
+          "atlasBuildCpuMs": 6,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "inputEvents": 300,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 3,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 1868
+        }
+      },
+      "switchMs": 12.5,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 0.4273150000000001,
+        "ScriptDuration": 0.06949300000000003,
+        "LayoutDuration": 0.037193000000000004,
+        "RecalcStyleDuration": 0.028116999999999975,
+        "LayoutCount": 301
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 16.80000000000291,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.40000009536743164,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 16.300000071525574,
+          "p95Ms": 18,
+          "maxMs": 19.100000023841858,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.19999992847442627,
+          "maxMs": 0.20000004768371582,
+          "samples": 301
+        },
+        "wallMs": 5031.200000047684,
+        "frames": 301,
+        "initial": {
+          "frames": 1870
+        },
+        "final": {
+          "frames": 2171
+        },
+        "inputEvents": 301,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 3,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.100000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 23,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 0.7587950000000001,
+        "ScriptDuration": 0.223835,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.03279199999999999,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.2999999523162842,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 1.399999976158142,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 13.299999952316284,
+          "p95Ms": 17.699999928474426,
+          "maxMs": 21.799999952316284,
+          "samples": 300
+        },
+        "handlers": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.7000000476837158,
+          "samples": 300
+        },
+        "wallMs": 5014.5,
+        "frames": 300,
+        "initial": {
+          "frames": 3,
+          "draws": 3,
+          "uploads": 5,
+          "uploadBytes": 163296,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.10000002384185791,
+          "packCpuMs": 0,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.100000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 303,
+          "draws": 303,
+          "uploads": 1150,
+          "uploadBytes": 191216,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.5,
+          "atlasBuildCpuMs": 5.100000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "inputEvents": 300,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 4,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2477
+        }
+      },
+      "switchMs": 11.5,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 0.4257489999999997,
+        "ScriptDuration": 0.0689249999999999,
+        "LayoutDuration": 0.036578,
+        "RecalcStyleDuration": 0.028273999999999994,
+        "LayoutCount": 301
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 16.80000000000291,
+          "samples": 301
+        },
+        "renderer": {
+          "medianMs": 0.10000002384185791,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 16.299999952316284,
+          "p95Ms": 18,
+          "maxMs": 19.600000023841858,
+          "samples": 301
+        },
+        "handlers": {
+          "medianMs": 0.09999990463256836,
+          "p95Ms": 0.19999992847442627,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "wallMs": 5028.100000023842,
+        "frames": 301,
+        "initial": {
+          "frames": 2478
+        },
+        "final": {
+          "frames": 2779
+        },
+        "inputEvents": 301,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "pointer",
+      "preset": "default",
+      "round": 4,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.30000007152557373,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 21.700000047683716,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 0.7505920000000001,
+        "ScriptDuration": 0.217565,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.03392400000000001,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999995634,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.2999999523162842,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 1.100000023841858,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 13.5,
+          "p95Ms": 17.90000009536743,
+          "maxMs": 20.90000009536743,
+          "samples": 300
+        },
+        "handlers": {
+          "medianMs": 0.20000004768371582,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 1.399999976158142,
+          "samples": 300
+        },
+        "wallMs": 5012.600000023842,
+        "frames": 300,
+        "initial": {
+          "frames": 3,
+          "draws": 3,
+          "uploads": 5,
+          "uploadBytes": 163296,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.10000002384185791,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 303,
+          "draws": 303,
+          "uploads": 1150,
+          "uploadBytes": 191216,
+          "changedCells": 6,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.19999992847442627,
+          "packCpuMs": 0,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "inputEvents": 300,
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 0,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 304,
+          "draws": 304,
+          "uploads": 1151,
+          "uploadBytes": 354416,
+          "changedCells": 2043,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0.10000002384185791,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.488658,
+        "ScriptDuration": 0.0015799999999999148,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.699999928474426,
+          "p95Ms": 5,
+          "maxMs": 5.200000047683716,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.200000047683716,
+          "p95Ms": 4.5000001192092896,
+          "maxMs": 4.799999952316284,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.6000000238418579,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.399999976158,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 424,
+          "draws": 423,
+          "uploads": 2310,
+          "uploadBytes": 12627776,
+          "changedCells": 35,
+          "fullUploads": 77,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.30000007152557373,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 725,
+          "draws": 721,
+          "uploads": 6060,
+          "uploadBytes": 18136592,
+          "changedCells": 56,
+          "fullUploads": 110,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.30000007152557373,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 0,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 3507
+        }
+      },
+      "switchMs": 12.600000023841858,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.6718270000000004,
+        "ScriptDuration": 0.0017179999999998863,
+        "LayoutDuration": 0.07730200000000004,
+        "RecalcStyleDuration": 0.057013000000000036,
+        "LayoutCount": 298
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.299999952316284,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 5.800000071525574,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.700000047683716,
+          "maxMs": 5.0000001192092896,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.8000000715255737,
+          "maxMs": 1.100000023841858,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 0.8999999761581421,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5012.699999928474,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 3627
+        },
+        "final": {
+          "frames": 3928
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 1,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 3929
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.6421869999999998,
+        "ScriptDuration": 0.001678999999999986,
+        "LayoutDuration": 0.076928,
+        "RecalcStyleDuration": 0.056333999999999995,
+        "LayoutCount": 298
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.200000047683716,
+          "p95Ms": 4.900000095367432,
+          "maxMs": 6.400000095367432,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.600000023841858,
+          "maxMs": 5.100000023841858,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.8000000715255737,
+          "maxMs": 1.7000000476837158,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 1.0999999046325684,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5012.800000071526,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 3941
+        },
+        "final": {
+          "frames": 4242
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 1,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 976,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.3000000715255737,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 5.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20.600000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.4986620000000013,
+        "ScriptDuration": 0.0017139999999999933,
+        "LayoutDuration": 0.00008299999999999974,
+        "RecalcStyleDuration": 0.00007499999999999174,
+        "LayoutCount": 1
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.799999952316284,
+          "p95Ms": 5,
+          "maxMs": 5.199999928474426,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.299999952316284,
+          "p95Ms": 4.600000023841858,
+          "maxMs": 4.699999809265137,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.20000004768371582,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.6999999284744263,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.5,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 13,
+          "uploads": 124,
+          "uploadBytes": 1309456,
+          "changedCells": 42,
+          "fullUploads": 8,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 311,
+          "uploads": 3875,
+          "uploadBytes": 6818288,
+          "changedCells": 56,
+          "fullUploads": 41,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 2,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 4560
+        }
+      },
+      "switchMs": 11.5,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.6358429999999995,
+        "ScriptDuration": 0.0015840000000000298,
+        "LayoutDuration": 0.07624599999999998,
+        "RecalcStyleDuration": 0.05612400000000001,
+        "LayoutCount": 298
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.200000047683716,
+          "p95Ms": 4.900000095367432,
+          "maxMs": 6.300000071525574,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.600000023841858,
+          "maxMs": 5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.8000000715255737,
+          "maxMs": 1.5999999046325684,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 1.100000023841858,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.899999976158,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 4572
+        },
+        "final": {
+          "frames": 4873
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 2,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 976,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.5,
+          "packCpuMs": 1.399999976158142,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.4632760000000005,
+        "ScriptDuration": 0.006260000000000154,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.699999928474426,
+          "p95Ms": 5.099999904632568,
+          "maxMs": 5.200000047683716,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.199999928474426,
+          "p95Ms": 4.5,
+          "maxMs": 4.800000071525574,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.7000000476837158,
+          "samples": 302
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5014.299999952316,
+        "frames": 301,
+        "fullFrames": 302,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 13,
+          "uploads": 124,
+          "uploadBytes": 1309456,
+          "changedCells": 42,
+          "fullUploads": 8,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 316,
+          "draws": 311,
+          "uploads": 3874,
+          "uploadBytes": 6818272,
+          "changedCells": 56,
+          "fullUploads": 41,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 3,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 317,
+          "draws": 312,
+          "uploads": 3875,
+          "uploadBytes": 6981472,
+          "changedCells": 976,
+          "fullUploads": 42,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.4448310000000006,
+        "ScriptDuration": 0.001471,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.700000047683716,
+          "p95Ms": 5,
+          "maxMs": 5.399999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.200000047683716,
+          "p95Ms": 4.5,
+          "maxMs": 4.899999976158142,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.6000000238418579,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.300000071526,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 329,
+          "draws": 323,
+          "uploads": 3997,
+          "uploadBytes": 7964528,
+          "changedCells": 42,
+          "fullUploads": 48,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.40000009536743164,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 630,
+          "draws": 621,
+          "uploads": 7747,
+          "uploadBytes": 13473344,
+          "changedCells": 56,
+          "fullUploads": 81,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 3,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 5505
+        }
+      },
+      "switchMs": 7.700000047683716,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.6511490000000002,
+        "ScriptDuration": 0.0015290000000001136,
+        "LayoutDuration": 0.07729399999999997,
+        "RecalcStyleDuration": 0.05654899999999996,
+        "LayoutCount": 298
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.200000047683716,
+          "p95Ms": 5,
+          "maxMs": 6.300000071525574,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.600000023841858,
+          "maxMs": 4.600000023841858,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.8999999761581421,
+          "maxMs": 1.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 1.100000023841858,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.100000023842,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 5517
+        },
+        "final": {
+          "frames": 5818
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 4,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 5819
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.6486610000000006,
+        "ScriptDuration": 0.0014819999999999833,
+        "LayoutDuration": 0.076816,
+        "RecalcStyleDuration": 0.05654199999999998,
+        "LayoutCount": 298
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.299999952316284,
+          "p95Ms": 5,
+          "maxMs": 5.899999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.600000023841858,
+          "maxMs": 4.5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.8000000715255737,
+          "maxMs": 1.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 1.1999999284744263,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5016.199999928474,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 5831
+        },
+        "final": {
+          "frames": 6132
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "axes",
+      "preset": "default",
+      "round": 4,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 976,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.2999999523162842,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 19.600000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.473191,
+        "ScriptDuration": 0.001554999999999973,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "LayoutCount": 0
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.699999928474426,
+          "p95Ms": 5,
+          "maxMs": 5.200000047683716,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.199999928474426,
+          "p95Ms": 4.5,
+          "maxMs": 4.700000047683716,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.6999999284744263,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.899999976158,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 13,
+          "uploads": 124,
+          "uploadBytes": 1309456,
+          "changedCells": 42,
+          "fullUploads": 8,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 311,
+          "uploads": 3874,
+          "uploadBytes": 6818272,
+          "changedCells": 56,
+          "fullUploads": 41,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 0,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 316,
+          "draws": 312,
+          "uploads": 3875,
+          "uploadBytes": 6981472,
+          "changedCells": 4576,
+          "fullUploads": 42,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.40000009536743164,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.378345999999997,
+        "ScriptDuration": 0.0019139999999999713,
+        "LayoutDuration": 0.007736999999999994,
+        "RecalcStyleDuration": 0.00581799999999999,
+        "LayoutCount": 32
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.300000071525574,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 6.099999904632568,
+          "samples": 300
+        },
+        "compose": {
+          "medianMs": 3.700000047683716,
+          "p95Ms": 4.300000071525574,
+          "maxMs": 5.100000023841858,
+          "samples": 300
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.5,
+          "samples": 300
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 300
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.80000000000291,
+          "samples": 299
+        },
+        "renderer": {
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 0.8999999761581421,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5000.100000023842,
+        "frames": 300,
+        "fullFrames": 300,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 436,
+          "draws": 376,
+          "uploads": 4005,
+          "uploadBytes": 16642736,
+          "changedCells": 0,
+          "fullUploads": 101,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.30000007152557373,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 736,
+          "draws": 543,
+          "uploads": 4372,
+          "uploadBytes": 41703520,
+          "changedCells": 334,
+          "fullUploads": 254,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.7000000476837158,
+          "packCpuMs": 0.6000000238418579,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 0,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 6871
+        }
+      },
+      "switchMs": 14.699999928474426,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.968743,
+        "ScriptDuration": 0.00155100000000008,
+        "LayoutDuration": 0.18991400000000003,
+        "RecalcStyleDuration": 0.13725700000000007,
+        "LayoutCount": 167
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.600000023841858,
+          "p95Ms": 7.5,
+          "maxMs": 8.199999928474426,
+          "samples": 300
+        },
+        "compose": {
+          "medianMs": 2.8000000715255737,
+          "p95Ms": 3.399999976158142,
+          "maxMs": 3.8000000715255737,
+          "samples": 300
+        },
+        "layout": {
+          "medianMs": 1.600000023841858,
+          "p95Ms": 2.4000000953674316,
+          "maxMs": 3.299999952316284,
+          "samples": 300
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 300
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 299
+        },
+        "renderer": {
+          "medianMs": 1.2999999523162842,
+          "p95Ms": 1.899999976158142,
+          "maxMs": 2.100000023841858,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5002.100000023842,
+        "frames": 300,
+        "fullFrames": 300,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 6991
+        },
+        "final": {
+          "frames": 7291
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 1,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 7292
+        }
+      },
+      "switchMs": 0.10000002384185791,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.9914850000000008,
+        "ScriptDuration": 0.0016809999999998215,
+        "LayoutDuration": 0.193067,
+        "RecalcStyleDuration": 0.14122499999999993,
+        "LayoutCount": 169
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.699999928474426,
+          "p95Ms": 7.5,
+          "maxMs": 8.399999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 2.8999998569488525,
+          "p95Ms": 3.3000000715255737,
+          "maxMs": 3.9000000953674316,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.6999999284744263,
+          "p95Ms": 2.4000000953674316,
+          "maxMs": 3.3000000715255737,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1.3000000715255737,
+          "p95Ms": 1.8000000715255737,
+          "maxMs": 2,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5019.099999904633,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 7304
+        },
+        "final": {
+          "frames": 7605
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 1,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2911,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.399999976158142,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.700000047683716,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20.5,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.4233820000000001,
+        "ScriptDuration": 0.0014880000000001559,
+        "LayoutDuration": 0.008126999999999995,
+        "RecalcStyleDuration": 0.005912999999999835,
+        "LayoutCount": 33
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.5,
+          "p95Ms": 5.199999928474426,
+          "maxMs": 6,
+          "samples": 300
+        },
+        "compose": {
+          "medianMs": 3.899999976158142,
+          "p95Ms": 4.300000071525574,
+          "maxMs": 5.100000023841858,
+          "samples": 300
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.5,
+          "samples": 300
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.09999990463256836,
+          "maxMs": 0.10000002384185791,
+          "samples": 300
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 299
+        },
+        "renderer": {
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 0.8000000715255737,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5000.5,
+        "frames": 300,
+        "fullFrames": 300,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 9,
+          "uploads": 9,
+          "uploadBytes": 1468800,
+          "changedCells": 0,
+          "fullUploads": 9,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.700000047683716,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 314,
+          "draws": 177,
+          "uploads": 377,
+          "uploadBytes": 26692784,
+          "changedCells": 334,
+          "fullUploads": 163,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6999999284744263,
+          "packCpuMs": 0.5999999046325684,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.700000047683716,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 2,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 7922
+        }
+      },
+      "switchMs": 13.100000023841858,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.9819340000000025,
+        "ScriptDuration": 0.0018299999999999983,
+        "LayoutDuration": 0.19408800000000004,
+        "RecalcStyleDuration": 0.14222599999999996,
+        "LayoutCount": 169
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.700000047683716,
+          "p95Ms": 7.399999976158142,
+          "maxMs": 8.399999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 2.8000000715255737,
+          "p95Ms": 3.299999952316284,
+          "maxMs": 3.9999998807907104,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.6999999284744263,
+          "p95Ms": 2.5,
+          "maxMs": 3.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1.399999976158142,
+          "p95Ms": 1.8000000715255737,
+          "maxMs": 2,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5018.899999976158,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 7934
+        },
+        "final": {
+          "frames": 8235
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 2,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2911,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.399999976158142,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 23.299999952316284,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.427545000000002,
+        "ScriptDuration": 0.0013819999999999943,
+        "LayoutDuration": 0.008176000000000183,
+        "RecalcStyleDuration": 0.005840000000000067,
+        "LayoutCount": 33
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.5,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 5.5,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.899999976158142,
+          "p95Ms": 4.299999952316284,
+          "maxMs": 4.5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 0.8000000715255737,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.5,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 9,
+          "uploads": 9,
+          "uploadBytes": 1468800,
+          "changedCells": 0,
+          "fullUploads": 9,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 178,
+          "uploads": 378,
+          "uploadBytes": 26855984,
+          "changedCells": 1337,
+          "fullUploads": 164,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.7000000476837158,
+          "packCpuMs": 0.6000000238418579,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 3,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 317,
+          "draws": 179,
+          "uploads": 379,
+          "uploadBytes": 27019184,
+          "changedCells": 2911,
+          "fullUploads": 165,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5999999046325684,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.3960059999999999,
+        "ScriptDuration": 0.0015620000000000633,
+        "LayoutDuration": 0.007827999999999946,
+        "RecalcStyleDuration": 0.005744000000000193,
+        "LayoutCount": 33
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.400000095367432,
+          "p95Ms": 5.199999928474426,
+          "maxMs": 6.299999952316284,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.799999952316284,
+          "p95Ms": 4.300000071525574,
+          "maxMs": 5.100000023841858,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 0.7999999523162842,
+          "maxMs": 0.8999999761581421,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5014.799999952316,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 329,
+          "draws": 186,
+          "uploads": 386,
+          "uploadBytes": 28161584,
+          "changedCells": 0,
+          "fullUploads": 172,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 630,
+          "draws": 355,
+          "uploads": 755,
+          "uploadBytes": 53548768,
+          "changedCells": 1337,
+          "fullUploads": 327,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 3,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 8868
+        }
+      },
+      "switchMs": 15.299999952316284,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.9899660000000026,
+        "ScriptDuration": 0.0017319999999998448,
+        "LayoutDuration": 0.19291400000000003,
+        "RecalcStyleDuration": 0.14172099999999999,
+        "LayoutCount": 169
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.699999928474426,
+          "p95Ms": 7.5,
+          "maxMs": 8.399999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 2.8999998569488525,
+          "p95Ms": 3.299999952316284,
+          "maxMs": 3.799999952316284,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.6999999284744263,
+          "p95Ms": 2.5,
+          "maxMs": 3.299999952316284,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.09999990463256836,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1.3000000715255737,
+          "p95Ms": 1.899999976158142,
+          "maxMs": 2.100000023841858,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5018.899999976158,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 8880
+        },
+        "final": {
+          "frames": 9181
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 4,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 9182
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 1.9990760000000023,
+        "ScriptDuration": 0.001915000000000111,
+        "LayoutDuration": 0.19277299999999986,
+        "RecalcStyleDuration": 0.1396329999999999,
+        "LayoutCount": 169
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.699999928474426,
+          "p95Ms": 7.399999976158142,
+          "maxMs": 8.599999904632568,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 2.899999976158142,
+          "p95Ms": 3.299999952316284,
+          "maxMs": 3.9000000953674316,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.6999999284744263,
+          "p95Ms": 2.399999976158142,
+          "maxMs": 3.200000047683716,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.09999990463256836,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1.2999999523162842,
+          "p95Ms": 1.899999976158142,
+          "maxMs": 2.0999999046325684,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5019.200000047684,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 9195
+        },
+        "final": {
+          "frames": 9496
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "window",
+      "preset": "default",
+      "round": 4,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2911,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.5,
+          "packCpuMs": 1.399999976158142,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20.299999952316284,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.422101000000005,
+        "ScriptDuration": 0.0014809999999998436,
+        "LayoutDuration": 0.008107000000000086,
+        "RecalcStyleDuration": 0.005959999999999965,
+        "LayoutCount": 33
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.5,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 5.600000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.899999976158142,
+          "p95Ms": 4.200000047683716,
+          "maxMs": 4.700000047683716,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.3999999761581421,
+          "maxMs": 0.5,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 0.7000000476837158,
+          "maxMs": 0.8000000715255737,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5016.200000047684,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 9,
+          "uploads": 9,
+          "uploadBytes": 1468800,
+          "changedCells": 0,
+          "fullUploads": 9,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 178,
+          "uploads": 378,
+          "uploadBytes": 26855984,
+          "changedCells": 1337,
+          "fullUploads": 164,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.7000000476837158,
+          "packCpuMs": 0.6000000238418579,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 0,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 9813
+        }
+      },
+      "switchMs": 9.899999976158142,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 2.6043540000000007,
+        "ScriptDuration": 0.00580500000000006,
+        "LayoutDuration": 0.2707900000000001,
+        "RecalcStyleDuration": 0.14119700000000002,
+        "LayoutCount": 300
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 6.799999952316284,
+          "p95Ms": 7.600000023841858,
+          "maxMs": 8.899999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5,
+          "maxMs": 6.300000071525574,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.399999976158142,
+          "p95Ms": 1.600000023841858,
+          "maxMs": 1.7000000476837158,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.3000000715255737,
+          "samples": 302
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.200000047684,
+        "frames": 301,
+        "fullFrames": 302,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 9933
+        },
+        "final": {
+          "frames": 10235
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 0,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2747,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.5999999046325684,
+          "packCpuMs": 1.5,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20.100000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.7146960000000036,
+        "ScriptDuration": 0.0013170000000000126,
+        "LayoutDuration": 0.007228000000000012,
+        "RecalcStyleDuration": 0.006180000000000074,
+        "LayoutCount": 77
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.399999976158142,
+          "p95Ms": 5.700000047683716,
+          "maxMs": 6,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.899999976158142,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 5.400000095367432,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.5,
+          "maxMs": 0.6000000238418579,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.299999952316,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 122,
+          "draws": 121,
+          "uploads": 121,
+          "uploadBytes": 19584016,
+          "changedCells": 858,
+          "fullUploads": 120,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 423,
+          "draws": 421,
+          "uploads": 468,
+          "uploadBytes": 68055264,
+          "changedCells": 1777,
+          "fullUploads": 417,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 1,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 424,
+          "draws": 422,
+          "uploads": 469,
+          "uploadBytes": 68218464,
+          "changedCells": 2747,
+          "fullUploads": 418,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.7168429999999972,
+        "ScriptDuration": 0.0042240000000000055,
+        "LayoutDuration": 0.007280999999999871,
+        "RecalcStyleDuration": 0.006228999999999818,
+        "LayoutCount": 78
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.399999976158142,
+          "p95Ms": 5.799999952316284,
+          "maxMs": 6.300000071525574,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.899999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 5.600000023841858,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.79999999998836,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.7000000476837158,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.799999952316,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 436,
+          "draws": 433,
+          "uploads": 480,
+          "uploadBytes": 69850480,
+          "changedCells": 635,
+          "fullUploads": 428,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 737,
+          "draws": 733,
+          "uploads": 827,
+          "uploadBytes": 118321728,
+          "changedCells": 1777,
+          "fullUploads": 725,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 1,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 10974
+        }
+      },
+      "switchMs": 6.600000023841858,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 2.622731999999999,
+        "ScriptDuration": 0.003838999999999926,
+        "LayoutDuration": 0.27130699999999974,
+        "RecalcStyleDuration": 0.1465939999999999,
+        "LayoutCount": 300
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 6.800000071525574,
+          "p95Ms": 7.600000023841858,
+          "maxMs": 9.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 6.5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.399999976158142,
+          "p95Ms": 1.600000023841858,
+          "maxMs": 1.7000000476837158,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.2999999523162842,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.700000047684,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 10986
+        },
+        "final": {
+          "frames": 11287
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 2,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 11288
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 2.621907,
+        "ScriptDuration": 0.003769999999999829,
+        "LayoutDuration": 0.2703150000000001,
+        "RecalcStyleDuration": 0.1465679999999998,
+        "LayoutCount": 300
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 6.899999976158142,
+          "p95Ms": 7.700000047683716,
+          "maxMs": 9.399999976158142,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 6.600000023841858,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.399999976158142,
+          "p95Ms": 1.600000023841858,
+          "maxMs": 1.7000000476837158,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.3000000715255737,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5014.100000023842,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 11301
+        },
+        "final": {
+          "frames": 11602
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 2,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2747,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.5,
+          "packCpuMs": 1.5,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 20.600000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.7163380000000004,
+        "ScriptDuration": 0.0042560000000000375,
+        "LayoutDuration": 0.007438000000000056,
+        "RecalcStyleDuration": 0.006352000000000135,
+        "LayoutCount": 79
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.400000095367432,
+          "p95Ms": 5.800000071525574,
+          "maxMs": 6.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.899999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 5.399999976158142,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.5999999046325684,
+          "maxMs": 0.6999999284744263,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5014.600000023842,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 13,
+          "uploads": 13,
+          "uploadBytes": 1958416,
+          "changedCells": 635,
+          "fullUploads": 12,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 313,
+          "uploads": 360,
+          "uploadBytes": 50429664,
+          "changedCells": 1777,
+          "fullUploads": 309,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.2999999523162842,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 3,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 11919
+        }
+      },
+      "switchMs": 6.800000071525574,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 2.630176999999996,
+        "ScriptDuration": 0.003910999999999998,
+        "LayoutDuration": 0.27087700000000003,
+        "RecalcStyleDuration": 0.1474660000000001,
+        "LayoutCount": 300
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 6.899999976158142,
+          "p95Ms": 7.700000047683716,
+          "maxMs": 9.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 6.5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.399999976158142,
+          "p95Ms": 1.600000023841858,
+          "maxMs": 1.7000000476837158,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.2000000476837158,
+          "maxMs": 1.2000000476837158,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.600000023842,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 11931
+        },
+        "final": {
+          "frames": 12232
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 3,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 2747,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.399999976158142,
+          "packCpuMs": 1.399999976158142,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 24.100000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.7172419999999988,
+        "ScriptDuration": 0.00437299999999996,
+        "LayoutDuration": 0.007314000000000043,
+        "RecalcStyleDuration": 0.006221000000000032,
+        "LayoutCount": 78
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.399999976158142,
+          "p95Ms": 5.800000071525574,
+          "maxMs": 6.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.899999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 5.399999976158142,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.6000000238418579,
+          "maxMs": 0.6999999284744263,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5015.700000047684,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 14,
+          "draws": 13,
+          "uploads": 13,
+          "uploadBytes": 1958416,
+          "changedCells": 635,
+          "fullUploads": 12,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.2999999523162842,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 313,
+          "uploads": 360,
+          "uploadBytes": 50429664,
+          "changedCells": 1777,
+          "fullUploads": 309,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.6000000238418579,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 4,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 316,
+          "draws": 314,
+          "uploads": 361,
+          "uploadBytes": 50592864,
+          "changedCells": 2747,
+          "fullUploads": 310,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0.10000002384185791,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "metrics": {
+        "TaskDuration": 1.7147249999999943,
+        "ScriptDuration": 0.0040080000000000116,
+        "LayoutDuration": 0.007287999999999961,
+        "RecalcStyleDuration": 0.0062509999999997845,
+        "LayoutCount": 78
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 5.399999976158142,
+          "p95Ms": 5.799999952316284,
+          "maxMs": 6.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.899999976158142,
+          "p95Ms": 5.200000047683716,
+          "maxMs": 5.700000047683716,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.20000004768371582,
+          "maxMs": 0.30000007152557373,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0.09999990463256836,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.5,
+          "p95Ms": 0.5,
+          "maxMs": 0.6000000238418579,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5013.300000071526,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 328,
+          "draws": 325,
+          "uploads": 372,
+          "uploadBytes": 52224880,
+          "changedCells": 635,
+          "fullUploads": 320,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 629,
+          "draws": 625,
+          "uploads": 719,
+          "uploadBytes": 100696128,
+          "changedCells": 1777,
+          "fullUploads": 617,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.5,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 4.699999928474426,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "drawing",
+      "preset": "default",
+      "round": 4,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 12863
+        }
+      },
+      "switchMs": 7.200000047683716,
+      "gpuRenderer": null,
+      "metrics": {
+        "TaskDuration": 2.629302999999993,
+        "ScriptDuration": 0.003855000000000164,
+        "LayoutDuration": 0.27191699999999974,
+        "RecalcStyleDuration": 0.1473819999999999,
+        "LayoutCount": 300
+      },
+      "measurement": {
+        "cpu": {
+          "medianMs": 6.899999976158142,
+          "p95Ms": 7.699999928474426,
+          "maxMs": 9.199999928474426,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 6.599999904632568,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 1.4000000953674316,
+          "p95Ms": 1.600000023841858,
+          "maxMs": 1.8000000715255737,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.699999999982538,
+          "p95Ms": 16.70000000001164,
+          "maxMs": 16.800000000017462,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.3000000715255737,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5014,
+        "frames": 301,
+        "fullFrames": 301,
+        "pointerFrames": 0,
+        "initial": {
+          "frames": 12875
+        },
+        "final": {
+          "frames": 13176
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 0,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 6
+        }
+      },
+      "switchMs": 9.5,
+      "gpuRenderer": null,
+      "measurement": {
+        "cpu": {
+          "medianMs": 28.899999976158142,
+          "p95Ms": 38.89999997615814,
+          "maxMs": 49.5,
+          "samples": 98
+        },
+        "compose": {
+          "medianMs": 3.600000023841858,
+          "p95Ms": 4.5,
+          "maxMs": 7.399999976158142,
+          "samples": 98
+        },
+        "layout": {
+          "medianMs": 14.600000023841858,
+          "p95Ms": 18.300000071525574,
+          "maxMs": 22.100000023841858,
+          "samples": 98
+        },
+        "model": {
+          "medianMs": 8.399999976158142,
+          "p95Ms": 13.200000047683716,
+          "maxMs": 15.099999904632568,
+          "samples": 98
+        },
+        "intervals": {
+          "medianMs": 50,
+          "p95Ms": 66.70000000000073,
+          "maxMs": 83.29999999999927,
+          "samples": 97
+        },
+        "renderer": {
+          "medianMs": 10,
+          "p95Ms": 15.899999976158142,
+          "maxMs": 18.5,
+          "samples": 98
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5031,
+        "frames": 98,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 126
+        },
+        "final": {
+          "frames": 224
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 97,
+        "over50MsIntervals": 23
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 0,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 7769,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 2.200000047683716,
+          "packCpuMs": 2.100000023841858,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 24.100000023841858,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5,
+          "maxMs": 7,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.9000000953674316,
+          "maxMs": 6.099999904632568,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 8.199999928474426,
+          "p95Ms": 9,
+          "maxMs": 14.799999952316284,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999891,
+          "p95Ms": 16.700000000000728,
+          "maxMs": 16.80000000000109,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.9000000953674316,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.8000000715255737,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5016,
+        "frames": 301,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 122,
+          "draws": 122,
+          "uploads": 122,
+          "uploadBytes": 19910400,
+          "changedCells": 4771,
+          "fullUploads": 122,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 0.9000000953674316,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 423,
+          "draws": 423,
+          "uploads": 423,
+          "uploadBytes": 69033600,
+          "changedCells": 6209,
+          "fullUploads": 423,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 0.9000000953674316,
+          "submitCpuMs": 0.09999990463256836,
+          "atlasBuildCpuMs": 4.899999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 120,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 1,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 649
+        }
+      },
+      "switchMs": 13.899999976158142,
+      "gpuRenderer": null,
+      "measurement": {
+        "cpu": {
+          "medianMs": 29,
+          "p95Ms": 38.800000071525574,
+          "maxMs": 49.39999997615814,
+          "samples": 97
+        },
+        "compose": {
+          "medianMs": 3.600000023841858,
+          "p95Ms": 4.700000047683716,
+          "maxMs": 6,
+          "samples": 97
+        },
+        "layout": {
+          "medianMs": 15,
+          "p95Ms": 19.300000071525574,
+          "maxMs": 21.700000047683716,
+          "samples": 97
+        },
+        "model": {
+          "medianMs": 8.300000071525574,
+          "p95Ms": 10.099999904632568,
+          "maxMs": 13.100000023841858,
+          "samples": 97
+        },
+        "intervals": {
+          "medianMs": 50,
+          "p95Ms": 66.70000000000073,
+          "maxMs": 66.80000000000291,
+          "samples": 96
+        },
+        "renderer": {
+          "medianMs": 10.100000023841858,
+          "p95Ms": 11.800000071525574,
+          "maxMs": 12.299999952316284,
+          "samples": 97
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5017.700000047684,
+        "frames": 97,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 661
+        },
+        "final": {
+          "frames": 758
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 96,
+        "over50MsIntervals": 30
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 1,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 7787,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 2.100000023841858,
+          "packCpuMs": 2.100000023841858,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 22.700000047683716,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.300000071525574,
+          "p95Ms": 5,
+          "maxMs": 5.300000071525574,
+          "samples": 300
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.700000047683716,
+          "maxMs": 4.200000047683716,
+          "samples": 300
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 300
+        },
+        "model": {
+          "medianMs": 8,
+          "p95Ms": 8.899999976158142,
+          "maxMs": 9.699999928474426,
+          "samples": 300
+        },
+        "intervals": {
+          "medianMs": 16.700000000000728,
+          "p95Ms": 16.799999999999272,
+          "maxMs": 16.80000000000291,
+          "samples": 299
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.5,
+          "maxMs": 1.8000000715255737,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5002,
+        "frames": 300,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 14,
+          "draws": 14,
+          "uploads": 14,
+          "uploadBytes": 2284800,
+          "changedCells": 5621,
+          "fullUploads": 14,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.100000023841858,
+          "packCpuMs": 1,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 314,
+          "draws": 314,
+          "uploads": 314,
+          "uploadBytes": 51244800,
+          "changedCells": 6262,
+          "fullUploads": 314,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 1,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 2,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 315,
+          "draws": 315,
+          "uploads": 315,
+          "uploadBytes": 51408000,
+          "changedCells": 7832,
+          "fullUploads": 315,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.100000023841858,
+          "packCpuMs": 1,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5.100000023841858,
+          "maxMs": 6.100000023841858,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 4,
+          "maxMs": 5,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 8.099999904632568,
+          "p95Ms": 9.100000023841858,
+          "maxMs": 10.199999928474426,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999995634,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 0.9000000953674316,
+          "p95Ms": 1.100000023841858,
+          "maxMs": 1.600000023841858,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5016.599999904633,
+        "frames": 301,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 327,
+          "draws": 327,
+          "uploads": 327,
+          "uploadBytes": 53366400,
+          "changedCells": 5621,
+          "fullUploads": 327,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 0.8999999761581421,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 628,
+          "draws": 628,
+          "uploads": 628,
+          "uploadBytes": 102489600,
+          "changedCells": 6209,
+          "fullUploads": 628,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 1,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.800000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 2,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 1389
+        }
+      },
+      "switchMs": 17.59999990463257,
+      "gpuRenderer": null,
+      "measurement": {
+        "cpu": {
+          "medianMs": 29.100000023841858,
+          "p95Ms": 38.300000071525574,
+          "maxMs": 47.300000071525574,
+          "samples": 97
+        },
+        "compose": {
+          "medianMs": 3.600000023841858,
+          "p95Ms": 4.700000047683716,
+          "maxMs": 5.399999976158142,
+          "samples": 97
+        },
+        "layout": {
+          "medianMs": 14.800000071525574,
+          "p95Ms": 19.300000071525574,
+          "maxMs": 22.199999928474426,
+          "samples": 97
+        },
+        "model": {
+          "medianMs": 8.300000071525574,
+          "p95Ms": 9.799999952316284,
+          "maxMs": 10.600000023841858,
+          "samples": 97
+        },
+        "intervals": {
+          "medianMs": 50,
+          "p95Ms": 66.69999999999709,
+          "maxMs": 83.30000000000291,
+          "samples": 96
+        },
+        "renderer": {
+          "medianMs": 10.100000023841858,
+          "p95Ms": 12,
+          "maxMs": 17.299999952316284,
+          "samples": 97
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5008.800000071526,
+        "frames": 97,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 1401
+        },
+        "final": {
+          "frames": 1498
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 96,
+        "over50MsIntervals": 28
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 3,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 7787,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 2.200000047683716,
+          "packCpuMs": 2.100000023841858,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 22,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 4.899999976158142,
+          "maxMs": 5.399999976158142,
+          "samples": 300
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.799999952316284,
+          "maxMs": 4.299999952316284,
+          "samples": 300
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 300
+        },
+        "model": {
+          "medianMs": 8,
+          "p95Ms": 9.099999904632568,
+          "maxMs": 10.5,
+          "samples": 300
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.700000000004366,
+          "maxMs": 16.80000000000291,
+          "samples": 299
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.1999999284744263,
+          "maxMs": 1.5999999046325684,
+          "samples": 300
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5001.600000023842,
+        "frames": 300,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 14,
+          "draws": 14,
+          "uploads": 14,
+          "uploadBytes": 2284800,
+          "changedCells": 5621,
+          "fullUploads": 14,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.100000023841858,
+          "packCpuMs": 1,
+          "submitCpuMs": 0.10000002384185791,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 314,
+          "draws": 314,
+          "uploads": 314,
+          "uploadBytes": 51244800,
+          "changedCells": 6262,
+          "fullUploads": 314,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1.100000023841858,
+          "packCpuMs": 1.100000023841858,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 3,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 1815
+        }
+      },
+      "switchMs": 18,
+      "gpuRenderer": null,
+      "measurement": {
+        "cpu": {
+          "medianMs": 28.899999976158142,
+          "p95Ms": 36.40000009536743,
+          "maxMs": 43.39999997615814,
+          "samples": 98
+        },
+        "compose": {
+          "medianMs": 3.600000023841858,
+          "p95Ms": 4.699999928474426,
+          "maxMs": 5.700000047683716,
+          "samples": 98
+        },
+        "layout": {
+          "medianMs": 14.5,
+          "p95Ms": 18.5,
+          "maxMs": 23.100000023841858,
+          "samples": 98
+        },
+        "model": {
+          "medianMs": 8.399999976158142,
+          "p95Ms": 14.199999928474426,
+          "maxMs": 23.90000009536743,
+          "samples": 98
+        },
+        "intervals": {
+          "medianMs": 50,
+          "p95Ms": 66.70000000000437,
+          "maxMs": 66.80000000000291,
+          "samples": 97
+        },
+        "renderer": {
+          "medianMs": 10.199999928474426,
+          "p95Ms": 12.100000023841858,
+          "maxMs": 23.300000071525574,
+          "samples": 98
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5034.099999904633,
+        "frames": 98,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 1827
+        },
+        "final": {
+          "frames": 1925
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 97,
+        "over50MsIntervals": 27
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 4,
+      "backend": "html",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 1926
+        }
+      },
+      "switchMs": 0,
+      "gpuRenderer": null,
+      "measurement": {
+        "cpu": {
+          "medianMs": 29.100000023841858,
+          "p95Ms": 38.89999997615814,
+          "maxMs": 41.799999952316284,
+          "samples": 97
+        },
+        "compose": {
+          "medianMs": 3.600000023841858,
+          "p95Ms": 4.700000047683716,
+          "maxMs": 5,
+          "samples": 97
+        },
+        "layout": {
+          "medianMs": 14.699999928474426,
+          "p95Ms": 19.300000071525574,
+          "maxMs": 21.799999952316284,
+          "samples": 97
+        },
+        "model": {
+          "medianMs": 8.399999976158142,
+          "p95Ms": 9.699999928474426,
+          "maxMs": 25.100000023841858,
+          "samples": 97
+        },
+        "intervals": {
+          "medianMs": 50,
+          "p95Ms": 66.70000000000437,
+          "maxMs": 83.40000000000146,
+          "samples": 96
+        },
+        "renderer": {
+          "medianMs": 10,
+          "p95Ms": 12.5,
+          "maxMs": 20.799999952316284,
+          "samples": 97
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5024.100000023842,
+        "frames": 97,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 1938
+        },
+        "final": {
+          "frames": 2035
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 96,
+        "over50MsIntervals": 29
+      }
+    },
+    {
+      "view": {
+        "width": 1920,
+        "height": 1080,
+        "dpr": 2
+      },
+      "workload": "automata",
+      "preset": "default",
+      "round": 4,
+      "backend": "webgl2",
+      "grid": [
+        200,
+        51
+      ],
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 1,
+        "bloomRadius": 8,
+        "bloomThreshold": 0.25,
+        "bloomMethod": "svg"
+      },
+      "font": {
+        "font": "ibm-plex-mono",
+        "size": 16,
+        "weight": 300
+      },
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 2,
+          "uploads": 2,
+          "uploadBytes": 326400,
+          "changedCells": 7787,
+          "fullUploads": 2,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 2.100000023841858,
+          "packCpuMs": 2,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 6.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      },
+      "switchMs": 26.899999976158142,
+      "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "measurement": {
+        "cpu": {
+          "medianMs": 4.399999976158142,
+          "p95Ms": 5,
+          "maxMs": 5.300000071525574,
+          "samples": 301
+        },
+        "compose": {
+          "medianMs": 3.399999976158142,
+          "p95Ms": 3.700000047683716,
+          "maxMs": 4.299999952316284,
+          "samples": 301
+        },
+        "layout": {
+          "medianMs": 0,
+          "p95Ms": 0.10000002384185791,
+          "maxMs": 0.10000002384185791,
+          "samples": 301
+        },
+        "model": {
+          "medianMs": 8,
+          "p95Ms": 8.700000047683716,
+          "maxMs": 9.799999952316284,
+          "samples": 301
+        },
+        "intervals": {
+          "medianMs": 16.69999999999709,
+          "p95Ms": 16.799999999995634,
+          "maxMs": 16.80000000000291,
+          "samples": 300
+        },
+        "renderer": {
+          "medianMs": 1,
+          "p95Ms": 1.399999976158142,
+          "maxMs": 1.7999999523162842,
+          "samples": 301
+        },
+        "eventAge": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "handlers": {
+          "medianMs": 0,
+          "p95Ms": 0,
+          "maxMs": 0,
+          "samples": 0
+        },
+        "wallMs": 5017.300000071526,
+        "frames": 301,
+        "fullFrames": null,
+        "pointerFrames": null,
+        "initial": {
+          "frames": 14,
+          "draws": 14,
+          "uploads": 14,
+          "uploadBytes": 2284800,
+          "changedCells": 5621,
+          "fullUploads": 14,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 0.8999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 6.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "final": {
+          "frames": 315,
+          "draws": 315,
+          "uploads": 315,
+          "uploadBytes": 51408000,
+          "changedCells": 6209,
+          "fullUploads": 315,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 1,
+          "packCpuMs": 1,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 6.300000071525574,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        },
+        "warmFrames": 12,
+        "over25MsIntervals": 0,
+        "over50MsIntervals": 0
+      }
+    }
+  ],
+  "errors": []
+}

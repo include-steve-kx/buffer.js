@@ -78,12 +78,10 @@ function drawLineSegments(v1, v2, c1, c2) { // expect screen space positions (x,
         let v = result.indices[i];
         buffer.set(v.x, v.y, result.symbol, c1); // todo Steve: interpolate the color
     }
-    buffer.draw();
 }
 function drawAtCoord(v, customText, customColor) { // expect screen-space positions (x, y)
     if (customText === undefined) return;
     let s = new Shape(`${customText}`, customColor);
     let v_buffer = screenToBufferSpace(v);
     buffer.addShape(v_buffer.x, v_buffer.y, s);
-    buffer.draw();
 }

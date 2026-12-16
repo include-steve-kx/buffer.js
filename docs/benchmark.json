@@ -1,0 +1,24 @@
+{
+  "method": "Installed headless Chrome. 200 x 60 uniform-style non-space characters. Six warmup frames; thirty measured frames per renderer. Includes CPU authoring, DOM update and forced layout; excludes presentation timing. Original implementation loaded from commit cc06b71. This is a fixture comparison, not a universal frame-rate claim.",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "cases": [
+    {
+      "name": "original",
+      "cells": 12000,
+      "spans": 12000,
+      "medianMs": 22,
+      "p95Ms": 30.5,
+      "idleLineWrites": 60,
+      "samples": 30
+    },
+    {
+      "name": "optimized",
+      "cells": 12000,
+      "spans": 120,
+      "medianMs": 1.2999999523162842,
+      "p95Ms": 1.600000023841858,
+      "idleLineWrites": 0,
+      "samples": 30
+    }
+  ]
+}

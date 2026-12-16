@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-29",
+  "cpu": "Apple M1 Max",
+  "method": "Production bundle in installed headless Chrome, one clean browser context per viewport. Six warmups and thirty samples per fixture. CPU composition, DOM update and forced layout; excludes paint/presentation, asynchronous worker execution and refresh-rate claims. XYZ advances a paused scene by 1/30 second per frame. Genie samples six windows over 0-475ms of a 480ms transition. Open/close includes window allocation and disposal. Static desktop measures repeated unchanged composition, not scheduler wake frequency.",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "characterSize": 16,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "name": "static desktop",
+          "cells": [
+            150,
+            45
+          ],
+          "spans": 215,
+          "medianMs": 1.600000023841858,
+          "p95Ms": 1.9000000953674316,
+          "samples": 30,
+          "medianLineWrites": 0
+        },
+        {
+          "name": "XYZ effect",
+          "cells": [
+            150,
+            45
+          ],
+          "spans": 374,
+          "medianMs": 3.899999976158142,
+          "p95Ms": 4.600000023841858,
+          "samples": 30,
+          "medianLineWrites": 14
+        },
+        {
+          "name": "six-window Genie",
+          "cells": [
+            150,
+            45
+          ],
+          "spans": 105,
+          "medianMs": 3.899999976158142,
+          "p95Ms": 5.300000071525574,
+          "samples": 30,
+          "medianLineWrites": 19
+        },
+        {
+          "name": "open and close",
+          "cells": [
+            150,
+            45
+          ],
+          "spans": 163,
+          "medianMs": 1.5999999046325684,
+          "p95Ms": 2.3000000715255737,
+          "samples": 30,
+          "medianLineWrites": 0
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "characterSize": 24,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "results": [
+        {
+          "name": "static desktop",
+          "cells": [
+            27,
+            27
+          ],
+          "spans": 82,
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 0.7000000476837158,
+          "samples": 30,
+          "medianLineWrites": 0
+        },
+        {
+          "name": "XYZ effect",
+          "cells": [
+            27,
+            27
+          ],
+          "spans": 166,
+          "medianMs": 0.6000000238418579,
+          "p95Ms": 1,
+          "samples": 30,
+          "medianLineWrites": 1
+        },
+        {
+          "name": "six-window Genie",
+          "cells": [
+            27,
+            27
+          ],
+          "spans": 69,
+          "medianMs": 1.3000000715255737,
+          "p95Ms": 1.6999999284744263,
+          "samples": 30,
+          "medianLineWrites": 8
+        },
+        {
+          "name": "open and close",
+          "cells": [
+            27,
+            27
+          ],
+          "spans": 77,
+          "medianMs": 0.3999999761581421,
+          "p95Ms": 1.2000000476837158,
+          "samples": 30,
+          "medianLineWrites": 0
+        }
+      ]
+    }
+  ]
+}

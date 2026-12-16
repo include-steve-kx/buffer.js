@@ -1,0 +1,53 @@
+{
+  "base": "http://127.0.0.1:5181",
+  "results": [
+    {
+      "browser": "Chrome",
+      "computer": {
+        "cells": [
+          150,
+          45
+        ],
+        "jobs": [
+          "running",
+          "running",
+          "completed"
+        ],
+        "nativeSurfaces": 0
+      },
+      "utilities": "Calculator, Graph, Launcher, clock popover, Music",
+      "liveAudio": {
+        "source": "NTS 1",
+        "playback": "Playing",
+        "directoryResults": 12
+      },
+      "playground": "loaded",
+      "classic": "rendered",
+      "errors": []
+    },
+    {
+      "browser": "WebKit",
+      "computer": {
+        "cells": [
+          150,
+          45
+        ],
+        "jobs": [
+          "running",
+          "running",
+          "completed"
+        ],
+        "nativeSurfaces": 0
+      },
+      "utilities": "Calculator, Graph, Launcher, clock popover, Music",
+      "liveAudio": {
+        "source": "NTS 1",
+        "playback": "Playing",
+        "directoryResults": 12
+      },
+      "playground": "loaded",
+      "classic": "rendered",
+      "errors": []
+    }
+  ]
+}

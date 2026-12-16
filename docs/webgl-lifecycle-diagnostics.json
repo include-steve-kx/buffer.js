@@ -1,0 +1,421 @@
+{
+  "date": "2026-12-03T08:59:41.180Z",
+  "sourceCommit": "ee15bfb62a2fca0b1e6ea42bd3b9320f6c75bc07",
+  "browser": "158.0.8127.89",
+  "base": "http://127.0.0.1:5186",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "dpr": 2,
+  "switches": [
+    {
+      "round": 0,
+      "backend": "html",
+      "ms": 14.5,
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 41
+        }
+      }
+    },
+    {
+      "round": 0,
+      "backend": "webgl2",
+      "ms": 20.699999928474426,
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 1,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.2999999523162842,
+          "packCpuMs": 0.2999999523162842,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 3.799999952316284,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      }
+    },
+    {
+      "round": 1,
+      "backend": "html",
+      "ms": 17.5,
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 46
+        }
+      }
+    },
+    {
+      "round": 1,
+      "backend": "webgl2",
+      "ms": 20.899999976158142,
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 1,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 3.399999976158142,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      }
+    },
+    {
+      "round": 2,
+      "backend": "html",
+      "ms": 15.399999976158142,
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 51
+        }
+      }
+    },
+    {
+      "round": 2,
+      "backend": "webgl2",
+      "ms": 18.699999928474426,
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 1,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 2.8000000715255737,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      }
+    },
+    {
+      "round": 3,
+      "backend": "html",
+      "ms": 15.800000071525574,
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 56
+        }
+      }
+    },
+    {
+      "round": 3,
+      "backend": "webgl2",
+      "ms": 22.700000047683716,
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 1,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.3999999761581421,
+          "packCpuMs": 0.3999999761581421,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 5.100000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      }
+    },
+    {
+      "round": 4,
+      "backend": "html",
+      "ms": 15.299999952316284,
+      "info": {
+        "requested": "html",
+        "effective": "html",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 61
+        }
+      }
+    },
+    {
+      "round": 4,
+      "backend": "webgl2",
+      "ms": 19.399999976158142,
+      "info": {
+        "requested": "webgl2",
+        "effective": "webgl2",
+        "ready": true,
+        "fallbackReason": "",
+        "diagnostics": {
+          "frames": 2,
+          "draws": 1,
+          "uploads": 1,
+          "uploadBytes": 163200,
+          "changedCells": 0,
+          "fullUploads": 1,
+          "atlasBuilds": 1,
+          "reallocations": 5,
+          "rendererCpuMs": 0.30000007152557373,
+          "packCpuMs": 0.30000007152557373,
+          "submitCpuMs": 0,
+          "atlasBuildCpuMs": 3.600000023841858,
+          "memoryBytes": 104021376,
+          "glyphs": 254,
+          "glowFormat": "RGBA16F",
+          "gpuTimingSupported": true
+        }
+      }
+    }
+  ],
+  "fonts": [
+    {
+      "backend": "html",
+      "round": 0,
+      "font": "iosevka-fixed",
+      "ms": 11.800000071525574
+    },
+    {
+      "backend": "html",
+      "round": 0,
+      "font": "victor-mono-italic",
+      "ms": 14.699999928474426
+    },
+    {
+      "backend": "html",
+      "round": 0,
+      "font": "ibm-plex-mono",
+      "ms": 10.700000047683716
+    },
+    {
+      "backend": "html",
+      "round": 1,
+      "font": "iosevka-fixed",
+      "ms": 10.699999928474426
+    },
+    {
+      "backend": "html",
+      "round": 1,
+      "font": "victor-mono-italic",
+      "ms": 10.200000047683716
+    },
+    {
+      "backend": "html",
+      "round": 1,
+      "font": "ibm-plex-mono",
+      "ms": 9.899999976158142
+    },
+    {
+      "backend": "html",
+      "round": 2,
+      "font": "iosevka-fixed",
+      "ms": 10.399999976158142
+    },
+    {
+      "backend": "html",
+      "round": 2,
+      "font": "victor-mono-italic",
+      "ms": 9.5
+    },
+    {
+      "backend": "html",
+      "round": 2,
+      "font": "ibm-plex-mono",
+      "ms": 9.200000047683716
+    },
+    {
+      "backend": "html",
+      "round": 3,
+      "font": "iosevka-fixed",
+      "ms": 9.799999952316284
+    },
+    {
+      "backend": "html",
+      "round": 3,
+      "font": "victor-mono-italic",
+      "ms": 13.800000071525574
+    },
+    {
+      "backend": "html",
+      "round": 3,
+      "font": "ibm-plex-mono",
+      "ms": 9.899999976158142
+    },
+    {
+      "backend": "html",
+      "round": 4,
+      "font": "iosevka-fixed",
+      "ms": 9.700000047683716
+    },
+    {
+      "backend": "html",
+      "round": 4,
+      "font": "victor-mono-italic",
+      "ms": 9.799999952316284
+    },
+    {
+      "backend": "html",
+      "round": 4,
+      "font": "ibm-plex-mono",
+      "ms": 9.399999976158142
+    },
+    {
+      "backend": "webgl2",
+      "round": 0,
+      "font": "iosevka-fixed",
+      "ms": 10.199999928474426
+    },
+    {
+      "backend": "webgl2",
+      "round": 0,
+      "font": "victor-mono-italic",
+      "ms": 7.600000023841858
+    },
+    {
+      "backend": "webgl2",
+      "round": 0,
+      "font": "ibm-plex-mono",
+      "ms": 7.299999952316284
+    },
+    {
+      "backend": "webgl2",
+      "round": 1,
+      "font": "iosevka-fixed",
+      "ms": 7.5
+    },
+    {
+      "backend": "webgl2",
+      "round": 1,
+      "font": "victor-mono-italic",
+      "ms": 7.700000047683716
+    },
+    {
+      "backend": "webgl2",
+      "round": 1,
+      "font": "ibm-plex-mono",
+      "ms": 6.5
+    },
+    {
+      "backend": "webgl2",
+      "round": 2,
+      "font": "iosevka-fixed",
+      "ms": 7.299999952316284
+    },
+    {
+      "backend": "webgl2",
+      "round": 2,
+      "font": "victor-mono-italic",
+      "ms": 7.400000095367432
+    },
+    {
+      "backend": "webgl2",
+      "round": 2,
+      "font": "ibm-plex-mono",
+      "ms": 8.299999952316284
+    },
+    {
+      "backend": "webgl2",
+      "round": 3,
+      "font": "iosevka-fixed",
+      "ms": 7
+    },
+    {
+      "backend": "webgl2",
+      "round": 3,
+      "font": "victor-mono-italic",
+      "ms": 6.899999976158142
+    },
+    {
+      "backend": "webgl2",
+      "round": 3,
+      "font": "ibm-plex-mono",
+      "ms": 6.600000023841858
+    },
+    {
+      "backend": "webgl2",
+      "round": 4,
+      "font": "iosevka-fixed",
+      "ms": 7.100000023841858
+    },
+    {
+      "backend": "webgl2",
+      "round": 4,
+      "font": "victor-mono-italic",
+      "ms": 8.5
+    },
+    {
+      "backend": "webgl2",
+      "round": 4,
+      "font": "ibm-plex-mono",
+      "ms": 6.899999976158142
+    }
+  ],
+  "grid": [
+    200,
+    51
+  ],
+  "framebuffer": [
+    3840,
+    2160
+  ],
+  "error": 0,
+  "errors": [],
+  "note": "Warm API completion times with five actual transitions to each backend. Font assets/metrics are already cached. Includes resource preparation and synchronous submission, not physical input-to-photon latency. No timing runs or captures run concurrently."
+}

@@ -1,0 +1,431 @@
+{
+  "date": "2026-12-02T22:47:22.133Z",
+  "hardware": "Apple M1 Max",
+  "method": "Installed headless Chrome, production bundle, maximized XYZ-axis scene. Each case keeps the captured LED/scanline/vignette/fisheye defaults and changes only bloom. Fifteen warmup and sixty measured rAF callbacks. CPU includes explicit composition, DOM update and forced layout, excluding asynchronous raster/compositing/GPU completion. rAF intervals observe scheduling pressure, not GPU duration, physical display FPS or native-browser latency. No concurrent capture/regression process. No source readback; no lens/filter rebuild is expected during measured frames.",
+  "cases": [
+    {
+      "name": "without bloom",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.600000023841858,
+        "p95Ms": 6.399999976158142,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.799999999999955,
+        "samples": 60
+      },
+      "setupMs": 0.19999992847442627,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": false,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "default bloom",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.5,
+        "p95Ms": 5.899999976158142,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.700000000000273,
+        "samples": 60
+      },
+      "setupMs": 0.30000007152557373,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "wide glow",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        1920,
+        1080
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.599999904632568,
+        "p95Ms": 6,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.800000000000182,
+        "samples": 60
+      },
+      "setupMs": 0.19999992847442627,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.75,
+        "bloomRadius": 6,
+        "bloomThreshold": 0.25
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "without bloom",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 18.800000071525574,
+        "p95Ms": 20.199999928474426,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000045,
+        "p95Ms": 33.40000000000009,
+        "samples": 60
+      },
+      "setupMs": 0.20000004768371582,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": false,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "default bloom",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 18.40000009536743,
+        "p95Ms": 19.399999976158142,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.700000000000273,
+        "p95Ms": 33.40000000000009,
+        "samples": 60
+      },
+      "setupMs": 0.30000007152557373,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "wide glow",
+      "cssViewport": [
+        3840,
+        2160
+      ],
+      "dpr": 1,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        400,
+        102
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 18,
+        "p95Ms": 19.300000071525574,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 33.399999999999636,
+        "samples": 60
+      },
+      "setupMs": 0.6000000238418579,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.75,
+        "bloomRadius": 6,
+        "bloomThreshold": 0.25
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "without bloom",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.600000023841858,
+        "p95Ms": 6.099999904632568,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.799999999999955,
+        "samples": 60
+      },
+      "setupMs": 0.40000009536743164,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": false,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "default bloom",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.5,
+        "p95Ms": 5.900000095367432,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.700000000000273,
+        "samples": 60
+      },
+      "setupMs": 0.30000007152557373,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.25,
+        "bloomRadius": 2,
+        "bloomThreshold": 0.5
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "wide glow",
+      "cssViewport": [
+        1920,
+        1080
+      ],
+      "dpr": 2,
+      "framebuffer": [
+        3840,
+        2160
+      ],
+      "grid": [
+        200,
+        51
+      ],
+      "cpuComposeDomLayout": {
+        "medianMs": 5.599999904632568,
+        "p95Ms": 6.299999952316284,
+        "samples": 60
+      },
+      "observedRafInterval": {
+        "medianMs": 16.699999999999818,
+        "p95Ms": 16.700000000000728,
+        "samples": 60
+      },
+      "setupMs": 0.10000002384185791,
+      "mapBuildsDuringFrames": 0,
+      "filterBuildsDuringFrames": 0,
+      "settings": {
+        "enabled": true,
+        "led": true,
+        "ledStrength": 0.12,
+        "ledPitch": 5,
+        "scanlines": true,
+        "scanlineStrength": 0.08,
+        "scanlinePitch": 8,
+        "vignette": true,
+        "vignetteStrength": 0.3,
+        "fisheye": true,
+        "fisheyeStrength": 0.08,
+        "bloom": true,
+        "bloomStrength": 0.75,
+        "bloomRadius": 6,
+        "bloomThreshold": 0.25
+      },
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+    }
+  ],
+  "errors": []
+}

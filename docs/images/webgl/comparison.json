@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-03T07:28:47.463Z",
+  "sourceCommit": "fad758ba86a6fccf4b7eee25148885118d0c430e",
+  "browser": "158.0.8127.89",
+  "base": "http://127.0.0.1:5186",
+  "viewport": [
+    1001,
+    777
+  ],
+  "dpr": 2,
+  "results": [
+    {
+      "preset": "off",
+      "meanAbsoluteChannelDifference": 1.294318615747187,
+      "pixelsDifferingByMoreThan4": 0.032104960676389245,
+      "maxChannelDifference": 184
+    },
+    {
+      "preset": "original",
+      "meanAbsoluteChannelDifference": 1.8565031065031066,
+      "pixelsDifferingByMoreThan4": 0.07462839605696749,
+      "maxChannelDifference": 182
+    },
+    {
+      "preset": "soft",
+      "meanAbsoluteChannelDifference": 1.2713485570628429,
+      "pixelsDifferingByMoreThan4": 0.08015375872518729,
+      "maxChannelDifference": 142
+    }
+  ],
+  "fontMetrics": [
+    {
+      "font": "ibm-plex-mono",
+      "geometry": {
+        "x": 26.5,
+        "y": 66.5,
+        "width": 12,
+        "height": 26,
+        "dpr": 2,
+        "baseline": 20,
+        "atlasAscent": 20.5,
+        "atlasDescent": 5.5
+      },
+      "metrics": [
+        {
+          "glyph": "M",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "g",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "@",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        }
+      ]
+    },
+    {
+      "font": "victor-mono-italic",
+      "geometry": {
+        "x": 26.5,
+        "y": 67.5,
+        "width": 12,
+        "height": 27,
+        "dpr": 2,
+        "baseline": 22,
+        "atlasAscent": 22,
+        "atlasDescent": 5
+      },
+      "metrics": [
+        {
+          "glyph": "M",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "g",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "@",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        }
+      ]
+    },
+    {
+      "font": "turret-road",
+      "geometry": {
+        "x": 26.899999999999956,
+        "y": 66.5,
+        "width": 12.8,
+        "height": 25,
+        "dpr": 2,
+        "baseline": 18,
+        "atlasAscent": 17,
+        "atlasDescent": 5
+      },
+      "metrics": [
+        {
+          "glyph": "M",
+          "energyRatio": 0.9686178460671019,
+          "deltaX": -0.05068265689389406,
+          "deltaY": -0.18734531435569934
+        },
+        {
+          "glyph": "g",
+          "energyRatio": 1.0258480819082074,
+          "deltaX": 0.29383807082423274,
+          "deltaY": 0.0003274070398546769
+        },
+        {
+          "glyph": "@",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        }
+      ]
+    },
+    {
+      "font": "vt323",
+      "geometry": {
+        "x": 16.5,
+        "y": 51.5,
+        "width": 8,
+        "height": 20,
+        "dpr": 2,
+        "baseline": 16,
+        "atlasAscent": 16,
+        "atlasDescent": 4
+      },
+      "metrics": [
+        {
+          "glyph": "M",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "g",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        },
+        {
+          "glyph": "@",
+          "energyRatio": 1,
+          "deltaX": 0,
+          "deltaY": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "note": "Full-image differences include grayscale antialiasing; they are diagnostics, not a substitute for visual review. Glyph energy and centroids use M/g/@ cell interiors on the controlled typography sheet, in physical pixels."
+}

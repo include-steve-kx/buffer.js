@@ -1,0 +1,388 @@
+[
+  {
+    "id": "vt323",
+    "name": "VT323",
+    "weights": [
+      400
+    ],
+    "default": 400,
+    "sourceFiles": {
+      "400": "vt323.ttf"
+    },
+    "sourceUrl": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/vt323/VT323-Regular.ttf",
+    "sourceSha256": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d",
+    "licenseFile": "vt323-LICENSE.txt",
+    "licenseUrl": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/vt323/OFL.txt",
+    "inputSha256": {
+      "vt323.ttf": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+    },
+    "licenseSha256": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298",
+    "inputUrls": {
+      "vt323.ttf": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/vt323/VT323-Regular.ttf",
+      "vt323-LICENSE.txt": "https://raw.githubusercontent.com/google/fonts/659809eda7ec80537c26fcc286990c183a71dab0/ofl/vt323/OFL.txt"
+    }
+  },
+  {
+    "id": "source-code-pro",
+    "name": "Source Code Pro",
+    "weights": [
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900
+    ],
+    "default": 300,
+    "sourceFiles": {
+      "200": "source-code-pro-200.woff2",
+      "300": "source-code-pro-300.woff2",
+      "400": "source-code-pro-400.woff2",
+      "500": "source-code-pro-500.woff2",
+      "600": "source-code-pro-600.woff2",
+      "700": "source-code-pro-700.woff2",
+      "800": "source-code-pro-800.woff2",
+      "900": "source-code-pro-900.woff2"
+    },
+    "sourceUrl": "https://registry.npmjs.org/@fontsource/source-code-pro/-/source-code-pro-5.3.1.tgz",
+    "sourceSha256": "52ff8925aa275d3d28b745760ab78e9ac11276a477c909f1a8e703e0902afcc4",
+    "licenseFile": "source-code-pro-LICENSE.txt",
+    "licenseUrl": "https://github.com/fontsource/font-files/tree/main/fonts/google/source-code-pro",
+    "packageVersion": "5.3.1",
+    "inputSha256": {
+      "source-code-pro-200.woff2": "d3ba0733bd8d7cf970755644ba000668fad28b35e974344bb2616cff081d46a9",
+      "source-code-pro-900.woff2": "3c4f3b4cfa4b0c534ce0725ef6180dcac42c7164672d494b5178baae9f7776cc",
+      "source-code-pro-400.woff2": "75aa8cacfd459d58d7c093f3ff0ab8745cc878dfc93c5d4cda052791aeace878",
+      "source-code-pro-600.woff2": "0d1ec7219990cad29c487df2e1fc6651671fd5224daec191cae5f649824cb7bd",
+      "source-code-pro-300.woff2": "6ebc22adfc5769cf6a5a8f8b6ec7d5c0079ce40c61cb465c9accd92d801d9c08",
+      "source-code-pro-500.woff2": "8966fa3fbe70f63675bbededb8389023c07258bc46a831fd6d146cb062a5811f",
+      "source-code-pro-700.woff2": "34faf509fa4130733093f36100f76670ff7d93d4889746de11a62a0fe8d82084",
+      "source-code-pro-800.woff2": "a7713538e381a6097fe01ef2957842edac76f09009e6b69b9433ec041a039869"
+    },
+    "licenseSha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+    "archiveMembers": {
+      "source-code-pro-200.woff2": "package/files/source-code-pro-latin-200-normal.woff2",
+      "source-code-pro-300.woff2": "package/files/source-code-pro-latin-300-normal.woff2",
+      "source-code-pro-400.woff2": "package/files/source-code-pro-latin-400-normal.woff2",
+      "source-code-pro-500.woff2": "package/files/source-code-pro-latin-500-normal.woff2",
+      "source-code-pro-600.woff2": "package/files/source-code-pro-latin-600-normal.woff2",
+      "source-code-pro-700.woff2": "package/files/source-code-pro-latin-700-normal.woff2",
+      "source-code-pro-800.woff2": "package/files/source-code-pro-latin-800-normal.woff2",
+      "source-code-pro-900.woff2": "package/files/source-code-pro-latin-900-normal.woff2",
+      "source-code-pro-LICENSE.txt": "package/LICENSE"
+    }
+  },
+  {
+    "id": "dejavu-sans-mono",
+    "name": "DejaVu Sans Mono",
+    "weights": [
+      400,
+      700
+    ],
+    "default": 400,
+    "sourceFiles": {
+      "400": "dejavu-sans-mono-Regular.ttf",
+      "700": "dejavu-sans-mono-Bold.ttf"
+    },
+    "sourceUrl": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2",
+    "sourceSha256": "fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7",
+    "licenseFile": "dejavu-sans-mono-LICENSE.txt",
+    "licenseUrl": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2",
+    "inputSha256": {
+      "dejavu-sans-mono-Bold.ttf": "bce60f1b4421acd9ea51ba6623d7024ecbe6817a953e3654df62a5e6bdf8f769",
+      "dejavu-sans-mono-Regular.ttf": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
+    },
+    "licenseSha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+    "archiveMembers": {
+      "dejavu-sans-mono-Regular.ttf": "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono.ttf",
+      "dejavu-sans-mono-Bold.ttf": "dejavu-fonts-ttf-2.37/ttf/DejaVuSansMono-Bold.ttf",
+      "dejavu-sans-mono-LICENSE.txt": "dejavu-fonts-ttf-2.37/LICENSE"
+    }
+  },
+  {
+    "id": "liberation-mono",
+    "name": "Liberation Mono",
+    "weights": [
+      400,
+      700
+    ],
+    "default": 400,
+    "sourceFiles": {
+      "400": "liberation-mono-Regular.ttf",
+      "700": "liberation-mono-Bold.ttf"
+    },
+    "sourceUrl": "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz",
+    "sourceSha256": "7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0",
+    "licenseFile": "liberation-mono-LICENSE.txt",
+    "licenseUrl": "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz",
+    "inputSha256": {
+      "liberation-mono-Bold.ttf": "bd62a0672d0b9b6710b01df434c80ad54fa5f0835207eb7b17b7a761463067bb",
+      "liberation-mono-Regular.ttf": "f2b83c763e8afd21709333370bed4774337fae82267937e2b5aea7e2fbd922c1"
+    },
+    "licenseSha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+    "archiveMembers": {
+      "liberation-mono-Regular.ttf": "liberation-fonts-ttf-2.1.5/LiberationMono-Regular.ttf",
+      "liberation-mono-Bold.ttf": "liberation-fonts-ttf-2.1.5/LiberationMono-Bold.ttf",
+      "liberation-mono-LICENSE.txt": "liberation-fonts-ttf-2.1.5/LICENSE"
+    }
+  },
+  {
+    "id": "hack",
+    "name": "Hack",
+    "weights": [
+      400,
+      700
+    ],
+    "default": 400,
+    "sourceFiles": {
+      "400": "hack-Regular.ttf",
+      "700": "hack-Bold.ttf"
+    },
+    "sourceUrl": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/",
+    "sourceSha256": {
+      "hack-Regular.ttf": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125",
+      "hack-Bold.ttf": "5bbf531eff7f8a0c2559c9a0656718e2828a012a9b1f60b5f54006d59a4de8d4"
+    },
+    "licenseFile": "hack-LICENSE.txt",
+    "licenseUrl": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/LICENSE.md",
+    "inputSha256": {
+      "hack-Regular.ttf": "15f55cc0c85a2988d2b4b3a8cdb5d77fdfbaf319e1bb5309d725db9818fb7125",
+      "hack-Bold.ttf": "5bbf531eff7f8a0c2559c9a0656718e2828a012a9b1f60b5f54006d59a4de8d4"
+    },
+    "licenseSha256": "1f61bb7c790c59b4b0ecdf304628b94e42ae4c8020094a8c3da73381ab212623",
+    "inputUrls": {
+      "hack-Regular.ttf": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/build/ttf/Hack-Regular.ttf",
+      "hack-Bold.ttf": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/build/ttf/Hack-Bold.ttf",
+      "hack-LICENSE.txt": "https://raw.githubusercontent.com/source-foundry/Hack/a737c121cabb337fdfe655d8c7304729f351e30f/LICENSE.md"
+    }
+  },
+  {
+    "id": "victor-mono",
+    "name": "Victor Mono",
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700
+    ],
+    "default": 300,
+    "sourceFiles": {
+      "100": "victor-mono-100.woff2",
+      "200": "victor-mono-200.woff2",
+      "300": "victor-mono-300.woff2",
+      "400": "victor-mono-400.woff2",
+      "500": "victor-mono-500.woff2",
+      "600": "victor-mono-600.woff2",
+      "700": "victor-mono-700.woff2"
+    },
+    "sourceUrl": "https://registry.npmjs.org/@fontsource/victor-mono/-/victor-mono-5.3.0.tgz",
+    "sourceSha256": "53d77d96a2a5b82ff54e7af1666aa23a2bc036bf7436b163638f443d326d2b6f",
+    "licenseFile": "victor-mono-LICENSE.txt",
+    "licenseUrl": "https://github.com/fontsource/font-files/tree/main/fonts/google/victor-mono",
+    "packageVersion": "5.3.0",
+    "inputSha256": {
+      "victor-mono-600.woff2": "461562081f29d135cd94b43cccc3a7c6aaadf57b15c99e7b5475bf3e0d457d8e",
+      "victor-mono-500.woff2": "d0a62d8cd1ed38307a4827a2db54df29c9451255b33df42008b9470d20225f73",
+      "victor-mono-300.woff2": "cc58f30cdf8b1e37cdb98b64f6b07d85d90aaae429a069db7a81d50a8e230899",
+      "victor-mono-100.woff2": "30177ce67c32e55d4031cd5ef697b131e5b2b70839754c43444088174e468ee5",
+      "victor-mono-400.woff2": "1c96d4706ad792e7740ba352e709380a7328e1d5b853d4d909b771c04be1a94a",
+      "victor-mono-200.woff2": "b0aaa6f9561e75e925e268eb5dad07e5451118f175ed982abb82b3df2b70aba3",
+      "victor-mono-700.woff2": "9761443990cb1b68fb7cf3d249e3998a644275793d6b11769e2ba8b286ae8b07"
+    },
+    "licenseSha256": "3572d1865e9aad67cb0c06b2c3b25dcc6cef0000e40a3a45d9f7c182665c1c77",
+    "archiveMembers": {
+      "victor-mono-100.woff2": "package/files/victor-mono-latin-100-normal.woff2",
+      "victor-mono-200.woff2": "package/files/victor-mono-latin-200-normal.woff2",
+      "victor-mono-300.woff2": "package/files/victor-mono-latin-300-normal.woff2",
+      "victor-mono-400.woff2": "package/files/victor-mono-latin-400-normal.woff2",
+      "victor-mono-500.woff2": "package/files/victor-mono-latin-500-normal.woff2",
+      "victor-mono-600.woff2": "package/files/victor-mono-latin-600-normal.woff2",
+      "victor-mono-700.woff2": "package/files/victor-mono-latin-700-normal.woff2",
+      "victor-mono-LICENSE.txt": "package/LICENSE"
+    }
+  },
+  {
+    "id": "victor-mono-italic",
+    "name": "Victor Mono Italic",
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700
+    ],
+    "default": 300,
+    "sourceFiles": {
+      "100": "victor-mono-italic-100.woff2",
+      "200": "victor-mono-italic-200.woff2",
+      "300": "victor-mono-italic-300.woff2",
+      "400": "victor-mono-italic-400.woff2",
+      "500": "victor-mono-italic-500.woff2",
+      "600": "victor-mono-italic-600.woff2",
+      "700": "victor-mono-italic-700.woff2"
+    },
+    "sourceUrl": "https://registry.npmjs.org/@fontsource/victor-mono/-/victor-mono-5.3.0.tgz",
+    "sourceSha256": "53d77d96a2a5b82ff54e7af1666aa23a2bc036bf7436b163638f443d326d2b6f",
+    "licenseFile": "victor-mono-italic-LICENSE.txt",
+    "licenseUrl": "https://github.com/fontsource/font-files/tree/main/fonts/google/victor-mono",
+    "packageVersion": "5.3.0",
+    "inputSha256": {
+      "victor-mono-italic-700.woff2": "86514ab5b20d16cf53c31dcf6b9dfa699ad6a4306e79ed80bd2f78a762a0b2f2",
+      "victor-mono-italic-500.woff2": "4699770dd945a0bd66863ff6742a9100c7a67f3e2f831de78f176d872013ad97",
+      "victor-mono-italic-600.woff2": "b5f5c0f8c0a2af3e62836b013d52b0fa61ed9215d3bae601620d652d0069757f",
+      "victor-mono-italic-200.woff2": "8a2f077d6962bc228ef3f823acb721151920b877c6c790176990361edb307b83",
+      "victor-mono-italic-300.woff2": "0d042aee2457830b1a454876fe8ed81db40486fe31cbd6ddc49c1787dca20791",
+      "victor-mono-italic-100.woff2": "019cfe6da08fa79e7cbceb6a9b794d939c373711d755982cf87a88ebf39fdc68",
+      "victor-mono-italic-400.woff2": "27cf5fb106198f946b3379454f237d209093935f23dd87fbd542c969923086d1"
+    },
+    "licenseSha256": "3572d1865e9aad67cb0c06b2c3b25dcc6cef0000e40a3a45d9f7c182665c1c77",
+    "archiveMembers": {
+      "victor-mono-italic-100.woff2": "package/files/victor-mono-latin-100-italic.woff2",
+      "victor-mono-italic-200.woff2": "package/files/victor-mono-latin-200-italic.woff2",
+      "victor-mono-italic-300.woff2": "package/files/victor-mono-latin-300-italic.woff2",
+      "victor-mono-italic-400.woff2": "package/files/victor-mono-latin-400-italic.woff2",
+      "victor-mono-italic-500.woff2": "package/files/victor-mono-latin-500-italic.woff2",
+      "victor-mono-italic-600.woff2": "package/files/victor-mono-latin-600-italic.woff2",
+      "victor-mono-italic-700.woff2": "package/files/victor-mono-latin-700-italic.woff2",
+      "victor-mono-italic-LICENSE.txt": "package/LICENSE"
+    }
+  },
+  {
+    "id": "fantasque-sans-mono",
+    "name": "Fantasque Sans Mono",
+    "weights": [
+      400,
+      700
+    ],
+    "default": 400,
+    "sourceFiles": {
+      "400": "fantasque-sans-mono-Regular.ttf",
+      "700": "fantasque-sans-mono-Bold.ttf"
+    },
+    "sourceUrl": "https://github.com/belluzj/fantasque-sans/releases/download/v1.8.0/FantasqueSansMono-Normal.tar.gz",
+    "sourceSha256": "645709a54ea6fba24c926135a213d342ddb18f0f8b49f4e604b2210b73e9068a",
+    "licenseFile": "fantasque-sans-mono-LICENSE.txt",
+    "licenseUrl": "https://github.com/belluzj/fantasque-sans/releases/download/v1.8.0/FantasqueSansMono-Normal.tar.gz",
+    "inputSha256": {
+      "fantasque-sans-mono-Regular.ttf": "c949732ce5e779c03bf46bfe4a1e4128450a47eef7e78b470d5f8ae358e889c5",
+      "fantasque-sans-mono-Bold.ttf": "17f8bd3f9d610d701f25af63048c15218438978a37e27eb55db660c31585ca70"
+    },
+    "licenseSha256": "847988f40bfc79f3c3260167ff952f1fd7abe7e428ca616e110a2ea82c71f0a9",
+    "archiveMembers": {
+      "fantasque-sans-mono-Regular.ttf": "TTF/FantasqueSansMono-Regular.ttf",
+      "fantasque-sans-mono-Bold.ttf": "TTF/FantasqueSansMono-Bold.ttf",
+      "fantasque-sans-mono-LICENSE.txt": "LICENSE.txt"
+    }
+  },
+  {
+    "id": "jetbrains-mono",
+    "name": "JetBrains Mono",
+    "weights": [
+      100,
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800
+    ],
+    "default": 300,
+    "sourceFiles": {
+      "100": "jetbrains-mono-100.woff2",
+      "200": "jetbrains-mono-200.woff2",
+      "300": "jetbrains-mono-300.woff2",
+      "400": "jetbrains-mono-400.woff2",
+      "500": "jetbrains-mono-500.woff2",
+      "600": "jetbrains-mono-600.woff2",
+      "700": "jetbrains-mono-700.woff2",
+      "800": "jetbrains-mono-800.woff2"
+    },
+    "sourceUrl": "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.3.0.tgz",
+    "sourceSha256": "1bbea47d1387406da5b6ccc4184cc61eae6851cc0db5c1d9bbd088ea9daa0b4a",
+    "licenseFile": "jetbrains-mono-LICENSE.txt",
+    "licenseUrl": "https://github.com/fontsource/font-files/tree/main/fonts/google/jetbrains-mono",
+    "packageVersion": "5.3.0",
+    "inputSha256": {
+      "jetbrains-mono-600.woff2": "400c6bfda18d5d14acad1c15d6dcb9f8e13c015e7286317e0b9a482539bef147",
+      "jetbrains-mono-100.woff2": "8f8404bc7cdddde1d2df7c36891c208ebe1123131421ad85418192325b5c7aa8",
+      "jetbrains-mono-300.woff2": "722972afda59a9739c5837279d0cc636d179240b3ec9d052b8ef147681874e61",
+      "jetbrains-mono-400.woff2": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb",
+      "jetbrains-mono-700.woff2": "d0d4e818808f2a0ba39b2b09d1989366f63494e295f003c7ef436697378507e8",
+      "jetbrains-mono-200.woff2": "a00a542263bae83335b11be020abd3891140122e705f5ffdf7fcd4cabadb4549",
+      "jetbrains-mono-500.woff2": "cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a",
+      "jetbrains-mono-800.woff2": "237d0cbcf1aacd607e07f610d79cbc880edbffcc99ebcf417c502f8fa873ee53"
+    },
+    "licenseSha256": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+    "archiveMembers": {
+      "jetbrains-mono-100.woff2": "package/files/jetbrains-mono-latin-100-normal.woff2",
+      "jetbrains-mono-200.woff2": "package/files/jetbrains-mono-latin-200-normal.woff2",
+      "jetbrains-mono-300.woff2": "package/files/jetbrains-mono-latin-300-normal.woff2",
+      "jetbrains-mono-400.woff2": "package/files/jetbrains-mono-latin-400-normal.woff2",
+      "jetbrains-mono-500.woff2": "package/files/jetbrains-mono-latin-500-normal.woff2",
+      "jetbrains-mono-600.woff2": "package/files/jetbrains-mono-latin-600-normal.woff2",
+      "jetbrains-mono-700.woff2": "package/files/jetbrains-mono-latin-700-normal.woff2",
+      "jetbrains-mono-800.woff2": "package/files/jetbrains-mono-latin-800-normal.woff2",
+      "jetbrains-mono-LICENSE.txt": "package/LICENSE"
+    }
+  },
+  {
+    "id": "inconsolata",
+    "name": "Inconsolata",
+    "weights": [
+      200,
+      300,
+      400,
+      500,
+      600,
+      700,
+      800,
+      900
+    ],
+    "default": 300,
+    "sourceFiles": {
+      "200": "inconsolata-200.woff2",
+      "300": "inconsolata-300.woff2",
+      "400": "inconsolata-400.woff2",
+      "500": "inconsolata-500.woff2",
+      "600": "inconsolata-600.woff2",
+      "700": "inconsolata-700.woff2",
+      "800": "inconsolata-800.woff2",
+      "900": "inconsolata-900.woff2"
+    },
+    "sourceUrl": "https://registry.npmjs.org/@fontsource/inconsolata/-/inconsolata-5.3.0.tgz",
+    "sourceSha256": "d34e446cb20ca819c3bc2795ff7dd1f071a4a7a6f8a38518af3b47144b5e06d9",
+    "licenseFile": "inconsolata-LICENSE.txt",
+    "licenseUrl": "https://github.com/fontsource/font-files/tree/main/fonts/google/inconsolata",
+    "packageVersion": "5.3.0",
+    "inputSha256": {
+      "inconsolata-300.woff2": "ce67b0d40298fd078a7f1fb2ce1fcf4ba4a4b6ed9487e17f44335aa6fa3770a6",
+      "inconsolata-700.woff2": "a9d822c4d749ab072f3715224311da3c8302b070a8df41d477090c145a361017",
+      "inconsolata-900.woff2": "ae759fc35947c6a0c11e55162a4d67d8b14d1a90fa74cfd5e36e792352e8078a",
+      "inconsolata-800.woff2": "c5ae12738406707e48239630d8cccf6bf35b25c547e1c527721cda9c7acfcce1",
+      "inconsolata-500.woff2": "0c85362aae51ed70596273ecd0b8076d00128c9afc1133ace2da24e9c832759b",
+      "inconsolata-400.woff2": "9d5a0480d2bd3e43b124bf8f36782c8fc079f9f8b023c672bff67e9ceffc236b",
+      "inconsolata-200.woff2": "e336185e7206287b82a172a58a38995727b5a34be61ff131c75d4e841711fe5d",
+      "inconsolata-600.woff2": "efc50108d356045b523922f8bcf06ea1c2a1dd4f7c853d0b97a7a3ac2f33c19b"
+    },
+    "licenseSha256": "11527366bb615a5246481b961bcc1f4e51cf5d44294a0bea01f59b61f400e299",
+    "archiveMembers": {
+      "inconsolata-200.woff2": "package/files/inconsolata-latin-200-normal.woff2",
+      "inconsolata-300.woff2": "package/files/inconsolata-latin-300-normal.woff2",
+      "inconsolata-400.woff2": "package/files/inconsolata-latin-400-normal.woff2",
+      "inconsolata-500.woff2": "package/files/inconsolata-latin-500-normal.woff2",
+      "inconsolata-600.woff2": "package/files/inconsolata-latin-600-normal.woff2",
+      "inconsolata-700.woff2": "package/files/inconsolata-latin-700-normal.woff2",
+      "inconsolata-800.woff2": "package/files/inconsolata-latin-800-normal.woff2",
+      "inconsolata-900.woff2": "package/files/inconsolata-latin-900-normal.woff2",
+      "inconsolata-LICENSE.txt": "package/LICENSE"
+    }
+  }
+]
