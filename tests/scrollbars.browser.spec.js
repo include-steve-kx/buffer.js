@@ -19,7 +19,7 @@ test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
 test("classic arrows, page clicks, keys and range semantics work on every interface", async ({ page }) => {
-  for (const route of ["/computer.html", "/"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const owner = route === "/" ? "code" : await open(page);
     if (route === "/") await page.evaluate(() => { bufferDesktop.openWindow("code"); bufferDesktop.windows.get("code").h = 12; bufferDesktop.render(); });
@@ -122,9 +122,7 @@ test("catalogs scroll to their last entries, and canvas wheels retain pan/zoom",
   const p = await page.evaluate(id => { const c = bufferComputer, r = c.ui.regions.find(r => r.id === id + "-canvas"); return c.screen.client(r.x + r.width * .7, r.y + r.height * .7); }, draw);
   await page.mouse.move(p.x, p.y); await page.mouse.wheel(0, 70);
   await expect.poll(() => page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).data.camera.y, draw)).not.toBe(before.y);
-  await ready(page, "/"); await page.evaluate(() => { bufferDesktop.openWindow("sprites"); bufferDesktop.render(); });
-  await focusScrollbar(page, "sprites"); await page.keyboard.press("End"); await render(page);
-  expect(await page.evaluate(() => bufferDesktop.ui.regions.some(r => r.id === "sprite-" + bufferDesktop.sprites.at(-1).id))).toBe(true);
+
 });
 
 test("Option track jumps and held page clicks stop when the thumb reaches the pointer", async ({ page }) => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {displayDefaults,displaySettings,bloomParameters,buildLensMap,lensOffset,displayToSource,sourceToDisplay} from '../src/display-model.js';
-import { displayEffectItems } from '../playground/display-controls.js';
+import { displayEffectItems } from '../src/ui/display-controls.js';
 
 test('display defaults preserve the captured user configuration and validate independently before replacement',()=>{
  assert.deepEqual(displayDefaults,{enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08,bloom:true,bloomStrength:1,bloomRadius:8,bloomThreshold:.25,bloomMethod:'svg'});

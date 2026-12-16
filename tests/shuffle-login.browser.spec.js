@@ -24,7 +24,7 @@ async function choose(page, text) {
 test.beforeEach(({ page }) => { page.errors = []; page.on('pageerror', error => page.errors.push(error.message)); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
-test('Text shuffle is selectable in Effects and playground, pauses and previews as a full-screen screensaver', async ({ page }) => {
+test('Text shuffle is selectable in Effects, pauses and previews as a full-screen screensaver', async ({ page }) => {
   await arrive(page, true);
   const id = await page.evaluate(() => { const c = bufferComputer, win = c.openApp('effects', {}, { animate: false }); c.render(); return win.id; });
   await click(page, id + '-effect'); await choose(page, 'Text shuffle');
@@ -35,11 +35,7 @@ test('Text shuffle is selectable in Effects and playground, pauses and previews 
   await click(page, id + '-screensaver');
   await page.waitForFunction(() => bufferComputer.idleState === 'saver' && bufferComputer.screensaverEffect === 'text-shuffle');
   await page.screenshot({ path: '.impeccable/review/shuffle-effect.png' });
-  await arrive(page, false, '/'); await click(page, 'effect-choice'); await choose(page, 'Text shuffle');
-  expect(await page.evaluate(() => bufferDesktop.state.effect)).toBe('text-shuffle');
-  await page.evaluate(() => localStorage.setItem('buffer-js-desktop-v4', JSON.stringify(bufferDesktop.project())));
-  await page.reload(); await page.waitForFunction(() => window.bufferDesktop);
-  expect(await page.evaluate(() => bufferDesktop.state.effect)).toBe('text-shuffle');
+
 });
 
 test('Escape and the narrow login back arrow return to the same screensaver without exposing desktop controls', async ({ page }) => {

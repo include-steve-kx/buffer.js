@@ -5,7 +5,7 @@ const click = async (page,id) => {
   const point=await page.evaluate(id=>{const c=window.bufferComputer??window.bufferDesktop;c.render();const r=c.ui.regions.find(r=>r.id===id);if(!r)throw Error('Missing '+id);return c.screen.client(r.x+r.width/2,r.y+.5);},id);
   await page.mouse.click(point.x,point.y);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).render());
 };
-async function computer(page,route='computer.html') {
+async function computer(page,route='./') {
   await page.goto(route);await page.waitForFunction(()=>window.bufferComputer);await signIn(page);
   await page.evaluate(async()=>{const c=bufferComputer;await c.screen.rendererReady;await c.setSetting('idleEnabled',false);await c.setSetting('motion',false);c.render();});
 }
@@ -36,13 +36,13 @@ test('published Computer defaults to WebGL and loads fonts, cursors, worker and 
 test('legacy Playroom bookmarks resolve to Computer and retain unrelated query parameters and fragments',async({page})=>{
   await computer(page,'playroom.html?from=bookmark#saved');
   const expected=new URL('computer.html',test.info().project.use.baseURL),url=new URL(page.url());
-  expect(url.pathname).toBe(expected.pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('from')).toBe('bookmark');expect(url.hash).toBe('#saved');
+  expect([expected.pathname,expected.pathname.replace(/\.html$/,'')]).toContain(url.pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('from')).toBe('bookmark');expect(url.hash).toBe('#saved');
   expect(await page.evaluate(()=>bufferComputer.manager.windows.some(w=>w.app==='playroom'))).toBe(false);
 });
 
 test('retired Playroom launch links use Computer while the in-desktop app and saved workspace remain available',async({page})=>{
   await computer(page,'computer.html?app=playroom&renderer=webgl2#saved');
-  const url=new URL(page.url());expect(url.pathname).toBe(new URL('computer.html',test.info().project.use.baseURL).pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('renderer')).toBe('webgl2');expect(url.hash).toBe('#saved');
+  const url=new URL(page.url());expect(['computer.html','computer'].map(path=>new URL(path,test.info().project.use.baseURL).pathname)).toContain(url.pathname);expect(url.searchParams.has('app')).toBe(false);expect(url.searchParams.get('renderer')).toBe('webgl2');expect(url.hash).toBe('#saved');
   expect(await page.evaluate(()=>bufferComputer.manager.windows.some(w=>w.app==='playroom'))).toBe(false);
   await click(page,'desktop-playroom');await page.keyboard.press('Enter');await expect.poll(()=>page.evaluate(()=>bufferComputer.manager.active?.app)).toBe('playroom');
   await page.evaluate(()=>{const c=bufferComputer;c.openApp('notebook',{text:'Retain this draft',dirty:true},{animate:false});c.saveSession();});
@@ -52,11 +52,14 @@ test('retired Playroom launch links use Computer while the in-desktop app and sa
   expect(await page.evaluate(()=>bufferComputer.manager.active?.data.text)).toBe('Retain this draft');
 });
 
-test('Computer navigation stays within the project and the graphics playground retains WebGL',async({page})=>{
+test('only Computer remains: retired demos and their assets are absent, with no legacy menu',async({page})=>{
   await computer(page);await click(page,'bar-Computer');
-  const id=await page.evaluate(()=>bufferComputer.ui.regions.find(r=>r.id.startsWith('menu-')&&r.label.trim()==='Graphics playground')?.id);
-  const expected=new URL('.',test.info().project.use.baseURL).href;
-  const point=await page.evaluate(id=>{const c=bufferComputer,r=c.ui.regions.find(r=>r.id===id);return c.screen.client(r.x+r.width/2,r.y+.5);},id);
-  await Promise.all([page.waitForURL(expected),page.mouse.click(point.x,point.y)]);await page.waitForFunction(()=>window.bufferDesktop);await page.evaluate(()=>bufferDesktop.screen.rendererReady);
-  expect(await page.evaluate(()=>bufferDesktop.screen.rendererInfo.effective)).toBe('webgl2');
+  const labels=await page.evaluate(()=>bufferComputer.ui.regions.filter(r=>r.id.startsWith('menu-')).map(r=>r.label.trim()));
+  expect(labels).not.toContain('Graphics playground');expect(labels).not.toContain('Original 3D example');
+  expect(labels).toContain('About This Computer');
+  for(const route of ['playground','playground/','playground.html','classic','classic/','classic.html']) {
+    const response=await page.request.get(new URL(route,test.info().project.use.baseURL).href);
+    expect(response.status(),route).toBe(404);
+    expect(await response.text()).not.toContain('id="stage"');
+  }
 });

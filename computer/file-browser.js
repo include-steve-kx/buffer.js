@@ -1,5 +1,5 @@
 import { normalizePath, parentPath, fileName, validateName, splitName } from './filesystem.js';
-import { scrollPane } from '../playground/scrollbars.js';
+import { scrollPane } from '../src/ui/scrollbars.js';
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 export const formatBytes = n => n < 1024 ? n+' B' : n < 1048576 ? (n/1024).toFixed(1)+' KiB' : (n/1048576).toFixed(2)+' MiB';
 const join = (folder,name) => normalizePath(validateName(name),folder);

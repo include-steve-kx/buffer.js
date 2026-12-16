@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bloomMethods,displayDefaults,displaySettings,bloomParameters} from '../src/display-model.js';
-import {displayEffectItems} from '../playground/display-controls.js';
+import {displayEffectItems} from '../src/ui/display-controls.js';
 const retired=['gpu-gaussian','gpu-dual','gpu-mipmap','cell-glow','cell-detail','svg-bitmap','svg-cells'];
 test('Bloom exposes only Original SVG and SVG soft glow with the original defaults',()=>{
  assert.deepEqual(bloomMethods.map(m=>[m.id,m.name]),[['svg','Original SVG'],['svg-glow','SVG soft glow']]);assert.equal(displayDefaults.bloomMethod,'svg');assert.equal(displayDefaults.bloomRadius,8);assert.equal(Object.hasOwn(displayDefaults,'bloomScale'),false);

@@ -1,4 +1,4 @@
-import { displayDefaults, bloomMethods } from '../src/display-model.js';
+import { displayDefaults, bloomMethods } from '../display-model.js';
 export function displayEffectItems(settings, apply, status = '') {
   const choose = (key, values, unit = '') => values.map(n => ({ label: unit === '%' ? Math.round(n * 100) + '%' : n + unit, checked: settings[key] === n, action: () => apply({ [key]: n }) }));
   const effect = (label, toggle, strength, pitch) => ({ label, checked: settings[toggle], children: [

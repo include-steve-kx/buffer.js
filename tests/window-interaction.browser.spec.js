@@ -38,7 +38,7 @@ test.beforeEach(({page})=>{page.errors=[];page.on("pageerror",e=>page.errors.pus
 test.afterEach(({page})=>expect(page.errors).toEqual([]));
 
 test("covered and inactive windows never acquire hover highlights while foreground controls still work",async({page})=>{
-  for(const route of ["/computer.html","/"]){
+  for(const route of ["/computer.html"]){
     await ready(page,route);
     const f=await page.evaluate(()=>{
       const c=window.bufferComputer??window.bufferDesktop;
@@ -65,7 +65,7 @@ test("all window edges and corners resize on both pages with the matching captur
     ["s",50,30.95,"resize-y",[20,7,60,26]],["sw",20.5,30.5,"resize-nesw",[23,7,57,26]],
     ["w",20.5,19,"resize-x",[23,7,57,24]],["nw",20.5,7.5,"resize-nwse",[23,9,57,22]],
   ];
-  for(const route of ["/computer.html","/"]){
+  for(const route of ["/computer.html"]){
     await ready(page,route);const id=await createWindow(page);
     for(const [direction,x,y,cursor,expected] of cases){
       await reset(page,id);const start=await move(page,x,y);
@@ -82,7 +82,7 @@ test("all window edges and corners resize on both pages with the matching captur
 });
 
 test("resize limits preserve opposite edges, cancelled captures stop and title buttons retain their targets",async({page})=>{
-  for(const route of ["/computer.html","/"]){
+  for(const route of ["/computer.html"]){
     await ready(page,route);const id=await createWindow(page);const start=await move(page,20.5,7.5);
     await page.mouse.down();await page.mouse.move(start.x+900,start.y+600);await page.mouse.up();
     expect(await boundsOf(page,id)).toEqual({x:55,y:21,width:25,height:10});
@@ -115,7 +115,7 @@ test("subcell resize strips update immediately and remain aligned through the le
 });
 
 test("additional pointers cannot steal resize and blur or font reflow cancels it cleanly",async({page})=>{
-  for(const route of ["/computer.html","/"]){
+  for(const route of ["/computer.html"]){
     await ready(page,route);const id=await createWindow(page);const start=await move(page,79.5,19);
     await page.mouse.down();
     await page.locator("#stage").evaluate(stage=>stage.dispatchEvent(new PointerEvent("pointerdown",{pointerId:99,pointerType:"touch",clientX:300,clientY:300,button:0,buttons:1,bubbles:true})));
@@ -129,7 +129,7 @@ test("additional pointers cannot steal resize and blur or font reflow cancels it
 });
 
 test("keyboard navigation activates a visible background window before highlighting its control",async({page})=>{
-  for(const route of ["/computer.html","/"]){
+  for(const route of ["/computer.html"]){
     await ready(page,route);
     const target=await page.evaluate(()=>{
       const c=window.bufferComputer??window.bufferDesktop;

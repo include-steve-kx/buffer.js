@@ -18,8 +18,8 @@ async function fixture(page){
 test.beforeEach(({page})=>{page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));});
 test.afterEach(({page})=>expect(page.errors).toEqual([]));
 
-test('both interfaces default to one WebGL canvas with no HTML painting',async({page})=>{
-  for(const route of ['/?renderer=webgl2','/computer.html?renderer=webgl2']){
+test('root and Computer entry default to one WebGL canvas with no HTML painting',async({page})=>{
+  for(const route of ['/','/computer.html']){
     await ready(page,route);
     await page.evaluate(()=>{if(window.bufferComputer){bufferComputer.openApp('playroom',{}, {animate:false});bufferComputer.render();}});
     expect(await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.screen.rendererInfo;})).toMatchObject({requested:'webgl2',effective:'webgl2',ready:true,fallbackReason:''});

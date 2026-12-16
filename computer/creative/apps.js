@@ -1,4 +1,4 @@
-import { scrollPane } from "../../playground/scrollbars.js";
+import { scrollPane } from "../../src/ui/scrollbars.js";
 import { wrapHelp } from "../../src/help.js";
 import { iconText } from "../icon-raster.js";
 import { creativeById, allCreativeApps, creativeCategories } from "./catalog.js";

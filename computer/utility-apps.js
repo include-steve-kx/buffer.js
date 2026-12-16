@@ -3,7 +3,7 @@ import { radioPresets } from "./media.js";
 import { appIcons } from "./icons.js";
 import { iconText } from "./icon-raster.js";
 import { viewportZoom, setViewportZoom, centerViewport } from "./viewports.js";
-import { scrollPane } from "../playground/scrollbars.js";
+import { scrollPane } from "../src/ui/scrollbars.js";
 
 function toolbar(ui, win, r) {
   let x = r.x, y = r.y;

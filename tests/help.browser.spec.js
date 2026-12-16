@@ -47,21 +47,7 @@ test("Help follows every registered app, program windows and both desktop interf
   await ready(page); await open(page, "playroom"); await openHelpMenu(page); await menuLabel(page, "Playroom help"); expect(await page.evaluate(() => bufferComputer.dialog.text)).toContain("27 creative pieces");
 });
 
-test("playground Help follows Effects and Automata, with explicit panel help and full scrolling", async ({ page }) => {
-  await ready(page, "/"); await openHelpMenu(page); await menuLabel(page, "Dynamic effects help");
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("software 3D");
-  await page.keyboard.press("Escape"); await page.evaluate(() => { bufferDesktop.setMode("automata"); bufferDesktop.render(); });
-  await openHelpMenu(page); await menuLabel(page, "Cellular automata help");
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("cellular automata");
-  await page.keyboard.press("Escape"); await openHelpMenu(page); await menuLabel(page, "Tools & panels"); await menuLabel(page, "Sprites help");
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("Sprites help");
-  await page.keyboard.press("Escape"); await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => bufferDesktop.setCharacterSize(24)); await openHelpMenu(page); await menuLabel(page, "Cellular automata help");
-  await page.keyboard.press("End"); await page.evaluate(() => bufferDesktop.render());
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("zoom.");
-  await page.keyboard.press("Home"); await page.evaluate(() => bufferDesktop.render());
-  expect(await page.evaluate(() => bufferDesktop.buffer.text())).toContain("Build and explore");
-});
+
 
 test("all broad surfaces stay quiet while explicit buttons retain delayed tooltips", async ({ page }) => {
   await ready(page);

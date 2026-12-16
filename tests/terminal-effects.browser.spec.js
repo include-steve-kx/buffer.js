@@ -28,20 +28,7 @@ const presets = [["ten-print", "10 PRINT maze"], ["virus", "Virus attack"]];
 test.beforeEach(({ page }) => { page.errors = []; page.popups = 0; page.on("pageerror", e => page.errors.push(e.message)); page.on("popup", () => page.popups++); });
 test.afterEach(({ page }) => { expect(page.errors).toEqual([]); expect(page.popups).toBe(0); });
 
-test("10 PRINT and Virus attack are selectable in the playground and survive saved projects", async ({ page }) => {
-  await ready(page, "/");
-  for (const [id, name] of presets) {
-    await click(page, "effect-choice"); await choose(page, name);
-    expect(await page.evaluate(() => bufferDesktop.state.effect)).toBe(id);
-    await page.evaluate(() => { const c = bufferDesktop; c.state.paused = false; c.render(); }); await page.waitForTimeout(500);
-    await click(page, "pause");
-    const snapshot = () => page.evaluate(() => { const c = bufferDesktop; c.render(); let text = ""; for (let y = 2; y < c.screen.rows - 1; y++) for (let x = 0; x < c.screen.cols; x++) if (!c.ui.hit(x, y)) text += c.buffer.get(x, y).c; return text; });
-    const before = await snapshot(); await page.waitForTimeout(180); expect(await snapshot()).toBe(before);
-    expect(before).toMatch(id === "ten-print" ? /[/\\]/ : /ERROR/);
-    await page.evaluate(() => { const c = bufferDesktop; localStorage.setItem("buffer-js-desktop-v4", JSON.stringify(c.project())); });
-    await page.reload(); await page.waitForFunction(() => window.bufferDesktop); expect(await page.evaluate(() => bufferDesktop.state.effect)).toBe(id);
-  }
-});
+
 
 test("both desktop Effects apps pause the new scenes and preview them fullscreen without creating windows", async ({ page }) => {
   for (const route of ["/computer.html"]) {

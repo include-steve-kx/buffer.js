@@ -1,7 +1,7 @@
 import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 
-const routes = ["/", "/computer.html"];
+const routes = ["/computer.html"];
 async function ready(page, route = "/computer.html") {
   await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
   await page.evaluate(async () => {

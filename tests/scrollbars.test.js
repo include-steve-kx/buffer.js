@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { scrollLayout, scrollbarGeometry, scrollbarPart, scrollbarKey, thumbDragValue, trackJumpValue, scrollClamp } from "../src/scrollbar.js";
 import { textMetrics, textCaret, textIndexAt, editorPointIndex } from "../src/text-viewport.js";
 import { Buffer } from "../src/index.js";
-import { TextUI } from "../playground/text-ui.js";
+import { TextUI } from "../src/ui/text-ui.js";
 import { themes } from "../src/themes.js";
 import { Shell } from "../computer/terminal/shell.js";
 

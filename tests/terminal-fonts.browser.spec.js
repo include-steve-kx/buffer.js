@@ -45,7 +45,7 @@ test.afterEach(({ page }) => expect(page.errors).toEqual([]));
 
 test("article fonts load on both interfaces with aligned symbols, picking and preserved content", async ({ page }) => {
   test.setTimeout(60000);
-  for (const route of ["/", "/computer.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     const before = await page.evaluate(() => {
       const c = window.bufferComputer ?? window.bufferDesktop;
@@ -76,27 +76,10 @@ test("article fonts load on both interfaces with aligned symbols, picking and pr
   }
 });
 
-test("all article font weights are genuine loaded faces with consistent styled-run advances", async ({ page }) => {
-  test.setTimeout(60000); await ready(page, "/");
-  await page.evaluate(async () => { await bufferDesktop.screen.setRenderer("html"); });
-  const result = await page.evaluate(async ids => {
-    const c = bufferDesktop; await c.setDisplayEffects({ enabled: false }); const result = [];
-    for (const font of c.screen.fonts.filter(f => ids.includes(f.id))) for (const weight of font.weights) {
-      await c.setTypography({ font: font.id, size: 16, weight });
-      const s = c.screen; c.buffer.clearAll();
-      for (let x=0; x<s.cols; x++) c.buffer.set(x, 5, "M", x%2 ? "#fff" : "#000", "#111");
-      c.buffer.draw(); const row = document.querySelector('[data-buffer-y="5"]'), left = row.getBoundingClientRect().left;
-      const delta = Math.max(...[0,10,50,s.cols-1].map(x => Math.abs(row.children[x].getBoundingClientRect().left-left-x*s.cellWidth)));
-      result.push({ font: font.id, weight, delta, loaded: [...document.fonts].some(f => f.family.replaceAll('"', '') === font.family && f.weight === String(weight) && f.status === "loaded"), synthesis: getComputedStyle(row).fontSynthesis });
-    }
-    return result;
-  }, terminalFonts.map(f => f.id));
-  expect(result).toHaveLength(terminalFonts.reduce((sum, f) => sum+f.weights.length, 0));
-  for (const r of result) { expect(r.loaded, r.font+r.weight).toBe(true); expect(r.delta, r.font+r.weight).toBeLessThan(.04); expect(r.synthesis).toBe("none"); }
-});
+
 
 test("extended font menus select bottom entries, use real fallback weights and persist", async ({ page }) => {
-  for (const route of ["/", "/computer.html"]) {
+  for (const route of ["/computer.html"]) {
     await ready(page, route);
     await viewMenu(page); await choose(page, "Font"); await choose(page, "Inconsolata");
     await click(page, "bar-View"); await choose(page, "Font weight"); await choose(page, "Black (900)");
@@ -119,4 +102,23 @@ test("new fonts fit compact menus and keep picking at character-size limits", as
     await viewMenu(page); await choose(page, "Font"); await choose(page, "Inconsolata");
     expect(await page.evaluate(() => bufferComputer.screen.typography.font)).toBe("inconsolata");
   }
+});
+
+test("all article font weights are genuine loaded faces with consistent styled-run advances", async ({ page }) => {
+  test.setTimeout(60000); await ready(page, "/computer.html");
+  await page.evaluate(async () => { await bufferComputer.screen.setRenderer("html"); });
+  const result = await page.evaluate(async ids => {
+    const c = bufferComputer; await c.setSetting("display", { enabled: false }); const result = [];
+    for (const font of c.screen.fonts.filter(f => ids.includes(f.id))) for (const weight of font.weights) {
+      await c.screen.setTypography({ font: font.id, size: 16, weight });
+      const s = c.screen; c.buffer.clearAll();
+      for (let x=0; x<s.cols; x++) c.buffer.set(x, 5, "M", x%2 ? "#fff" : "#000", "#111");
+      c.buffer.draw(); const row = document.querySelector('[data-buffer-y="5"]'), left = row.getBoundingClientRect().left;
+      const delta = Math.max(...[0,10,50,s.cols-1].map(x => Math.abs(row.children[x].getBoundingClientRect().left-left-x*s.cellWidth)));
+      result.push({ font: font.id, weight, delta, loaded: [...document.fonts].some(f => f.family.replaceAll('"', '') === font.family && f.weight === String(weight) && f.status === "loaded"), synthesis: getComputedStyle(row).fontSynthesis });
+    }
+    return result;
+  }, terminalFonts.map(f => f.id));
+  expect(result).toHaveLength(terminalFonts.reduce((sum, f) => sum+f.weights.length, 0));
+  for (const r of result) { expect(r.loaded, r.font+r.weight).toBe(true); expect(r.delta, r.font+r.weight).toBeLessThan(.04); expect(r.synthesis).toBe("none"); }
 });

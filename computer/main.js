@@ -1,4 +1,4 @@
-import "../playground/style.css";
+import "../src/ui/style.css";
 import { Buffer, applyTheme, themes, sprites } from "../src/index.js";
 import { TerminalScreen, fontWeights } from "../src/terminal.js";
 import { fonts, fontById, defaultTypography, restoredTypography } from "../src/fonts.js";
@@ -6,9 +6,9 @@ import { castWindowShadow, windowShadowOpacity, shadowColor } from "../src/shado
 import { desktopSearch, isSearchShortcut, searchShortcutLabel, menuRightLayout } from "./desktop-search.js";
 import { effectFrame, effects } from "../src/effects.js";
 import { ComputerUI } from "./text-ui.js";
-import { GridMenus } from "../playground/menus.js";
-import { GridTooltips } from "../playground/tooltips.js";
-import { DesktopCursor, cursorForInteraction } from "../playground/cursor.js";
+import { GridMenus } from "../src/ui/menus.js";
+import { GridTooltips } from "../src/ui/tooltips.js";
+import { DesktopCursor, cursorForInteraction } from "../src/ui/cursor.js";
 import { VirtualFileSystem, MemoryFiles, normalizePath, parentPath, fileName, validateName, diskLimits, uniqueName } from "./filesystem.js";
 import { documentFileName, readShortcut } from "./file-names.js";
 import { compiledBuildInfo, browserEnvironment, inspectBrowser, currentBuildInfo, sourceLink, revisionLink, aboutRevisionFragments, aboutText, copyableInfo } from "./system-info.js";
@@ -27,7 +27,7 @@ import { DockMotion } from "./dock-motion.js";
 import { paintIcon, iconColor } from "./icon-raster.js";
 import { helpLayout, wrapHelp } from "../src/help.js";
 import { appHelp, interfaceHelp } from "./help.js";
-import { GridScrollbars, scrollPane } from "../playground/scrollbars.js";
+import { GridScrollbars, scrollPane } from "../src/ui/scrollbars.js";
 import { editorPointIndex } from "../src/text-viewport.js";
 import { MusicPlayer } from "./media.js";
 import { paintCalendar, evaluateCalculator } from "./utility-apps.js";
@@ -36,7 +36,7 @@ import { createCreative, parseProject } from "./creative/models.js";
 import { CreativeHost, createPlayroom } from "./creative/apps.js";
 import { createPhoto, PhotoCamera, asciiPhoto } from "./photo-booth.js";
 import { displaySettings } from "../src/display-model.js";
-import { displayEffectItems } from "../playground/display-controls.js";
+import { displayEffectItems } from "../src/ui/display-controls.js";
 import { defaultPreferences, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
 import { WorldCamera } from "../src/camera2d.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
@@ -723,7 +723,6 @@ function menuGroups() {
       { separator: true },
       { label: "Export virtual disk", action: () => download("computer-files.json", JSON.stringify({ version: 2, files: fs.snapshot() })) },
       { label: "Restore virtual disk", action: () => importFiles("/", "backup") },
-      { label: "Graphics playground", action: () => { saveSession(); location.href = import.meta.env.BASE_URL; } },
     ] },
     { name: "File", items: [
       ...(fileTarget ? files.menu(fileTarget).filter(i=>["New","Open","Get info","Restore","Empty Trash…"].includes(i.label)) : []),

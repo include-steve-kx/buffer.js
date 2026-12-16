@@ -11,7 +11,7 @@ import { renderCreative, renderPlayroom } from "./creative/apps.js";
 import { renderPhoto } from "./photo-booth.js";
 import { renderDrawing } from "./drawing-ui.js";
 import { renderFiles } from "./file-browser.js";
-import { scrollPane } from "../playground/scrollbars.js";
+import { scrollPane } from "../src/ui/scrollbars.js";
 
 export const applications = [
   { id: "files", name: "Files" },

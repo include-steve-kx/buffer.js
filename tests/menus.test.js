@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Buffer} from '../src/index.js';
-import {TextUI} from '../playground/text-ui.js';
-import {GridMenus} from '../playground/menus.js';
+import {TextUI} from '../src/ui/text-ui.js';
+import {GridMenus} from '../src/ui/menus.js';
 import {themes} from '../src/themes.js';
 const fixture=(width=100,height=40)=>{const ui=new TextUI(new Buffer(width,height)),menus=new GridMenus();ui.begin(themes.blue,null);return {ui,menus};};
 const paint=(ui,menus,pointer=null)=>{ui.begin(themes.blue,pointer);menus.render(ui);};

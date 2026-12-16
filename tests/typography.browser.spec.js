@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
 import { fonts } from "../src/fonts.js";
 
-const routes = ["/", "/computer.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
+const routes = ["/computer.html"], families = ["ibm-plex-mono", "iosevka-fixed", "turret-road"];
 async function settle(page) { await page.evaluate(async () => { const c = window.bufferComputer ?? window.bufferDesktop; await c.screen.typographyReady; await new Promise(requestAnimationFrame); await c.screen.display.ready; await new Promise(requestAnimationFrame); c.render(); }); }
 async function ready(page, route = "/computer.html") {
   await page.goto(route); await page.waitForFunction(() => window.bufferComputer || window.bufferDesktop); await signIn(page);
@@ -59,24 +59,7 @@ test("both pages switch fonts atomically, preserve models and keep centered pick
   }
 });
 
-test("every offered weight uses a real face and all style runs stay on measured cell boundaries", async ({ page }) => {
-  test.setTimeout(60000); await ready(page, "/");
-  await page.evaluate(async () => { await bufferDesktop.screen.setRenderer("html"); });
-  const result = await page.evaluate(async () => {
-    const c = bufferDesktop; await c.setDisplayEffects({ enabled: false }); const result = [];
-    for (const font of c.screen.fonts) for (const weight of font.weights) {
-      await c.setTypography({ font: font.id, size: 16, weight });
-      const s = c.screen; c.buffer.clearAll();
-      for (let x = 0; x < s.cols; x++) c.buffer.set(x, 5, "M", x % 2 ? "#fff" : "#000", "#111");
-      c.buffer.draw(); const row = document.querySelector('[data-buffer-y="5"]'), left = row.getBoundingClientRect().left;
-      const deltas = [0, 10, 50, s.cols - 1].map(x => Math.abs(row.children[x].getBoundingClientRect().left - left - x * s.cellWidth));
-      result.push({ font: font.id, weight, cols: s.cols, loaded: [...document.fonts].some(f => f.family.replaceAll('"', '') === font.family && f.weight === String(weight) && f.status === "loaded"), delta: Math.max(...deltas) });
-    }
-    return result;
-  });
-  expect(result.length).toBe(fonts.reduce((sum, font) => sum + font.weights.length, 0));
-  for (const item of result) { expect(item.loaded, item.font + item.weight).toBe(true); expect(item.delta, item.font + item.weight).toBeLessThan(.04); if (item.font === "ibm-plex-mono") expect(item.cols).toBe(150); }
-});
+
 
 test("View and settings font selectors are stage controls and weight choices follow the family", async ({ page }) => {
   for (const route of routes) {
@@ -104,21 +87,7 @@ test("delayed and superseded font requests never change the visible font or over
   expect(await page.evaluate(() => bufferComputer.screen.typography)).toEqual({ font: "turret-road", size: 20, weight: 700 });
 });
 
-test("failed font loading rolls back cleanly and a later retry succeeds", async ({ page }) => {
-  await ready(page, "/"); let fail = true;
-  await page.route("**/fonts/iosevka-fixed/**", route => fail ? route.abort() : route.continue());
-  const before = await page.evaluate(() => bufferDesktop.project());
-  const error = await page.evaluate(() => bufferDesktop.setFont("iosevka-fixed").then(() => "", e => e.message));
-  expect(error).toContain("Choose it again to retry"); expect(await page.evaluate(() => bufferDesktop.project())).toEqual(before);
-  const restored = await page.evaluate(async () => {
-    const c = bufferDesktop, original = c.project(); c.layers.get("Drawing").set(55, 55, "K"); const imported = c.project(); await c.importProject(original);
-    imported.state.font = "iosevka-fixed"; const result = await c.importProject(imported);
-    return { result, cell: c.layers.get("Drawing").get(55,55)?.c, font: c.screen.typography.font };
-  });
-  expect(restored).toEqual({ result: null, cell: "K", font: "ibm-plex-mono" });
-  fail = false; await setFont(page, "iosevka-fixed");
-  expect(await page.evaluate(() => bufferDesktop.screen.typographyStatus)).toBe("");
-});
+
 
 test("composition defers reflow without losing text, focus or selection", async ({ page }) => {
   await ready(page); const id = await page.evaluate(() => bufferComputer.openApp("notebook", { text: "before" }, { animate: false }).id);
@@ -151,29 +120,12 @@ test("unknown saved fonts retain documents and invalid explicit project imports 
     expect(await page.evaluate(() => (window.bufferComputer ?? window.bufferDesktop).screen.typography.font)).toBe("ibm-plex-mono");
     expect(await page.evaluate(() => window.bufferComputer ? bufferComputer.manager.windows.some(w => w.data.text === "keep me") : bufferDesktop.layers.get("Drawing").get(1234, -23)?.c === "Z")).toBe(true);
   }
-  await ready(page, "/");
-  expect(await page.evaluate(() => { const c = bufferDesktop, before = JSON.stringify(c.project()), invalid = c.project(); invalid.state.font = "unknown"; invalid.layers.drawing = []; try { c.importProject(invalid); return false; } catch { return JSON.stringify(c.project()) === before; } })).toBe(true);
+
 });
 
-test("fractional display scales and embedded grids preserve font picking and symmetric margins", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1100, height: 820 }, deviceScaleFactor: 1.5 }), page = await context.newPage();
-  try {
-    await ready(page, "/");
-    await page.evaluate(() => { const s = document.getElementById("stage"); s.style.inset = "auto"; s.style.left = "17.25px"; s.style.top = "11.5px"; s.style.width = "1001.5px"; s.style.height = "777.25px"; });
-    for (const font of families) {
-      await setFont(page, font); await page.evaluate(() => bufferDesktop.setCharacterSize(13)); await settle(page);
-      const result = await page.evaluate(() => { const c = bufferDesktop, s = c.screen, r = s.element.getBoundingClientRect(), samples = []; for (const [x, y] of [[.5,.5],[1.5,1.5],[s.cols-.5,s.rows-.5]]) { const p = s.client(x, y); samples.push({ expected: [Math.floor(x),Math.floor(y)], actual: s.point(p.x,p.y) }); } return { samples, left: s.gapX, right: r.width-s.cols*s.cellWidth-s.gapX, top: s.gapY, bottom: r.height-s.rows*s.cellHeight-s.menuInset*2-s.gapY }; });
-      expect(result.left).toBeCloseTo(result.right, 8); expect(result.top).toBeCloseTo(result.bottom, 8);
-      for (const p of result.samples) expect([p.actual.x,p.actual.y]).toEqual(p.expected);
-    }
-  } finally { await context.close(); }
-});
 
-test("cached fonts and repeated unchanged selections perform no font work or HTML writes", async ({ page }) => {
-  await ready(page, "/"); for (const font of families) await setFont(page, font); await setFont(page, "ibm-plex-mono");
-  const result = await page.evaluate(async () => { const c = bufferDesktop, before = c.screen.typographyStats; c.render(); const writes = c.buffer.stats.totalLineWrites; for (let i=0;i<10;i++) { await c.setFont("ibm-plex-mono"); c.render(); } return { before, after: c.screen.typographyStats, writes: c.buffer.stats.totalLineWrites - writes, probes: document.querySelectorAll("[data-font-probe]").length }; });
-  expect(result.after).toEqual(result.before); expect(result.writes).toBe(0); expect(result.probes).toBe(0);
-});
+
+
 
 test("Turret Road Extra Bold restores on every page and unsupported weights reject without mutation", async ({ page }) => {
   for (const route of routes) {
@@ -197,4 +149,57 @@ test("zero-sized and disposed font hosts resolve readiness without promise cycle
     return { initiallyReady, restored, canceled: await pending, probes: document.querySelectorAll("[data-font-probe]").length };
   });
   expect(result).toEqual({ initiallyReady: false, restored: { active: true, font: "turret-road", fits: true }, canceled: null, probes: 0 });
+});
+
+test("every offered weight uses a real face and all style runs stay on measured cell boundaries", async ({ page }) => {
+  test.setTimeout(60000); await ready(page, "/computer.html");
+  await page.evaluate(async () => { await bufferComputer.screen.setRenderer("html"); });
+  const result = await page.evaluate(async () => {
+    const c = bufferComputer; await c.setSetting("display", { enabled: false }); const result = [];
+    for (const font of c.screen.fonts) for (const weight of font.weights) {
+      await c.screen.setTypography({ font: font.id, size: 16, weight });
+      const s = c.screen; c.buffer.clearAll();
+      for (let x = 0; x < s.cols; x++) c.buffer.set(x, 5, "M", x % 2 ? "#fff" : "#000", "#111");
+      c.buffer.draw(); const row = document.querySelector('[data-buffer-y="5"]'), left = row.getBoundingClientRect().left;
+      const deltas = [0, 10, 50, s.cols - 1].map(x => Math.abs(row.children[x].getBoundingClientRect().left - left - x * s.cellWidth));
+      result.push({ font: font.id, weight, cols: s.cols, loaded: [...document.fonts].some(f => f.family.replaceAll('"', '') === font.family && f.weight === String(weight) && f.status === "loaded"), delta: Math.max(...deltas) });
+    }
+    return result;
+  });
+  expect(result.length).toBe(fonts.reduce((sum, font) => sum + font.weights.length, 0));
+  for (const item of result) { expect(item.loaded, item.font + item.weight).toBe(true); expect(item.delta, item.font + item.weight).toBeLessThan(.04); if (item.font === "ibm-plex-mono") expect(item.cols).toBe(150); }
+});
+
+test("fractional display scales and embedded grids preserve font picking and symmetric margins", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1100, height: 820 }, deviceScaleFactor: 1.5 }), page = await context.newPage();
+  try {
+    await ready(page, "/computer.html");
+    await page.evaluate(() => { const s = document.getElementById("stage"); s.style.inset = "auto"; s.style.left = "17.25px"; s.style.top = "11.5px"; s.style.width = "1001.5px"; s.style.height = "777.25px"; });
+    for (const font of families) {
+      await setFont(page, font); await page.evaluate(() => bufferComputer.setCharacterSize(13)); await settle(page);
+      const result = await page.evaluate(() => { const c = bufferComputer, s = c.screen, r = s.element.getBoundingClientRect(), samples = []; for (const [x, y] of [[.5,.5],[1.5,1.5],[s.cols-.5,s.rows-.5]]) { const p = s.client(x, y); samples.push({ expected: [Math.floor(x),Math.floor(y)], actual: s.point(p.x,p.y) }); } return { samples, left: s.gapX, right: r.width-s.cols*s.cellWidth-s.gapX, top: s.gapY, bottom: r.height-s.rows*s.cellHeight-s.menuInset*2-s.gapY }; });
+      expect(result.left).toBeCloseTo(result.right, 8); expect(result.top).toBeCloseTo(result.bottom, 8);
+      for (const p of result.samples) expect([p.actual.x,p.actual.y]).toEqual(p.expected);
+    }
+  } finally { await context.close(); }
+});
+
+test("cached fonts and repeated unchanged selections perform no font work or HTML writes", async ({ page }) => {
+  await ready(page, "/computer.html"); await page.evaluate(() => bufferComputer.screen.setRenderer("html")); for (const font of families) await setFont(page, font); await setFont(page, "ibm-plex-mono");
+  const result = await page.evaluate(async () => { const c = bufferComputer, before = c.screen.typographyStats; c.render(); const writes = c.buffer.stats.totalLineWrites; for (let i=0;i<10;i++) { await c.setSetting("font", "ibm-plex-mono"); c.render(); } return { before, after: c.screen.typographyStats, writes: c.buffer.stats.totalLineWrites - writes, probes: document.querySelectorAll("[data-font-probe]").length }; });
+  expect(result.after).toEqual(result.before); expect(result.writes).toBe(0); expect(result.probes).toBe(0);
+});
+
+test("failed font loading rolls back cleanly and a later retry succeeds", async ({ page }) => {
+  await ready(page); let fail = true;
+  await page.route("**/fonts/iosevka-fixed/**", route => fail ? route.abort() : route.continue());
+  const before = await page.evaluate(() => {
+    const c=bufferComputer,w=c.openApp('notebook',{text:'Keep this draft',dirty:true},{animate:false});c.render();
+    return {id:w.id,typography:c.screen.typography,font:c.settings.font};
+  });
+  const error=await page.evaluate(() => bufferComputer.setSetting('font','iosevka-fixed').then(()=>'',e=>e.message));
+  expect(error).toContain('Choose it again to retry');
+  expect(await page.evaluate(id=>{const c=bufferComputer,w=c.manager.windows.find(w=>w.id===id);return {text:w.data.text,dirty:w.data.dirty,typography:c.screen.typography,font:c.settings.font};},before.id)).toEqual({text:'Keep this draft',dirty:true,typography:before.typography,font:before.font});
+  fail=false;await setFont(page,'iosevka-fixed');
+  expect(await page.evaluate(()=>bufferComputer.screen.typographyStatus)).toBe('');
 });

@@ -33,7 +33,7 @@ test('both remaining SVG methods render colored light and keep the original HTML
  const points=await fixture(page);for(const method of['svg','svg-glow']){await apply(page,{bloom:true,bloomMethod:method,bloomStrength:.5,bloomThreshold:0});const p=await pixels(page,points);expect(p.white).toEqual([255,255,255]);expect(p.halo[0]).toBeGreaterThan(5);expect(p.green[1]-p.green[0]).toBeGreaterThan(5);expect(p.red[0]-p.red[1]).toBeGreaterThan(5);expect(Math.max(...p.dark)).toBeLessThanOrEqual(1);expect(await page.locator('#stage canvas').count()).toBe(0);}
 });
 test('both interfaces show only two method choices and save SVG soft glow',async({page})=>{
- for(const route of['/computer.html','/']){await ready(page,route);await bloomMenu(page);
+ for(const route of["/computer.html"]){await ready(page,route);await bloomMenu(page);
  const controls=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return c.ui.controls().map(r=>r.label.trim());});expect(controls).not.toContain('Glow resolution');expect(controls).not.toContain('SVG fallback active');
  await click(page,'Method');
  // The actionable method controls are drawn in the same stage as everything else.
@@ -43,7 +43,7 @@ test('both interfaces show only two method choices and save SVG soft glow',async
 });
 test('saved experimental profiles migrate on both interfaces while keeping their display preferences',async({page})=>{
  await page.addInitScript(()=>{const value=sessionStorage.getItem('retired-bloom-fixture');if(value){const{key,saved}=JSON.parse(value);localStorage.setItem(key,JSON.stringify(saved));sessionStorage.removeItem('retired-bloom-fixture');}});
- for(const route of['/computer.html','/'])for(const method of['gpu-dual','cell-detail','svg-bitmap','svg-cells']){
+ for(const route of["/computer.html"])for(const method of['gpu-dual','cell-detail','svg-bitmap','svg-cells']){
   await ready(page,route);await page.evaluate(method=>{if(window.bufferComputer){bufferComputer.saveSession();const key='buffer-computer-session-v2',saved=JSON.parse(localStorage.getItem(key));Object.assign(saved.settings.display,{bloomMethod:method,bloomScale:.25,bloomStrength:.75,ledPitch:6});sessionStorage.setItem('retired-bloom-fixture',JSON.stringify({key,saved}));}else{const saved=bufferDesktop.project();Object.assign(saved.state.display,{bloomMethod:method,bloomScale:.25,bloomStrength:.75,ledPitch:6});sessionStorage.setItem('retired-bloom-fixture',JSON.stringify({key:'buffer-js-desktop-v4',saved}));}},method);
   await page.reload();await page.waitForFunction(()=>window.bufferComputer||window.bufferDesktop);await signIn(page);await page.evaluate(()=>(window.bufferComputer??window.bufferDesktop).screen.display.ready);const actual=await page.evaluate(()=>{const c=window.bufferComputer??window.bufferDesktop;return{settings:c.screen.display.settings,active:c.screen.display.activeMethod,error:c.screen.display.status,canvases:c.screen.element.querySelectorAll('canvas').length};});expect(actual.settings).toMatchObject({bloomMethod:'svg',bloomStrength:.75,ledPitch:6});expect(actual.settings).not.toHaveProperty('bloomScale');expect(actual.active).toBe('svg');expect(actual.canvases).toBe(0);expect(actual.error).toBe('');
  }

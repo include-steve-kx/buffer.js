@@ -1,4 +1,4 @@
-import { TextUI } from "../playground/text-ui.js";
+import { TextUI } from "../src/ui/text-ui.js";
 export class ComputerUI extends TextUI {
   button(...args) {
     const region = super.button(...args);

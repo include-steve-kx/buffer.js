@@ -1,7 +1,7 @@
-import { castWindowShadow } from "../src/shadows.js";
+import { castWindowShadow } from "../shadows.js";
 import { scrollPane, scrollViewportId } from "./scrollbars.js";
-import { textMetrics, textCaret } from "../src/text-viewport.js";
-import { scrollClamp } from "../src/scrollbar.js";
+import { textMetrics, textCaret } from "../text-viewport.js";
+import { scrollClamp } from "../scrollbar.js";
 // These widgets paint into Buffer. Hit regions are data, not visible DOM controls.
 // Overlay labels still choose readable text against the scene beneath each cell.
 const luminance = color => {

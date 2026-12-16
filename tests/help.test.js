@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { wrapHelp, helpLayout } from "../src/help.js";
 import { appHelp, interfaceHelp } from "../computer/help.js";
 import { appIcons } from "../computer/icons.js";
-import { workspaceHelp, helpPanels } from "../playground/help-topics.js";
-import { GridTooltips, tooltipFor } from "../playground/tooltips.js";
+import { GridTooltips, tooltipFor } from "../src/ui/tooltips.js";
 
 test("help wraps paragraphs and long words without dropping text or blank lines", () => {
   assert.deepEqual(wrapHelp("A short line\n\n123456789\r\nEnd", 5), ["A", "short", "line", "", "12345", "6789", "End"]);
@@ -30,11 +29,6 @@ test("every registered app and program has its own purpose and controls", () => 
   assert.equal(appHelp({ app: "program" }, apps).id, "program");
   assert.equal(interfaceHelp().title, "Computer");
   assert.match(interfaceHelp().text, /Playroom.*editable character experiments/);
-});
-test("workspace help follows the current mode and explains every supported panel", () => {
-  assert.match(workspaceHelp({ mode: "automata" }).text, /generation/);
-  assert.match(workspaceHelp({ mode: "effects" }).text, /software 3D/);
-  for (const panel of helpPanels) { const doc = workspaceHelp({ mode: "effects" }, panel.id); assert.equal(doc.id, panel.id); assert.equal(doc.title, panel.title); assert.ok(doc.text.length > 100); }
 });
 test("hover help belongs to explicit buttons and never to canvases, editors or handles", () => {
   const button = { id: "button", tooltip: "Button help", tooltipAnchor: "button" };

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resizeDirections, resizeCursor, resizeWindowBounds, windowResizeDirection, topWindowAt, windowPointerRegion } from "../src/window-interaction.js";
-import { cursorForInteraction, cursorIcons } from "../playground/cursor.js";
+import { cursorForInteraction, cursorIcons } from "../src/ui/cursor.js";
 
 const area = { x: 0, y: 2, width: 120, height: 50 }, bounds = { x: 20, y: 10, width: 60, height: 25 };
 test("all eight resize directions keep the opposite edges anchored", () => {

@@ -1,5 +1,5 @@
-import { scrollLayout, scrollClamp, scrollbarGeometry, scrollbarPart, scrollbarKey, thumbDragValue, trackJumpValue } from "../src/scrollbar.js";
-import { wheelPixels } from "../src/view-gestures.js";
+import { scrollLayout, scrollClamp, scrollbarGeometry, scrollbarPart, scrollbarKey, thumbDragValue, trackJumpValue } from "../scrollbar.js";
+import { wheelPixels } from "../view-gestures.js";
 
 const intersection = (a, b) => {
   if (!a) return b;

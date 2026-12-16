@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Declarative, layered HTML character graphics and experiments",
+  "description": "A programmable character desktop with WebGL2 rendering and an HTML fallback",
   "exports": "./src/index.js",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
