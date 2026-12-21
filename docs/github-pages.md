@@ -8,7 +8,30 @@ The public site is [ascii-computer.stevekx.com](https://ascii-computer.stevekx.c
 
 `wrangler.jsonc` records the existing `ascii-computer` worker, custom domain and asset directory. It publishes `dist/` at the domain root with a real 404 page, without SPA fallback. No server-side application or secrets are bundled.
 
-From a clean checkout of the accepted `main` revision, using Node.js 24 and a Cloudflare login authorized for this worker:
+### Automatic publishing with Workers Builds
+
+The existing `ascii-computer` Worker is connected to `include-steve-kx/buffer.js` through **Settings → Builds** in Cloudflare. The GitHub app is limited to this repository. Production settings are:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | `/` (repository root) |
+| Node.js | `24`, also recorded in `.nvmrc` |
+| Build command | `npm ci && npm run build` |
+| Deploy command | `npx wrangler@4.172.1 deploy --config wrangler.jsonc` |
+| Preview builds | Disabled |
+
+Each push to `main` builds and deploys the root-domain site through Cloudflare. The build uses `/` as its asset base; do not copy the Pages mirror's `--base=/buffer.js/` option. Cloudflare holds the build/deployment credential; it is not committed to this repository or installed as a GitHub Actions secret. The existing GitHub Pages workflow remains independent.
+
+The named `ascii-computer Workers Builds` credential retains Workers Scripts edit and Account Settings read for the owning account, User Details/Memberships read, and Workers Routes edit/Zone read limited to `stevekx.com`. Unrelated storage, database, AI, email and other service permissions were removed from Cloudflare's generated default. Review the token's scope if future Worker bindings require additional services.
+
+Build commands, branch triggers, credentials and build variables are managed in Workers Builds, not in `wrangler.jsonc`. That file continues to define the Worker, static assets and custom domain. See [Cloudflare's connection guide](https://developers.cloudflare.com/workers/ci-cd/builds/) and [build settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+
+After changing deployment settings, push a normal commit and check its Cloudflare build and active deployment. Then compare Computer → About This Computer → Revision with the pushed SHA. A successful local build alone does not verify automatic publishing.
+
+### Manual recovery
+
+Automatic publishing is the normal path. If needed, a clean checkout of the accepted `main` revision can still be published with Node.js 24 and a Cloudflare login authorized for this worker:
 
 ```sh
 npm ci
@@ -18,7 +41,7 @@ npm exec playwright -- test --config=playwright.production.config.js --project=c
 npx wrangler@4.172.1 deploy --config wrangler.jsonc
 ```
 
-This custom-domain publish is explicit; the repository does not contain a Cloudflare deployment credential. Changes pushed to `main` do not automatically publish to Cloudflare. The generated About panel records the exact source revision, branch and tracked dirty state. Publish clean output so it can be matched to GitHub.
+The generated About panel records the exact source revision, branch and tracked dirty state. Publish clean output so it can be matched to GitHub.
 
 ## GitHub Pages mirror
 
