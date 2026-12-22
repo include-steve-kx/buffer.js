@@ -43,6 +43,7 @@ import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportApps, restoreCamera, viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport } from "./viewports.js";
 import { computerSessionKey, loadComputerSession, restoredWindowLimit } from "./session.js";
 import { PointerHighlight, passivePointerChange } from "./pointer-highlight.js";
+import { ChatClient, chatEndpoint } from "./chat-client.js";
 
 const stage = document.getElementById("stage"), events = new AbortController();
 const listen = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: events.signal });
@@ -78,6 +79,7 @@ let manager, jobs, fs, composing = false, saverEffect = "starfield", requestedSa
 let selectedFolder = null, dockPage = 0, lastClick = null, launchEffects = [], drawCaret = null, modalSerial = 0, wakeGuardUntil = 0, suspendedInput = null;
 let dockHover = null, terminalFocus = null, clockOpen = false, hoverCreative = null;
 const dockMotion = new DockMotion();
+const chat = new ChatClient({ url: chatEndpoint(location), changed });
 let spaceUsed = false;
 let scrollbars;
 const navigationTouches = new Map();
@@ -129,6 +131,7 @@ screen.onTypographyChange = value => { Object.assign(settings, { font: value.fon
 screen.onTypographyCommit = () => render();
 function serializeData(w) {
   const d = w.data;
+  if (w.app === "chat") return { draft: String(d.draft ?? "").slice(0, 4096) };
   if (w.app === "settings") return { scroll: d.scroll, idleSeconds: d.idleSeconds, countdownSeconds: d.countdownSeconds };
   if (isCreative(w.app)) return { ...creative.snapshot(w.app, d), fileId:d.fileId, fileVersion:d.fileVersion, documentCreated:d.documentCreated };
   if (w.app === "photobooth") return { effect: d.effect, mirrored: d.mirrored, exposure: d.exposure, contrast: d.contrast, captures: d.captures };
@@ -177,6 +180,7 @@ function defaultsFor(app, data = {}) {
   if (app === "playroom") return createPlayroom(data);
   if (app === "photobooth") return createPhoto(data);
   const folder = fs.stat("/Projects")?.type === "dir" ? "/Projects" : fs.stat("/Home")?.type === "dir" ? "/Home" : "/";
+  if (app === "chat") return { draft: String(data.draft ?? "").slice(0, 4096), scroll: 0, follow: true, pageStack: [] };
   if (app === "trash") return { path: fs.trashPath, scroll: 0, ...data };
   if (app === "files") return { path: fs.stat("/Home")?.type === "dir" ? "/Home" : "/", scroll: 0, ...data };
   if (["code", "notebook"].includes(app)) {
@@ -207,7 +211,7 @@ function openApp(app, data = {}, options = {}) {
   if (!applications.some(a => a.id === app) && app !== "program") throw new Error("Unknown application.");
   const title = options.title ?? applications.find(a => a.id === app)?.name ?? "Program";
   if (!options.bounds) {
-    const [width, height] = ({ calculator: [40, 25], graph: [80, 29], calendar: [36, 24], notebook: [78, 29], music: [64, 33], clock: [44, 26], launcher: [76, 28], playroom: [94, 33], photobooth: [100, 36] })[app] ?? (isCreative(app) ? [86, 32] : [76, 25]);
+    const [width, height] = ({ chat: [78, 29], calculator: [40, 25], graph: [80, 29], calendar: [36, 24], notebook: [78, 29], music: [64, 33], clock: [44, 26], launcher: [76, 28], playroom: [94, 33], photobooth: [100, 36] })[app] ?? (isCreative(app) ? [86, 32] : [76, 25]);
     const h = Math.min(height, Math.max(10, screen.rows - 7)), i = manager.windows.length % 4;
     options = { ...options, bounds: { x: 15 + i * 4, y: Math.max(2, Math.min(5 + i * 2, screen.rows - 5 - h)), width, height: h } };
   }
@@ -564,7 +568,8 @@ const ctx = {
   get manager() { return manager; }, screen, creative, photoCamera, startCamera, capturePhoto,
   displayMenu: () => displayEffectItems(settings.display, value => guard(() => setSetting("display", value)), screen.display.status),
   applications, files, guard, openFileDialog, saveDocument, music, activateApp, openNote, findInNote, focusInput, traceGraph, openExternal, openAudio: () => { audioInput.value = ""; audioInput.click(); },
-  account, accountDraft, saveAccount,
+  account, accountDraft, saveAccount, chat,
+  focusChat: win => requestAnimationFrame(() => { if (manager.windows.includes(win) && !login.active) { render(); focusInput(win.id + "-chat-compose"); } }),
   changed, persist, menu, prompt, confirm, showHelp, showAppHelp, openPath, movePath, download, importFiles, saveCode, saveCodeAs, runCode, execute, stopFor, rememberDrawing, undoDrawing, redoDrawing, drawingMenu, saveDrawing, applyIdle, setSetting, startSaver, fullscreen, paintEffect,
 };
 function photoCamera(win) { if (!photoCameras.has(win.id)) photoCameras.set(win.id, new PhotoCamera(changed)); return photoCameras.get(win.id); }
@@ -695,6 +700,7 @@ function paintDock(now) {
       ui.fill(x, py, width, 1, " ", fg, iconColor(theme.panel, bg, Math.min(1, py + 1 - iconTop)));
     }
     paintIcon(ui, appIcons[app.id], scale, x + (9 - 9 * scale) / 2, iconTop, fg, bg, { width: 9, height: 4 });
+    if (app.id === "chat" && chat.unread) ui.text(x + width - 2, Math.floor(iconTop), "*", theme.ink, theme.highlightBackground);
     const caption = app.name.length <= width ? app.name : app.name.slice(0, width - 3) + "...";
     ui.text(x, captionY, caption.padStart(Math.floor((width + caption.length) / 2)).padEnd(width), fg, bg, width);
     const wins = manager.windows.filter(w => dockApp(w) === app.id), minimized = wins.filter(w => w.minimized || w.transition?.to === 0).length;
@@ -922,6 +928,8 @@ function render(now = performance.now()) {
   pointerHighlight.reset(); renderStats.fullFrames++;
   manager.tick(now);
   updateLogin(now);
+  chat.setActive(!login.active && manager.windows.some(win => win.app === "chat"));
+  if (!login.active && !document.hidden && manager.active?.app === "chat" && !manager.active.minimized) chat.markRead();
   idle.tick(now, login.active || account.pending || !!gesture || !!scrollbars?.active || composing);
   dockMotion.tick(!login.active && idle.state === "active" ? dockHover : null, dockApps().map(app => app.id), now, manager.reducedMotion || document.hidden || login.active || idle.state !== "active");
   if (idle.state !== previousIdle) {
@@ -968,6 +976,10 @@ function render(now = performance.now()) {
       if (current.password) {
         const type = current.revealed ? "text" : "password";
         if (editor.type !== type) { const start = editor.selectionStart, end = editor.selectionEnd, direction = editor.selectionDirection; editor.type = type; editor.setSelectionRange(start, end, direction); }
+      }
+      if ((current.chatComposer || current.chatName) && !composing && editor.value !== current.value) {
+        const at = Math.min(editor.selectionStart, current.value.length); editor.value = current.value; editor.setSelectionRange(at, at);
+        ui.edit = { id: current.id, start: at, end: at, active: at }; changed();
       }
       fieldEdit = current;
     }
@@ -1316,6 +1328,7 @@ listen(stage, "contextmenu", e => {
     menu([{ label: "New window", action: () => openApp(app) }, ...wins.map(w => ({ label: (w.minimized ? "_ " : "") + w.title, action: () => { manager.restore(w, iconRect(app), settings.minimize); changed(); } })), { label: "Quit " + applications.find(a => a.id === app).name, disabled: !wins.length, action: () => quitApp(app) }]);
   } else if (r?.win && ["files","trash"].includes(r.win.app)) { if (r.fileEntry && !files.selected(r.win).some(e=>e.id===r.fileEntry.id)) files.select(r.win,r.fileEntry); manager.focus(r.win); menu(files.menu(r.win)); }
   else if (r?.desktopItem || r?.desktopBackground) {manager.focused=null;if(r.desktopItem)selectedFolder=r.desktopItem.id;else selectedFolder=null;menu([{label:"Open Desktop folder",action:()=>openPath(fs.desktopPath)},...files.menu(desktopFileContext())]);}
+  else if (r?.chatMessage) menu([{ label: "Copy message", action: () => guard(() => navigator.clipboard.writeText(r.chatMessage.body)) }]);
   else if (r?.win) menu([{ label: "Minimize", action: () => { manager.minimize(r.win, iconRect(dockApp(r.win)), settings.minimize); changed(); persist(); } }, { label: r.win.maximized ? "Restore" : "Maximize", action: () => { manager.maximize(r.win); changed(); persist(); } }, { label: "Close", action: () => closeWindow(r.win) }]);
   else menu(applications.map(app => ({ label: app.name, action: () => activateApp(app.id) })));
 });
@@ -1441,6 +1454,7 @@ listen(stage, "keydown", e => {
       editor.value = d.shell.history[d.historyIndex] ?? ""; fieldEdit.value = editor.value; d.command = editor.value; editor.setSelectionRange(editor.value.length, editor.value.length); updateSelection(); return;
     }
     if (e.ctrlKey && key === "c" && fieldEdit.terminal) { e.preventDefault(); stopFor(fieldEdit.terminal); fieldEdit.terminal.data.command = ""; editor.value = ""; updateSelection(); return; }
+    if (e.key === "Enter" && fieldEdit.chatComposer && !e.shiftKey) { e.preventDefault(); if (fieldEdit.submit) guard(fieldEdit.submit); return; }
     if (e.key === "Enter" && !fieldEdit.multiline) { e.preventDefault(); const submit = fieldEdit.submit; stopEditing(); if (submit) guard(submit); persist(); return; }
     return;
   }
@@ -1557,7 +1571,7 @@ function animate(now) {
     wakeTimer = setTimeout(changed, Math.max(10, wait));
   }
 }
-function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
+function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); chat.dispose(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
   refreshSearch();
@@ -1638,6 +1652,6 @@ if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
 if (upgradingPreferences || migratedSession) saveSession();
-window.bufferComputer = { settings, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, chat, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

@@ -6,7 +6,7 @@ The public site is [buffer-os.stevekx.com](https://buffer-os.stevekx.com/). Its 
 
 ## Custom domain: Cloudflare Workers Static Assets
 
-`wrangler.jsonc` records the existing `ascii-computer` Worker, the primary `buffer-os.stevekx.com` custom domain, its legacy hostname and the asset directory. The internal Worker name stays unchanged to preserve its existing Workers Builds connection and credential. It publishes `dist/` at the domain root with a real 404 page, without SPA fallback. Both Computer entry pages declare the new primary URL as canonical. No server-side application or secrets are bundled.
+`wrangler.jsonc` records the existing `ascii-computer` Worker, the primary `buffer-os.stevekx.com` custom domain, its legacy hostname and the asset directory. The internal Worker name stays unchanged to preserve its existing Workers Builds connection and credential. It publishes `dist/` at the domain root with a real 404 page, without SPA fallback. Both Computer entry pages declare the new primary URL as canonical. The Worker handles `/api/chat/*` using the `CHAT_DB` D1 binding and `CHAT_ROOM` Durable Object; other assets take the static delivery path. No server credential is bundled in the client. See [Chat architecture and local development](chat.md).
 
 ### Automatic publishing with Workers Builds
 
@@ -53,7 +53,7 @@ Browser storage is isolated by origin: a new hostname cannot automatically read 
 
 `.github/workflows/deploy-pages.yml` builds and publishes accepted pushes to `main` at [the Pages mirror](https://include-steve-kx.github.io/buffer.js/). Feature branches do not deploy. The workflow checks redirects, runs `npm ci`, builds with `--base=/buffer.js/`, uploads only `dist/`, and deploys through the `github-pages` environment. Action versions are pinned. Repository Settings → Pages uses GitHub Actions; its deployment environment must permit `main`.
 
-The mirror requires the `/buffer.js/` asset prefix. Fonts, cursor assets, workers, WASM and compatibility links use the configured base. The custom domain instead uses `/`.
+The mirror requires the `/buffer.js/` asset prefix. Fonts, cursor assets, workers, WASM and compatibility links use the configured base. The custom domain instead uses `/`. Chat on the mirror uses the primary custom-domain API and its allowed-origin policy; GitHub Pages does not host the database or WebSocket service.
 
 ## Verify the release
 

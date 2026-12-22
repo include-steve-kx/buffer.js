@@ -5,6 +5,7 @@ export const appIcons = {
   files: " .--.\n |  |___\n |      |\n |______|",
   code: " .------.\n | {  } |\n |  ;   |\n '------'",
   terminal: " .------.\n | >_   |\n |      |\n '------'",
+  chat: " .------.\n | ...  |\n '---.  |\n      \\_|",
   draw: "     / /\n   / /\n /_/\n '",
   effects: "   .*.\n .* @ *.\n  * . *\n   '*'",
   settings: " .-----.\n |--o--|\n |-o---|\n '-----'",
@@ -19,7 +20,7 @@ export const appIcons = {
   playroom: " .-----.\n | > * |\n | []  |\n '-----'",
 };
 for (const app of allCreativeApps) appIcons[app.id] = app.icon;
-export const pinnedApps = ["launcher", "files", "code", "terminal", "draw", "effects", "settings", "trash"];
+export const pinnedApps = ["launcher", "files", "chat", "code", "terminal", "draw", "effects", "settings", "trash"];
 export function dockGeometry(apps, cols, rows, page = 0, hovered = null, magnification = null) {
   const capacity = Math.max(1, Math.floor((cols - 9) / 9)), pages = Math.max(1, Math.ceil(apps.length / capacity));
   page = Math.max(0, Math.min(page, pages - 1));

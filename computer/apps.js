@@ -12,12 +12,14 @@ import { renderPhoto } from "./photo-booth.js";
 import { renderDrawing } from "./drawing-ui.js";
 import { renderFiles } from "./file-browser.js";
 import { scrollPane } from "../src/ui/scrollbars.js";
+import { renderChat } from "./chat-ui.js";
 
 export const applications = [
   { id: "files", name: "Files" },
   { id: "trash", name: "Trash", description: "Restore deleted files or empty Trash permanently." },
   { id: "code", name: "Code" },
   { id: "terminal", name: "Terminal" },
+  { id: "chat", name: "Chat", description: "A public live chat room with anonymous nicknames and saved history." },
   { id: "draw", name: "Draw" },
   { id: "effects", name: "Effects" },
   { id: "settings", name: "Settings" },
@@ -52,7 +54,7 @@ function field(ui, id, label, value, x, y, width, onInput, options = {}) {
 export function renderApplication(ctx, win, ui, r) {
   const minimum = width => {
     if (["files", "trash"].includes(win.app)) return 12;
-    return ({ code: 14, notebook: 12, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
+    return ({ chat: 10, code: 14, notebook: 12, graph: 10, photobooth: 18, playroom: 14, launcher: 10 })[win.app] ?? (isCreative(win.app) ? 16 : 0);
   };
   if (r.height < minimum(r.width)) return scrollPane(ui, win.id + "-chrome-scroll", win.title + " controls", r, { primary: true, horizontal: false,
     measure: width => ({ width, height: minimum(width) }), get: () => win.uiScroll ?? 0, set: (axis, value) => win.uiScroll = value,
@@ -61,6 +63,7 @@ export function renderApplication(ctx, win, ui, r) {
   return renderAppBody(ctx, win, ui, r);
 }
 function renderAppBody(ctx, win, ui, r) {
+  if (win.app === "chat") return renderChat(ctx, win, ui, r);
   if (isCreative(win.app)) return renderCreative(ctx, win, ui, r);
   if (win.app === "playroom") return renderPlayroom(ctx, win, ui, r);
   if (win.app === "photobooth") return renderPhoto(ctx, win, ui, r);

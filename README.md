@@ -13,6 +13,7 @@ Press **Enter** to sign in as **admin**. The default account has no password.
 ## Explore
 
 - **Use the desktop.** Open Files, Notebook, Terminal, Calculator, Graph, Calendar and other apps. Move, resize and stack their windows; save documents anywhere on the virtual disk.
+- **Meet in Chat.** Open the Dock's public chat room, choose a nickname and talk live. Shared history stays on the server; no chat account is required.
 - **Make something.** Draw with characters and sprites, edit JavaScript in Code, or open Playroom from the desktop for interactive creative experiments.
 - **Play with motion.** Explore ASCII globes, rotating axes, a tesseract, text shuffling and other live effects with highlighted labels and coordinates.
 - **Explore creative apps.** Try interactive simulations, sequencers and text experiments inside Playroom.
@@ -35,6 +36,8 @@ npm run dev -- --port 5184
 
 Open [localhost:5184](http://127.0.0.1:5184/) for the Computer.
 
+The development command also starts Chat's local Worker and database. [Chat setup and controls](docs/chat.md) explain its ports, persistence and limits.
+
 `npm run build` creates `dist/`. [Deployment](https://github.com/include-steve-kx/buffer.js/blob/main/docs/github-pages.md) covers the custom domain and GitHub Pages mirror.
 
 ## Use it
@@ -54,7 +57,7 @@ Open [localhost:5184](http://127.0.0.1:5184/) for the Computer.
 
 In Draw, choose a brush, eraser or sprite stamp from the left toolbar. World zoom and character size are separate controls.
 
-Files and preferences stay in your browser. **Computer → Export virtual disk** creates a backup you can restore elsewhere. Terminal commands work on that virtual disk; programs run through the built-in JavaScript runtime.
+Files and preferences stay in your browser. **Computer → Export virtual disk** creates a backup you can restore elsewhere. Terminal commands work on that virtual disk; programs run through the built-in JavaScript runtime. Public Chat history is stored separately on the server and shared with visitors.
 
 [Computer guide](https://github.com/include-steve-kx/buffer.js/blob/main/docs/computer.md) · [Creative apps](https://github.com/include-steve-kx/buffer.js/blob/main/docs/creative-apps.md) · [Files and saving](https://github.com/include-steve-kx/buffer.js/blob/main/docs/virtual-filesystem.md)
 
