@@ -4,9 +4,9 @@ A computer made of characters, running in your browser.
 
 Open apps, write a note, run JavaScript, draw with symbols, or watch a world evolve. Windows, menus, drawings and animations share the same programmable character grid.
 
-**[Open the Computer](https://ascii-computer.stevekx.com/)** · [Watch the tour](https://ascii-computer.stevekx.com/media/tour.mp4)
+**[Open the Computer](https://buffer-os.stevekx.com/)** · [Watch the tour](https://buffer-os.stevekx.com/media/tour.mp4)
 
-[![The buffer.js desktop with Files, rotating ASCII axes and a notebook](public/media/desktop.png)](https://ascii-computer.stevekx.com/media/tour.mp4)
+[![The buffer.js desktop with Files, rotating ASCII axes and a notebook](public/media/desktop.png)](https://buffer-os.stevekx.com/media/tour.mp4)
 
 Press **Enter** to sign in as **admin**. The default account has no password.
 
@@ -20,7 +20,7 @@ Press **Enter** to sign in as **admin**. The default account has no password.
 
 | 3D text experiments | Character drawing |
 | --- | --- |
-| [![A rotating globe rendered as characters with city labels](public/media/globe.png)](https://ascii-computer.stevekx.com/) | [![Drawing with character brushes and sprites](public/media/drawing.png)](https://ascii-computer.stevekx.com/) |
+| [![A rotating globe rendered as characters with city labels](public/media/globe.png)](https://buffer-os.stevekx.com/) | [![Drawing with character brushes and sprites](public/media/drawing.png)](https://buffer-os.stevekx.com/) |
 
 ## Install and run
 

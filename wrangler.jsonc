@@ -10,6 +10,7 @@
     "not_found_handling": "404-page"
   },
   "routes": [
+    { "pattern": "buffer-os.stevekx.com", "custom_domain": true },
     { "pattern": "ascii-computer.stevekx.com", "custom_domain": true }
   ]
 }

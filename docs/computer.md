@@ -1,6 +1,6 @@
 # Computer
 
-Open **[ascii-computer.stevekx.com](https://ascii-computer.stevekx.com/)** or run `npm run dev -- --port 5184` on `main` and open `http://127.0.0.1:5184/`. Computer is the only application page, with WebGL2 by default. Playroom remains an app inside it. The standalone playground and classic demo have been removed.
+Open **[buffer-os.stevekx.com](https://buffer-os.stevekx.com/)** or run `npm run dev -- --port 5184` on `main` and open `http://127.0.0.1:5184/`. Computer is the only application page, with WebGL2 by default. Playroom remains an app inside it. The standalone playground and classic demo have been removed.
 
 The former `/playroom.html` URL redirects to `/computer.html`, preserving unrelated query parameters and fragments. Old Playroom launch queries are removed from the address without opening an extra app. Production emits a small compatibility redirect for hosts without server-side routing; it contains no second stage or app runtime. Open Playroom using its desktop icon or the Computer menu.
 
