@@ -8,7 +8,7 @@ const sameRect = (a, b) => a && b && ["x", "y", "width", "height"].every(key => 
 export class WindowManager {
   constructor(area, { now = () => performance.now(), reducedMotion = false } = {}) {
     this.area = area; this.now = now; this.reducedMotion = reducedMotion;
-    this.windows = []; this.serial = 0; this.z = 0; this.focused = null;
+    this.windows = []; this.closing = []; this.serial = 0; this.z = 0; this.focused = null;
   }
   fit(rect) {
     const width = clamp(Math.round(rect.width), Math.min(25, this.area.width), this.area.width);
@@ -87,28 +87,53 @@ export class WindowManager {
       if (t.kind === "visibility") { w.visibility = t.to; w.minimized = t.to === 0; }
       w.transition = null;
     }
+    this.closing = this.closing.filter(w => {
+      if (now < w.transition.start + w.transition.duration) return true;
+      w.surface.dispose(); return false;
+    });
   }
   nextFocus(except) { this.focused = this.ordered().filter(w => w !== except && !w.minimized && w.transition?.to !== 0).at(-1)?.id ?? null; }
-  close(win) { this.windows = this.windows.filter(w => w !== win); if (this.focused === win.id) this.nextFocus(win); }
-  ordered() { return [...this.windows].sort((a, b) => a.z - b.z); }
+  close(win, { animate = false } = {}) {
+    if (!this.windows.includes(win)) return;
+    const now = this.now(), visibility = this.value(win, now);
+    if (animate && !this.reducedMotion && !win.minimized && visibility > 0 && win.surface) {
+      // Retain only the last painted cells, never a live application or input.
+      // Freeze interrupted opening/minimize/maximize geometry before collapsing.
+      const bounds = { ...this.rect(win, now) };
+      this.closing.push({ id: win.id, title: win.title, z: win.z, bounds, surface: win.surface, closing: true,
+        source: { ...(win.source ?? bounds) }, snapshotVisibility: visibility, snapshotStyle: win.transition?.style ?? "scale", visibility: 1,
+        transition: { kind: "visibility", from: 1, to: 0, start: now, duration: 200 } });
+      if (this.closing.length > 18) this.closing.shift().surface.dispose();
+    } else win.surface?.dispose();
+    win.surface = null;
+    this.windows = this.windows.filter(w => w !== win);
+    if (this.focused === win.id) this.nextFocus(win);
+  }
+  finishClosing() { for (const w of this.closing) w.surface.dispose(); this.closing = []; }
+  ordered({ includeClosing = false } = {}) { return [...this.windows, ...(includeClosing ? this.closing : [])].sort((a, b) => a.z - b.z); }
   get active() { return this.windows.find(w => w.id === this.focused); }
-  get animating() { return this.windows.some(w => w.transition); }
+  get animating() { return this.closing.length > 0 || this.windows.some(w => w.transition); }
 }
 
 // Inverse sampling maps a window's cell array into strips in the final Buffer.
-export function compositeWindow(output, source, rect, target, visibility = 1, style = "scale", clip = null, shadow = null) {
+export function compositeWindow(output, source, rect, target, visibility = 1, style = "scale", clip = null, shadow = null, collapse = 1) {
+  if (collapse <= 0) return;
   const m = 1 - visibility;
   const slide = style === "genie" ? ease((m - 0.18) / 0.82) : ease(m);
   const bend = style === "genie" ? ease(m / 0.62) : ease(m);
-  const y0 = mix(rect.y, target.y, slide), h = Math.max(0.1, mix(rect.height, target.height, slide));
+  const centerX = rect.x + rect.width / 2, centerY = rect.y + rect.height / 2;
+  const baseY = mix(rect.y, target.y, slide);
+  const y0 = collapse === 1 ? baseY : centerY + (baseY - centerY) * collapse;
+  const h = Math.max(0.1, mix(rect.height, target.height, slide) * collapse);
   const pad = windowShadowRadius;
   const top = Math.max(-pad, Math.ceil(y0), (clip?.y ?? 0) - pad), bottom = Math.min(output.height + pad, Math.ceil(y0 + h), clip ? clip.y + clip.height + pad : Infinity);
   const strips = [];
   for (let y = top; y < bottom; y++) {
     const v = clamp((y + 0.5 - y0) / h, 0, 0.999999);
     const narrow = style === "genie" ? bend * (slide + (1 - slide) * ease(v)) : bend;
-    const width = Math.max(0.1, mix(rect.width, target.width, narrow));
-    const center = mix(rect.x + rect.width / 2, target.x + target.width / 2, narrow);
+    const width = Math.max(0.1, mix(rect.width, target.width, narrow) * collapse);
+    const baseCenter = mix(centerX, target.x + target.width / 2, narrow);
+    const center = collapse === 1 ? baseCenter : centerX + (baseCenter - centerX) * collapse;
     const left = center - width / 2;
     strips.push({ y, v, left, width });
   }

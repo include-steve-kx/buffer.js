@@ -172,7 +172,7 @@ function settingsBody(ctx, win, ui, r) {
   button("weight", `Weight: ${fontWeights[ctx.settings.fontWeight]}`, () => ctx.menu(fontById(ctx.settings.font).weights.map(n => ({ label: `${fontWeights[n]} (${n})`, checked: ctx.settings.fontWeight === n, action: () => ctx.setSetting("fontWeight", n) }))), fontById(ctx.settings.font).note);
   label(ctx.screen.typographyStatus);
   button("display-effects", "Display effects", () => ctx.menu(ctx.displayMenu()), "Bloom, RGB bulbs, scan lines, fisheye and vignette. All controls remain characters.");
-  button("motion", `Animation: ${ctx.settings.motion ? "On" : "Off"}`, () => ctx.setSetting("motion", !ctx.settings.motion), "System Reduce Motion is also respected.");
+  button("motion", `Animation: ${ctx.settings.motion ? "On" : "Off"}`, () => ctx.setSetting("motion", !ctx.settings.motion), "Control interface animation here. System Reduce Motion does not change this app.");
   button("minimize-style", `Minimize: ${ctx.settings.minimize}`, () => ctx.menu(["genie", "scale"].map(style => ({ label: style, checked: ctx.settings.minimize === style, action: () => ctx.setSetting("minimize", style) }))));
   label("Screensaver"); y++;
   button("idle-enabled", ctx.settings.idleEnabled ? "Idle timer: On" : "Idle timer: Off", () => ctx.setSetting("idleEnabled", !ctx.settings.idleEnabled), "Off keeps the desktop awake.");

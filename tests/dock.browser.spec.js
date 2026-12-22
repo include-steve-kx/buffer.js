@@ -58,13 +58,16 @@ test("rapid hover reverses from the current size and clicks the intended app dur
   await page.clock.runFor(400); expect((await state(page, "terminal")).hit).toBe("terminal");
 });
 
-test("Animation Off and system Reduced Motion make magnification immediate", async ({ page }) => {
+test("only Animation Off bypasses Dock motion and system Reduced Motion never overrides it", async ({ page }) => {
   await ready(page); await page.evaluate(() => bufferComputer.setSetting("motion", false));
   await hover(page, "dock-code"); expect((await state(page, "code")).scale).toBe(1); expect((await state(page, "code")).active).toBe(false);
   await page.mouse.move(0, 0); await page.clock.runFor(16); expect((await state(page, "code")).scale).toBe(.5);
   await page.evaluate(() => bufferComputer.setSetting("motion", true)); await page.emulateMedia({ reducedMotion: "reduce" });
-  await hover(page, "dock-files"); expect((await state(page, "files")).scale).toBe(1); expect((await state(page, "files")).active).toBe(false);
-  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.mouse.move(0, 0); await page.clock.runFor(200);
+  await hover(page, "dock-files"); await page.clock.runFor(48);
+  const moving = await state(page, "files"); expect(moving.scale).toBeGreaterThan(.5); expect(moving.scale).toBeLessThan(1); expect(moving.active).toBe(true);
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.clock.runFor(32);
+  const continuing = await state(page, "files"); expect(continuing.scale).toBeGreaterThan(moving.scale); expect(continuing.scale).toBeLessThan(1);
+  await page.mouse.move(0, 0); await page.clock.runFor(200);
   await hover(page, "dock-code"); await page.clock.runFor(48); expect((await state(page, "code")).scale).toBeLessThan(1);
   await page.evaluate(() => bufferComputer.setSetting("motion", false)); await page.clock.runFor(16);
   expect((await state(page, "code")).scale).toBe(1); expect((await state(page, "code")).active).toBe(false);

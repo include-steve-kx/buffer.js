@@ -94,7 +94,7 @@ const folderPositions = new Map();
 const retainedPieces = new Map();
 if (stored?.pieces && typeof stored.pieces === "object") for (const [id, data] of Object.entries(stored.pieces)) if (isCreative(id)) try { retainedPieces.set(id, creativeSnapshotForRestore(id, data)); } catch {}
 function creativeSnapshotForRestore(id, data) { const d = createCreative(id, data); delete d.canvas; return d; }
-const cursor = new DesktopCursor(), mediaMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const cursor = new DesktopCursor();
 const idle = new IdleController({ idleSeconds: settings.idleSeconds, countdownSeconds: settings.countdownSeconds, enabled: settings.idleEnabled });
 const account = new LocalAccount(), login = new LoginScreen(account), blockedKeys = new Set();
 let accountDrafts = new WeakMap(), passwordVisibilityEpoch = 0;
@@ -128,7 +128,7 @@ function guard(fn) { try { const result = fn(); if (result?.catch) result.catch(
 function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, (keyboard.visible ? keyboard.rect.y : screen.rows) - 2) }; }
 function syncKeyboard(now = performance.now()) {
   const grid = gridKeyboardEnabled(settings.keyboardMode, coarsePointer.matches);
-  keyboard.update(screen.cols, screen.rows, screen.cellHeight, grid && fieldEdit && !fieldEdit.disabled && idle.state === 'active' && (!login.active || login.state === 'ready'), { now, instant: !settings.motion || mediaMotion.matches || document.hidden || idle.state !== 'active' });
+  keyboard.update(screen.cols, screen.rows, screen.cellHeight, grid && fieldEdit && !fieldEdit.disabled && idle.state === 'active' && (!login.active || login.state === 'ready'), { now, instant: !settings.motion || document.hidden || idle.state !== 'active' });
   if (!fieldEdit) keyboard.metrics = keyboard.preview = null;
   if (!composing && syncKeyboard.policy !== grid) {
     syncKeyboard.policy = grid;
@@ -477,7 +477,7 @@ async function saveDrawing(win, saveAs=false) {
   changed(); persist(); return path;
 }
 function closeWindow(win, force = false) {
-  if (!win) return;
+  if (!win || !manager.windows.includes(win)) return;
   if (win.data.dirty && !force && ["code", "notebook", "draw"].includes(win.app)) {
     showDialog({ title: "Save changes?", text: fileName(win.data.path), saveClose: win }); return;
   }
@@ -485,7 +485,7 @@ function closeWindow(win, force = false) {
   if (win.app === "program" && win.data.jobId) jobs.kill(win.data.jobId);
   if (isCreative(win.app)) { retainedPieces.set(win.app, creative.snapshot(win.app, win.data)); creative.close(win); }
   photoCameras.get(win.id)?.dispose(); photoCameras.delete(win.id);
-  win.surface?.dispose(); manager.close(win); drawCaret = null; changed(); persist();
+  manager.close(win, { animate: true }); drawCaret = null; changed(); persist();
   if (win.app === "music" && !manager.windows.some(w => w.app === "music")) music.pause();
 }
 function quitApp(app) {
@@ -553,7 +553,7 @@ async function setSetting(key, value) {
       if (w.app === "program") for (const layer of w.data.layers.values()) for (const c of layer.values()) tint(c);
     }
   }
-  if (key === "motion") { manager.reducedMotion = !value || mediaMotion.matches; if (manager.reducedMotion) { for (const w of manager.windows) if (w.transition) w.transition.start = -Infinity; manager.tick(); launchEffects = []; } }
+  if (key === "motion") { manager.reducedMotion = !value; if (manager.reducedMotion) { for (const w of manager.ordered({ includeClosing: true })) if (w.transition) w.transition.start = -Infinity; manager.tick(); launchEffects = []; } }
   if (key === "idleEnabled") idle.configure({ enabled: value });
   changed(); persist();
 }
@@ -673,6 +673,12 @@ function paintFolders(now) {
   if(items.length>visible.length){const slot=desktopSlot(visible.length);ui.button("desktop-more",(items.length-visible.length)+" more…",slot.x,slot.y+2,10,()=>openPath(fs.desktopPath),{tooltip:"Browse every desktop item in Files."});}
 }
 function renderWindow(win, now, hoverWindow) {
+  if (win.closing) {
+    const rect = win.bounds;
+    compositeWindow(buffer, win.surface, rect, win.source, win.snapshotVisibility, win.snapshotStyle, workArea(), windowShadowOpacity, manager.value(win, now));
+    ui.region(`${win.id}-transition`, "Closing " + win.title, Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height), null, { block: true });
+    return;
+  }
   if (win.minimized && !win.transition) return;
   if (win.app === "trash" || win.app === "files" && fs.isTrash(win.data.path)) win.title = fs.displayPath(win.data.path);
   else if (["files", "code", "notebook", "draw"].includes(win.app)) win.title = `${applications.find(a => a.id === win.app).name}: ${fileName(win.data.path)}`;
@@ -986,7 +992,7 @@ function render(now = performance.now()) {
     if (idle.state === "saver") { const candidates = effects.filter(e => e.id !== saverEffect); saverEffect = requestedSaverEffect ?? candidates[Math.floor(Math.random() * candidates.length)].id; requestedSaverEffect = null; saverStart = time; stopEditing(); menus.close(); }
     previousIdle = idle.state; tooltips.dismiss();
   }
-  const orderedWindows = manager.ordered();
+  const orderedWindows = manager.ordered({ includeClosing: true });
   syncKeyboard(now);
   const hoverWindow = cursorVisible && pointer && !login.active && idle.state === "active" && !menus.opened && !dialog && !clockOpen && !inside(dockLayout(), pointer) ? topWindowAt(orderedWindows.filter(win => !win.minimized || win.transition), pointer, win => manager.rect(win, now)) : null;
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
@@ -1620,7 +1626,6 @@ listen(window, "storage", e => {
     changed();
   } catch { message("Account update could not be read. Existing account retained."); }
 });
-listen(mediaMotion, "change", () => { manager.reducedMotion = !settings.motion || mediaMotion.matches; changed(); });
 function animate(now) {
   raf = 0;
   if (disposed) return;
@@ -1656,7 +1661,7 @@ function animate(now) {
     wakeTimer = setTimeout(changed, Math.max(10, wait));
   }
 }
-function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); keyboard.dispose(); mobileViewport.dispose(); chat.dispose(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
+function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); keyboard.dispose(); mobileViewport.dispose(); chat.dispose(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); manager?.finishClosing(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
   refreshSearch();
@@ -1699,7 +1704,7 @@ blocked: () => disposed || login.active || !!gesture || menus.opened || clockOpe
 beforeScroll: () => tooltips.dismiss(),
 beforeStart: region => { endGesture(); stopEditing(); tooltips.dismiss(); if (region.win) manager.focus(region.win); } });
 ui.invalidate = () => { changed(); persist(); };
-manager = new WindowManager(workArea(), { reducedMotion: !settings.motion || mediaMotion.matches });
+manager = new WindowManager(workArea(), { reducedMotion: !settings.motion });
 jobs = new ProgramJobs({ fs, palette: () => theme, command: programCommand, changed });
 try { await screen.setTypography({ font: settings.font, size: settings.characterSize, weight: settings.fontWeight }); }
 catch (error) { message(error.message); try { await screen.setTypography(defaultTypography); } catch { /* Keep a usable system-monospace display if all bundled files are unavailable. */ } }

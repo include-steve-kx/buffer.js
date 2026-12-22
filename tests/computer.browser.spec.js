@@ -1,6 +1,7 @@
 import { signIn } from "./computer-session.js";
 import { test, expect } from "@playwright/test";
 import { revealScrollControl } from "./scrollbar-helpers.js";
+import { computerSessionKey } from "../computer/session.js";
 const ready = async (page, { motion = false, idle = false } = {}) => {
   await page.goto("/computer.html");
   await page.waitForFunction(() => !!window.bufferComputer); await signIn(page);
@@ -20,6 +21,65 @@ const menuItem = async (page, label) => {
 const terminalCommand = async (page, id, command) => { await click(page, id + "-command"); await page.locator("textarea").fill(command); await page.keyboard.press("Enter"); };
 test.beforeEach(({ page }) => { page.errors = []; page.on("pageerror", e => page.errors.push(String(e))); });
 test.afterEach(({ page }) => expect(page.errors).toEqual([]));
+
+test("window close collapses a noninteractive snapshot, restores focus and releases it after settling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.install(); await ready(page, { motion: true });
+  await page.evaluate(async () => {
+    const c = bufferComputer; await c.setSetting("motion", false); await c.setSetting("display", { enabled: false });
+    for (const w of [...c.manager.windows]) c.closeWindow(w, true);
+    await c.setSetting("motion", true);
+    c.openApp("calculator", {}, { animate: false, bounds: { x: 3, y: 4, width: 50, height: 25 } });
+    const w = c.openApp("notebook", { text: "Frozen document", dirty: false }, { animate: false, bounds: { x: 15, y: 6, width: 60, height: 25 } });
+    c.render(); window.closedFixture = { win: w, disposed: 0, text: w.surface.text() };
+    const dispose = w.surface.dispose.bind(w.surface); w.surface.dispose = () => { closedFixture.disposed++; dispose(); };
+  });
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10));
+  const id = await page.evaluate(() => closedFixture.win.id); await click(page, id + "-close"); await page.clock.runFor(32);
+  const beginning = await page.evaluate(({ id, key }) => {
+    const c = bufferComputer, snapshot = c.manager.closing.find(w => w.id === id); c.saveSession();
+    return { removed: !c.manager.windows.some(w => w.id === id), active: c.manager.active.app, progress: c.manager.value(snapshot),
+      frozen: snapshot.surface.text() === closedFixture.text, noControls: !c.ui.controls().some(r => r.win?.id === id),
+      block: c.ui.regions.find(r => r.id === id + "-transition")?.block, disposed: closedFixture.disposed,
+      saved: JSON.parse(localStorage.getItem(key)).windows.map(w => w.app) };
+  }, { id, key: computerSessionKey });
+  expect(beginning).toMatchObject({ removed: true, active: "calculator", frozen: true, noControls: true, block: true, disposed: 0, saved: ["calculator"] });
+  expect(beginning.progress).toBeGreaterThan(0); expect(beginning.progress).toBeLessThan(1);
+  await page.clock.runFor(64);
+  expect(await page.evaluate(() => bufferComputer.manager.value(bufferComputer.manager.closing[0]))).toBeLessThan(beginning.progress);
+  await page.clock.runFor(160);
+  expect(await page.evaluate(() => ({ snapshots: bufferComputer.manager.closing.length, disposed: closedFixture.disposed, animating: bufferComputer.manager.animating }))).toEqual({ snapshots: 0, disposed: 1, animating: false });
+  const frames = await page.evaluate(() => bufferComputer.renderStats.fullFrames); await page.clock.runFor(80);
+  expect(await page.evaluate(n => bufferComputer.renderStats.fullFrames - n, frames)).toBeLessThanOrEqual(1);
+  const reopened = await open(page, "notebook"); expect(reopened).not.toBe(id);
+  await page.evaluate(id => { const c = bufferComputer; c.closeWindow(c.manager.windows.find(w => w.id === id), true); c.render(); }, reopened);
+  expect(await page.evaluate(() => bufferComputer.manager.closing.length)).toBe(1);
+  await page.evaluate(() => bufferComputer.setSetting("motion", false));
+  expect(await page.evaluate(() => ({ snapshots: bufferComputer.manager.closing.length, animating: bufferComputer.manager.animating }))).toEqual({ snapshots: 0, animating: false });
+});
+
+test("system Reduce Motion does not bypass login, launch or window transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.install(); await ready(page, { motion: true });
+  await page.evaluate(() => bufferComputer.setSetting("display", { enabled: false }));
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10));
+  await page.evaluate(() => { const c = bufferComputer; c.login.open(performance.now()); c.render(); });
+  await page.clock.runFor(80);
+  expect(await page.evaluate(() => ({ state: bufferComputer.login.state, bypassed: bufferComputer.manager.reducedMotion }))).toEqual({ state: "opening", bypassed: false });
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.clock.runFor(32);
+  expect(await page.evaluate(() => bufferComputer.login.state)).toBe("opening");
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.clock.runFor(200);
+  await page.locator("#stage").focus(); await page.keyboard.press("Enter"); await page.clock.runFor(80);
+  expect(await page.evaluate(() => bufferComputer.login.state)).toBe("closing");
+  await page.clock.runFor(350);
+  const id = await page.evaluate(() => bufferComputer.openApp("calculator").id); await page.clock.runFor(240);
+  expect(await page.evaluate(id => { const c = bufferComputer, w = c.manager.windows.find(w => w.id === id); return w.transition?.style === "opening" && c.manager.value(w) > 0 && c.manager.value(w) < 1; }, id)).toBe(true);
+  await page.clock.runFor(400); await click(page, id + "-minimize"); await page.clock.runFor(80);
+  expect(await page.evaluate(id => { const c = bufferComputer, w = c.manager.windows.find(w => w.id === id); return w.transition?.to === 0 && c.manager.value(w) > 0 && c.manager.value(w) < 1; }, id)).toBe(true);
+  await page.evaluate(id => { const c = bufferComputer; c.activateApp(c.manager.windows.find(w => w.id === id).app); }, id); await page.clock.runFor(550);
+  await click(page, id + "-maximize"); await page.clock.runFor(80);
+  expect(await page.evaluate(id => bufferComputer.manager.windows.find(w => w.id === id).transition?.kind, id)).toBe("rect");
+  await page.evaluate(() => bufferComputer.setSetting("motion", false));
+  expect(await page.evaluate(() => ({ bypassed: bufferComputer.manager.reducedMotion, animating: bufferComputer.manager.animating }))).toEqual({ bypassed: true, animating: false });
+});
 
 test("computer desktop, windows, menus and Dock are one HTML character framebuffer", async ({ page }) => {
   await ready(page);

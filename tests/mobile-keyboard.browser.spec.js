@@ -166,8 +166,8 @@ async function recordKeyboardMotion(page, open) {
     }; requestAnimationFrame(sample);
   }), open);
 }
-test('keyboard and desktop slide together, reverse cleanly, and settle without a continuous redraw', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' }); await start(page);
+test('keyboard and desktop slide despite system Reduce Motion, reverse cleanly, and settle without a continuous redraw', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await start(page);
   const original = await page.evaluate(() => ({ ...bufferComputer.manager.active.bounds }));
   await page.evaluate(() => bufferComputer.setSetting('motion', true)); await tap(page, { app: 'notebook' });
   const opening = await recordKeyboardMotion(page, true);
@@ -185,12 +185,12 @@ test('keyboard and desktop slide together, reverse cleanly, and settle without a
   const renders = await page.evaluate(() => bufferComputer.renderStats.fullFrames); await page.waitForTimeout(90);
   expect(await page.evaluate(renders => bufferComputer.renderStats.fullFrames - renders, renders)).toBeLessThanOrEqual(1);
 });
-test('reduced motion bypasses keyboard sliding and old idle defaults migrate once', async ({ page }) => {
+test('Animation Off bypasses keyboard sliding and old idle defaults migrate once', async ({ page }) => {
   await page.addInitScript(({ key, revision }) => localStorage.setItem(key, JSON.stringify({ version: 1, preferencesRevision: revision, settings: { idleSeconds: 15, theme: 'orchid', characterSize: 14 }, windows: [] })), { key: computerSessionKey, revision: preferencesRevision });
   await page.emulateMedia({ reducedMotion: 'reduce' }); await start(page);
   expect(await page.evaluate(() => ({ delay: bufferComputer.settings.idleSeconds, theme: bufferComputer.settings.theme, size: bufferComputer.settings.characterSize }))).toEqual({ delay: 60, theme: 'orchid', size: 14 });
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).idleDefaultsRevision, computerSessionKey)).toBe(idleDefaultsRevision);
-  await page.evaluate(() => bufferComputer.setSetting('motion', true)); await tap(page, { app: 'notebook' });
+  await tap(page, { app: 'notebook' });
   expect(await page.evaluate(() => ({ progress: bufferComputer.keyboard.progress, animating: bufferComputer.keyboard.animating }))).toEqual({ progress: 1, animating: false });
   await key(page, 'Hide'); expect(await page.evaluate(() => bufferComputer.keyboard.visible)).toBe(false);
 });

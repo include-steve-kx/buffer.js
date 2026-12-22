@@ -297,6 +297,63 @@ test("character transition is an identity when open, clips to work area and uses
   for (const v of [0, 0.2, 0.5, 0.8, 1]) { output.clearAll(); compositeWindow(output, source, rect, target, v, "genie", { x: 0, y: 2, width: 20, height: 9 }); for (let x = 0; x < 20; x++) assert.equal(output.get(x, 12).c, " "); }
 });
 
+test("closing snapshots leave the session immediately and collapse symmetrically into the center", () => {
+  let now = 0, released = 0;
+  const manager = new WindowManager({ x: 0, y: 0, width: 80, height: 40 }, { now: () => now });
+  const lower = manager.create("notebook", {}, { animate: false });
+  const win = manager.create("calculator", {}, { animate: false, bounds: { x: 20, y: 10, width: 40, height: 20 } });
+  const source = win.surface = new Buffer(40, 20), output = new Buffer(80, 40);
+  const dispose = source.dispose.bind(source); source.dispose = () => { released++; dispose(); };
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) source.set(x, y, "#", "white", "blue");
+  manager.close(win, { animate: true }); manager.close(win, { animate: true });
+  assert.deepEqual(manager.ordered(), [lower]); assert.equal(manager.active, lower);
+  assert.equal(manager.closing.length, 1); assert.equal(win.surface, null); assert.equal(released, 0);
+  const snapshot = manager.closing[0]; assert.ok(!("data" in snapshot));
+  assert.deepEqual(manager.ordered({ includeClosing: true }), [lower, snapshot]);
+  let previousWidth = 41;
+  for (now of [0, 40, 80, 120, 160]) {
+    output.clearAll(); const scale = manager.value(snapshot);
+    compositeWindow(output, snapshot.surface, snapshot.bounds, snapshot.source, snapshot.snapshotVisibility, snapshot.snapshotStyle, null, null, scale);
+    const cells = [];
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 80; x++) if (output.get(x, y).c === "#") cells.push({ x, y });
+    assert.ok(cells.length > 0);
+    const left = Math.min(...cells.map(p => p.x)), right = Math.max(...cells.map(p => p.x));
+    const top = Math.min(...cells.map(p => p.y)), bottom = Math.max(...cells.map(p => p.y));
+    assert.ok(Math.abs((left + right + 1) / 2 - 40) <= .5);
+    assert.ok(Math.abs((top + bottom + 1) / 2 - 20) <= .5);
+    assert.ok(right - left + 1 < previousWidth); previousWidth = right - left + 1;
+    manager.tick(); assert.equal(manager.animating, true);
+  }
+  now = 200; manager.tick(); assert.equal(manager.animating, false); assert.equal(released, 1);
+  manager.finishClosing(); manager.tick(); assert.equal(released, 1);
+  output.dispose();
+});
+
+test("closing freezes interrupted geometry and releases snapshots on bypass, limits and teardown", () => {
+  let now = 0, released = 0;
+  const manager = new WindowManager({ x: 0, y: 0, width: 80, height: 40 }, { now: () => now });
+  const surface = () => ({ dispose: () => released++ });
+  const win = manager.create("code", {}, { animate: false }); win.surface = surface();
+  manager.maximize(win); now = 80; const current = manager.rect(win);
+  manager.close(win, { animate: true }); const snapshot = manager.closing[0];
+  assert.deepEqual(snapshot.bounds, current);
+  manager.setArea({ x: 0, y: 0, width: 30, height: 15 }); assert.deepEqual(snapshot.bounds, current);
+  manager.finishClosing(); assert.equal(released, 1);
+  manager.reducedMotion = true;
+  const immediate = manager.create("code"); immediate.surface = surface();
+  manager.close(immediate, { animate: true }); assert.equal(released, 2); assert.equal(manager.animating, false);
+  manager.reducedMotion = false;
+  const opening = manager.create("code", {}, { source: { x: 3, y: 35, width: 5, height: 3 } }); opening.surface = surface();
+  now += 280; const value = manager.value(opening);
+  manager.close(opening, { animate: true });
+  assert.equal(manager.closing[0].snapshotVisibility, value); assert.equal(manager.closing[0].snapshotStyle, "opening");
+  assert.deepEqual(manager.closing[0].source, opening.source);
+  manager.finishClosing();
+  for (let i = 0; i < 20; i++) { const w = manager.create("code", {}, { animate: false }); w.surface = surface(); manager.close(w, { animate: true }); }
+  assert.equal(manager.closing.length, 18); assert.equal(released, 5);
+  manager.finishClosing(); manager.finishClosing(); assert.equal(released, 23); assert.equal(manager.animating, false);
+});
+
 test("drawing layers retain independent styles, visibility and snapshots without aliases", () => {
   const d = createDrawing(); d.cells.set("-2,1", { c: "@", color: "#123456" });
   d.layers.push({ name: "Foreground", visible: true, cells: new Map([["-2,1", { c: "#", backgroundColor: "#ffffff" }]]) });
