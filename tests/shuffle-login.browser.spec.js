@@ -62,6 +62,7 @@ test('return during verification rejects a late success and preserves unfinished
   await page.keyboard.press('Enter'); await page.waitForFunction(() => bufferComputer.login.state === 'ready');
   await page.evaluate(() => { const c = bufferComputer; window.realVerify = c.account.verify.bind(c.account); c.account.verify = () => new Promise(resolve => { window.finishVerify = resolve; }); });
   await page.keyboard.press('Enter'); await page.waitForFunction(() => bufferComputer.login.state === 'checking');
+  await expect(page.locator('#grid-control-login-user')).toHaveCount(0);
   expect(await page.evaluate(() => bufferComputer.ui.controls().map(region => region.id))).toEqual(['login-back']);
   await click(page, 'login-back'); await page.waitForFunction(() => bufferComputer.login.state === 'screensaver');
   await page.evaluate(() => { finishVerify(true); bufferComputer.account.verify = realVerify; });

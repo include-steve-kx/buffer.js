@@ -992,8 +992,12 @@ function render(now = performance.now()) {
     if (r) { activateInput(r); editor.setSelectionRange(saved.start, saved.end); updateSelection(); }
   }
   if (login.state === "ready" && login.needsFocus && !composing) {
-    const r = ui.regions.find(r => r.id === (account.hasPassword ? "login-password" : "login-username"));
-    if (r) { login.needsFocus = false; activateInput(r); }
+    const r = ui.regions.find(r => r.id === (account.hasPassword && login.passwordExpanded ? "login-password" : "login-user"));
+    if (r) {
+      login.needsFocus = false;
+      if (r.input) activateInput(r);
+      else { stopEditing(); ui.focus = r.id; stage.focus({ preventScroll: true }); changed(); }
+    }
   }
   if (login.active && fieldEdit?.login && !ui.regions.some(r => r.id === fieldEdit.id)) { stopEditing(); login.needsFocus = true; }
 }
@@ -1127,9 +1131,9 @@ async function submitLogin() {
   const pending = login.submit();
   const serial = login.serial;
   if (login.state !== "ready") { stopEditing(); ui.focus = null; }
-  live.textContent = "Signing in"; changed();
+  live.textContent = login.state === "checking" ? "Signing in" : "Enter password for " + account.username; changed();
   const valid = await pending;
-  if (!disposed && serial === login.serial) { live.textContent = valid ? "Signing in" : login.error; changed(); }
+  if (!disposed && serial === login.serial) { live.textContent = valid ? "Signing in" : login.error || (login.passwordExpanded ? "Enter password for " + account.username : ""); changed(); }
 }
 function returnToSaver() {
   if (!login.cancel(performance.now())) return;
@@ -1358,10 +1362,10 @@ listen(stage, "keydown", e => {
       e.preventDefault();
       if (!e.repeat && !mod && !e.altKey) {
         blockedKeys.add(e.code || e.key);
-        if (control?.inputToggle || control?.loginBack) guard(control.action); else submitLogin();
+        if (control?.inputToggle || control?.loginBack || control?.loginUser) guard(control.action); else submitLogin();
       }
-    } else if (e.code === "Space" && !mod && !e.altKey && (control?.inputToggle || control?.loginBack)) {
-      e.preventDefault(); if (!e.repeat) guard(control.action);
+    } else if (e.code === "Space" && !mod && !e.altKey && (control?.inputToggle || control?.loginBack || control?.loginUser)) {
+      e.preventDefault(); if (!e.repeat) { blockedKeys.add(e.code || e.key); guard(control.action); }
     } else if (e.key === "Tab") {
       e.preventDefault(); const controls = ui.controls(), index = controls.findIndex(r => r.id === ui.focus);
       const next = controls[(index + (e.shiftKey ? -1 : 1) + controls.length) % controls.length];

@@ -70,6 +70,8 @@ test("password creation, masking, Show/Hide, verification, reload and removal wo
   const saved = await page.evaluate(() => localStorage.getItem("buffer-computer-account-v1"));
   expect(saved).not.toContain(password); expect(JSON.parse(saved).verifier.iterations).toBe(600000);
   await lock(page);
+  expect(await page.evaluate(() => bufferComputer.ui.controls().some(r => r.id === "login-password"))).toBe(false);
+  await click(page, "login-user"); await page.waitForFunction(() => bufferComputer.login.passwordReveal === 1);
   expect(await page.evaluate(() => bufferComputer.ui.controls().some(r => r.id === "login-password"))).toBe(true);
   await page.locator("[data-password-editor]").fill(password);
   await click(page, "login-password-visibility"); expect(await page.evaluate(() => bufferComputer.buffer.text())).toContain(password);

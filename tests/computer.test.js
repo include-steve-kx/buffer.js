@@ -54,18 +54,21 @@ test("login and wake hint stay centered, clipped and use opaque existing palette
   }
 });
 
-test("passwords are masked in composed cells and login controls exist only at full expansion", () => {
+test("passwords are masked in composed cells and login controls exist only at full expansion", async () => {
   const login = new LoginScreen({ username: "admin", hasPassword: true }), buffer = new Buffer(80, 40), ui = new ComputerUI(buffer);
   ui.begin(Object.values(themes)[0], null); login.open(0); login.password = "private-password";
   login.paint(ui, 130, () => {}); assert.equal(ui.controls().length, 0);
   ui.begin(Object.values(themes)[0], null); login.tick(260); login.paint(ui, 260, () => {});
-  assert.deepEqual(ui.controls().map(r => r.id), ["login-username", "login-password", "login-password-visibility", "login-back", "login-submit"]);
+  assert.deepEqual(ui.controls().map(r => r.id), ["login-user", "login-back", "login-submit"]);
+  await login.submit(); login.tick(260, true);
+  ui.begin(Object.values(themes)[0], null); login.paint(ui, 260, () => {});
+  assert.deepEqual(ui.controls().map(r => r.id), ["login-user", "login-password", "login-password-visibility", "login-back", "login-submit"]);
   assert.ok(buffer.text().includes("****************")); assert.ok(!buffer.text().includes("private-password"));
   ui.controls().find(r => r.id === "login-password-visibility").action();
   ui.begin(Object.values(themes)[0], null); login.paint(ui, 260, () => {});
   assert.ok(buffer.text().includes("private-password"));
-  const rect = loginLayout(80, 40, true), enter = ui.controls().find(r => r.id === "login-submit");
-  assert.equal(enter.y - (rect.y + 7) - 1, 1); // Same one-row gap as title -> field label.
+  const field = ui.controls().find(r => r.id === "login-password"), enter = ui.controls().find(r => r.id === "login-submit");
+  assert.equal(enter.y - field.y - 1, 1);
   login.dispose(); buffer.dispose();
 });
 
@@ -75,11 +78,11 @@ test("reopening login discards an in-flight verification result", async () => {
   assert.equal(await pending, false); assert.equal(login.state, "opening"); login.dispose();
 });
 
-test("focused login text uses a readable existing palette role in the paper theme", () => {
-  const login = new LoginScreen(), buffer = new Buffer(80, 40), ui = new ComputerUI(buffer);
-  ui.begin(themes.paper, null); ui.focus = "login-username";
-  login.open(0); login.tick(260); login.paint(ui, 260, () => {});
-  const field = ui.controls().find(r => r.id === "login-username"), cell = buffer.get(field.x + 1, field.y);
+test("focused login text uses a readable existing palette role in the paper theme", async () => {
+  const login = new LoginScreen({username: "admin", hasPassword: true}), buffer = new Buffer(80, 40), ui = new ComputerUI(buffer);
+  ui.begin(themes.paper, null); ui.focus = "login-password";
+  login.open(0); login.tick(260); await login.submit(); login.tick(260, true); login.paint(ui, 260, () => {});
+  const field = ui.controls().find(r => r.id === "login-password"), cell = buffer.get(field.x + 1, field.y);
   assert.equal(cell.color, themes.paper.inputForeground); assert.equal(cell.backgroundColor, themes.paper.inputBackground);
   login.dispose(); buffer.dispose();
 });

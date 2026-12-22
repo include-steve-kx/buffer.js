@@ -5,10 +5,14 @@ export async function signIn(page, { username, password } = {}) {
   await page.waitForFunction(() => ["ready", "signed-in"].includes(bufferComputer.login.state));
   if (await page.evaluate(() => bufferComputer.login.active)) {
     if (username !== undefined) {
-      await page.locator("#grid-control-login-username").evaluate(el => el.click());
-      await page.locator("textarea").fill(username);
+      const selected = await page.evaluate(() => bufferComputer.login.username);
+      if (selected !== username) throw Error("The selected login account is " + selected + ", not " + username);
     }
     if (password !== undefined) {
+      if (!await page.evaluate(() => bufferComputer.login.passwordExpanded)) {
+        await page.locator("#grid-control-login-user").evaluate(el => el.click());
+        await page.waitForFunction(() => bufferComputer.login.passwordReveal === 1);
+      }
       await page.locator("#grid-control-login-password").evaluate(el => el.click());
       await page.locator('input[type="password"]').fill(password);
     }
