@@ -44,6 +44,8 @@ import { viewportApps, restoreCamera, viewportPoint, viewportZoom, setViewportZo
 import { computerSessionKey, loadComputerSession, restoredWindowLimit } from "./session.js";
 import { PointerHighlight, passivePointerChange } from "./pointer-highlight.js";
 import { ChatClient, chatEndpoint } from "./chat-client.js";
+import { GridKeyboard, gridKeyboardEnabled, keyboardModes, keyboardEdit } from "./mobile-keyboard.js";
+import { MobileViewport } from "../src/mobile-viewport.js";
 
 const stage = document.getElementById("stage"), events = new AbortController();
 const listen = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: events.signal });
@@ -59,9 +61,10 @@ try { ({ stored, migrated: migratedSession } = loadComputerSession(localStorage)
 const upgradingPreferences = stored?.version === 1 && stored.preferencesRevision !== preferencesRevision;
 if (upgradingPreferences) stored = upgradePreferences(stored, "computer");
 const defaults = defaultPreferences();
-const settings = { ...defaults };
+const settings = { ...defaults, keyboardMode: 'auto' };
 if (stored?.version === 1) {
   const s = stored.settings ?? {};
+  if (keyboardModes.includes(s.keyboardMode)) settings.keyboardMode = s.keyboardMode;
   try { settings.display = displaySettings(s.display); } catch {}
   if (themes[s.theme]) settings.theme = s.theme;
   if (Number.isInteger(s.characterSize) && s.characterSize >= 10 && s.characterSize <= 24) settings.characterSize = s.characterSize;
@@ -102,6 +105,11 @@ passwordEditor.type = "password"; passwordEditor.autocomplete = "off";
 passwordEditor.setAttribute("data-password-editor", "");
 for (const input of [textEditor, passwordEditor]) { input.className = "terminal-input"; input.spellcheck = false; input.setAttribute("aria-label", "Edit selected field"); stage.append(input); }
 let editor = textEditor;
+const coarsePointer = matchMedia('(pointer: coarse)');
+let keyboardModeRequest = 0;
+const keyboard = new GridKeyboard({ changed, onKey: pressGridKey, onHide: stopEditing, onSystem: () => guard(() => setSetting('keyboardMode', 'system')), onGrid: () => guard(() => setSetting('keyboardMode', 'grid')), onReveal: () => guard(ui.regions.find(r => r.inputToggle === fieldEdit?.id)?.action ?? (() => {})) });
+const mobileViewport = new MobileViewport(stage, { enabled: () => coarsePointer.matches || navigator.maxTouchPoints > 0, changed: () => { recalculatePointer(); changed(); } });
+listen(coarsePointer, 'change', () => { syncKeyboard(); mobileViewport.update(); changed(); });
 const semantics = document.createElement("div"); semantics.className = "terminal-accessibility"; semantics.setAttribute("role", "group"); semantics.setAttribute("aria-label", "Computer controls"); stage.append(semantics);
 const live = document.createElement("div"); live.className = "terminal-accessibility"; live.setAttribute("aria-live", "polite"); stage.append(live);
 const fileInput = document.createElement("input"); fileInput.type = "file"; fileInput.multiple = true; fileInput.className = "terminal-input"; fileInput.setAttribute("aria-label", "Import files"); stage.append(fileInput);
@@ -115,7 +123,37 @@ let importTarget = "/Home", importTargetId=null, importMode = "files";
 function changed(reason) { pointerOnly = reason === "pointer" && (!dirty || pointerOnly); dirty = true; if (manager && !disposed && !raf) { clearTimeout(wakeTimer); raf = requestAnimationFrame(animate); } }
 function message(text) { notice = String(text); noticeUntil = performance.now() + 5000; live.textContent = notice; changed(); }
 function guard(fn) { try { const result = fn(); if (result?.catch) result.catch(e => message(e.message)); return result; } catch (e) { message(e.message); } }
-function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, screen.rows - 2) }; }
+function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, (keyboard.open ? keyboard.rect.y : screen.rows) - 2) }; }
+function syncKeyboard() {
+  const grid = gridKeyboardEnabled(settings.keyboardMode, coarsePointer.matches);
+  keyboard.update(screen.cols, screen.rows, screen.cellHeight, grid && fieldEdit && !fieldEdit.disabled && idle.state === 'active' && (!login.active || login.state === 'ready'));
+  if (!fieldEdit) keyboard.metrics = keyboard.preview = null;
+  if (!composing && syncKeyboard.policy !== grid) {
+    syncKeyboard.policy = grid;
+    for (const input of [textEditor, passwordEditor]) {
+      input.readOnly = grid; input.inputMode = grid ? 'none' : 'text';
+      input.setAttribute('autocapitalize', 'off');
+      if (grid) input.setAttribute('virtualkeyboardpolicy', 'manual'); else input.removeAttribute('virtualkeyboardpolicy');
+    }
+  }
+  if (manager && manager.area.height !== workArea().height) { manager.setArea(workArea()); recalculatePointer(); tooltips.dismiss(); }
+}
+function positionEditor(region = fieldEdit) {
+  if (!region || !coarsePointer.matches && !navigator.maxTouchPoints && !keyboard.open) return;
+  const key = [region.x, region.y, region.width, region.height].join(':');
+  if (positionEditor.key === key && positionEditor.geometry === screen.geometry && positionEditor.editor === editor) return;
+  Object.assign(positionEditor, { key, geometry: screen.geometry, editor });
+  const p = screen.client(region.x + .5, region.y + .5), rect = stage.getBoundingClientRect();
+  const left = Math.max(0, p.x - rect.left), top = Math.max(0, Math.min(rect.height - screen.cellHeight, p.y - rect.top));
+  Object.assign(editor.style, { left: left + 'px', top: top + 'px', width: Math.max(1, Math.min(rect.width - left, region.width * screen.cellWidth)) + 'px', height: Math.max(1, Math.min(rect.height - top, region.height * screen.cellHeight)) + 'px', fontSize: '16px' });
+}
+function pressGridKey(key, shiftKey = false) {
+  if (!fieldEdit || fieldEdit.disabled || composing) return;
+  editor.focus({ preventScroll: true });
+  const code = key === ' ' ? 'Space' : /^[a-z]$/i.test(key) ? 'Key' + key.toUpperCase() : key;
+  for (const type of ['keydown', 'keyup']) editor.dispatchEvent(new KeyboardEvent(type, { key, code, shiftKey, bubbles: true, cancelable: true }));
+  idle.activity(); changed();
+}
 function recalculatePointer() { pointer = lastClient ? screen.point(lastClient.x, lastClient.y) : null; }
 function pointerRegion(point) {
   const region = point && ui.hit(point.x, point.y), win = region?.win;
@@ -123,8 +161,8 @@ function pointerRegion(point) {
 }
 function resize() {
   if (!manager) return;
-  endGesture(); screen.measure(); manager.setArea(workArea()); recalculatePointer(); tooltips.reset(); changed();
-  if (dialog?.kind === "search" && (screen.cols < 25 || screen.rows < 21)) { stopEditing(); dialog = null; ui.focus = null; message("Enlarge the window to search."); }
+  keyboard.release(); endGesture(); screen.measure(); syncKeyboard(); manager.setArea(workArea()); recalculatePointer(); tooltips.reset(); changed();
+  if (dialog?.kind === "search" && (screen.cols < 25 || screen.rows < 21) && !fieldEdit) { dialog = null; ui.focus = null; message("Enlarge the window to search."); }
 }
 screen.beforeTypographyChange = () => { endGesture(); scrollbars?.cancel(); menus.close(); tooltips.reset(); };
 screen.onTypographyChange = value => { Object.assign(settings, { font: value.font, characterSize: value.size, fontWeight: value.weight }); changed(); };
@@ -486,6 +524,12 @@ async function saveAccount(win, removePassword = false) {
   finally { draft.busy = false; draft.currentPassword = draft.password = draft.confirmation = ""; changed(); }
 }
 async function setSetting(key, value) {
+  if (key === 'keyboardMode') {
+    if (!keyboardModes.includes(value)) throw Error('Choose automatic, grid or system keyboard.');
+    const request = ++keyboardModeRequest;
+    if (composing) await screen.waitForComposition();
+    if (disposed || request !== keyboardModeRequest) return;
+  }
   if (["font", "characterSize", "fontWeight"].includes(key)) {
     const pending = screen.setTypography({ [{ font: "font", characterSize: "size", fontWeight: "weight" }[key]]: value }); changed();
     const result = await pending; if (result) { changed(); persist(); } return result;
@@ -497,6 +541,7 @@ async function setSetting(key, value) {
   if (key === "minimize" && !["genie", "scale"].includes(value)) throw new Error("Unknown minimize style.");
   if (!Object.hasOwn(settings, key)) throw new Error("Unknown setting.");
   settings[key] = value;
+  if (key === 'keyboardMode') { syncKeyboard(); if (fieldEdit) { positionEditor(); editor.blur(); editor.focus({ preventScroll: true }); } }
   if (key === "display") { endGesture(); await screen.display.configure(value); recalculatePointer(); tooltips.reset(); if (screen.display.status) message(screen.display.status); }
   if (key === "theme") {
     const previous = theme; theme = applyTheme(stage, value);
@@ -749,6 +794,7 @@ function menuGroups() {
       { label: "Paste", disabled: !editRegion, action: () => guard(async () => { const text = await navigator.clipboard.readText(); if (focusEditor()) { editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); } }) },
     ] },
     { name: "View", items: [
+      { label: 'Keyboard', children: () => keyboardModes.map(id => ({ label: ({ auto: 'Automatic (grid on mobile)', grid: 'Grid keyboard', system: 'System keyboard' })[id], checked: settings.keyboardMode === id, action: () => guard(() => setSetting('keyboardMode', id)) })) },
       { label: "Theme", children: Object.entries(themes).map(([id, t]) => ({ label: t.name, checked: settings.theme === id, action: () => guard(() => setSetting("theme", id)) })) },
       { label: "Font", children: fonts.map(font => ({ label: font.name, checked: settings.font === font.id, tooltip: font.note, action: () => guard(() => setSetting("font", font.id)) })) },
       { label: "Character size", children: [10, 12, 14, 16, 18, 20, 24].map(n => ({ label: n + " px", checked: settings.characterSize === n, action: () => guard(() => setSetting("characterSize", n)) })) },
@@ -939,6 +985,7 @@ function render(now = performance.now()) {
     previousIdle = idle.state; tooltips.dismiss();
   }
   const orderedWindows = manager.ordered();
+  syncKeyboard();
   const hoverWindow = cursorVisible && pointer && !login.active && idle.state === "active" && !menus.opened && !dialog && !clockOpen && !inside(dockLayout(), pointer) ? topWindowAt(orderedWindows.filter(win => !win.minimized || win.transition), pointer, win => manager.rect(win, now)) : null;
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
   buffer.clearAll();
@@ -952,8 +999,8 @@ function render(now = performance.now()) {
       login.paint(ui, now, submitLogin, returnToSaver);
     } else paintWakeHint(ui);
   } else {
-    if (screen.cols >= 25 && screen.rows >= 21) {
-      paintFolders(now); for (const win of orderedWindows) renderWindow(win, now, hoverWindow); paintDock(now); paintSparks(now);
+    if (screen.cols >= 25 && (screen.rows >= 21 || fieldEdit)) {
+      paintFolders(now); for (const win of orderedWindows) renderWindow(win, now, hoverWindow); if (!keyboard.open) paintDock(now); paintSparks(now);
     } else ui.text(0, 2, "Enlarge the window", theme.foreground, theme.background, screen.cols);
     paintMenuBar();
     if (notice && now < noticeUntil) ui.overlayText(1, 1, notice, screen.cols - 2);
@@ -968,8 +1015,6 @@ function render(now = performance.now()) {
       if (cursorVisible && pointer) pointerHighlight.capture(buffer, pointer, theme.background, theme.accent);
     }
   }
-  const region = pointerRegion(pointer);
-  presentedPointerRegion = region;
   if (fieldEdit) {
     const current = ui.regions.find(r => r.id === fieldEdit.id && r.input);
     if (current) {
@@ -984,10 +1029,15 @@ function render(now = performance.now()) {
       fieldEdit = current;
     }
   }
+  if (keyboard.open) keyboard.paint(ui, fieldEdit, editor);
+  else if (fieldEdit && !editor.readOnly && coarsePointer.matches && idle.state === 'active' && (!login.active || login.state === 'ready')) keyboard.paintNative(ui, fieldEdit, editor, screen.cols, screen.rows);
+  positionEditor();
+  const region = pointerRegion(pointer);
+  presentedPointerRegion = region;
   scrollbars?.refresh();
   cursor.set(scrollbars?.active || idle.state !== "active" ? "arrow" : gesture?.kind === "resize" ? gesture.cursor : gesture?.kind === "window" || gesture?.kind === "icon" || ["pan", "view-pan", "pinch"].includes(gesture?.kind) ? "grabbing" : region?.cursor ?? cursorForInteraction({ point: cursorVisible ? pointer : null, region, gesture, spaceHeld, tool: "interact", blocked: region?.block }));
   buffer.draw();
-  ui.describe(semantics, stage, r => { if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.win) manager.focus(r.win); if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
+  ui.describe(semantics, stage, r => { if (r.virtualKeyboard) { guard(r.action ?? (() => {})); return; } if (login.active && (!r.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return; if (r.win) manager.focus(r.win); if (r.scrollbar) scrollbars.focus(r); else if (r.input) activateInput(r); else guard(() => (r.open ?? r.action)?.()); changed(); persist(); });
   dirty = false; pointerOnly = false;
   // Resize, paging, window changes and overlays can change the target even when
   // the physical pointer hasn't moved. Reconcile against this frame's regions.
@@ -1025,6 +1075,7 @@ function activateInput(region, point) {
   fieldEdit = region; ui.focus = region.id; editor.value = region.value ?? "";
   if (region.maxLength) editor.maxLength = region.maxLength; else editor.removeAttribute("maxlength");
   editor.setAttribute("aria-label", region.label); editor.setAttribute("aria-multiline", String(!!region.multiline));
+  syncKeyboard(); positionEditor(region);
   editor.focus({ preventScroll: true });
   let at = same || lastInput?.id === region.id ? previousCaret : editor.value.length;
   if (point && region.inline) at = clamp((point.y - region.y + region.firstLine) * region.width + point.x - region.x - region.prompt.length, 0, editor.value.length);
@@ -1050,6 +1101,7 @@ function selectionIndex(region, p) {
 function stopEditing() {
   if (fieldEdit && !fieldEdit.login) lastInput = { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, direction: editor.selectionDirection, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd };
   fieldEdit = null; ui.edit = null;
+  syncKeyboard();
   if (document.activeElement === editor) { editor.blur(); stage.focus({ preventScroll: true }); }
   passwordEditor.value = ""; passwordEditor.type = "password"; editor = textEditor;
 }
@@ -1058,6 +1110,18 @@ for (const input of [textEditor, passwordEditor]) {
   for (const type of ["select", "keyup", "click"]) listen(input, type, updateSelection);
   listen(input, "compositionstart", () => { composing = true; idle.activity(); });
   listen(input, "compositionend", () => { composing = false; idle.activity(); changed(); });
+  listen(input, 'paste', event => {
+    if (!input.readOnly || input !== editor || !fieldEdit || !event.clipboardData) return;
+    event.preventDefault(); const text = event.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
+    const allowed = fieldEdit.multiline ? text : text.replace(/\n/g, ' ');
+    if (input.maxLength >= 0 && input.value.length - input.selectionEnd + input.selectionStart + allowed.length > input.maxLength) return;
+    input.setRangeText(allowed, input.selectionStart, input.selectionEnd, 'end'); input.dispatchEvent(new Event('input'));
+  });
+  listen(input, 'cut', event => {
+    if (!input.readOnly || input !== editor || !fieldEdit || !event.clipboardData || fieldEdit.password) return;
+    event.preventDefault(); event.clipboardData.setData('text/plain', input.value.slice(input.selectionStart, input.selectionEnd));
+    input.setRangeText('', input.selectionStart, input.selectionEnd, 'end'); input.dispatchEvent(new Event('input'));
+  });
 }
 listen(fileInput, "change", () => guard(async () => {
   const inputFiles = [...fileInput.files];
@@ -1187,6 +1251,12 @@ listen(stage, "pointerdown", e => {
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); if (!pointer) { menus.close(); return; } if (e.button === 2) return;
   stage.focus({ preventScroll: true });
   const r = menus.hit(pointer.x,pointer.y,ui) ?? pointerRegion(pointer);
+  if (r?.virtualKeyboard && fieldEdit) {
+    if (r.keyboardPreview) { const at = keyboard.previewIndex(pointer); if (at !== null) { editor.setSelectionRange(at, at); updateSelection(); editor.focus({ preventScroll: true }); } }
+    else if (r.keyboardKey) { keyboard.start(r.keyboardKey, e.pointerId); try { stage.setPointerCapture(e.pointerId); } catch {} }
+    if (fieldEdit) editor.focus({ preventScroll: true });
+    idle.activity(); changed(); return;
+  }
   if (login.active && (!r?.login || login.state !== "ready" && !(r.loginBack && login.state === "checking"))) return;
   if (gesture) {
     // A second finger may join the same canvas. Other pointers never steal a
@@ -1301,6 +1371,7 @@ listen(stage, "pointermove", e => {
   }
 });
 function release(e) {
+  if (keyboard.pointerId === e.pointerId) keyboard.release();
   if (gesture?.id === e.pointerId || gesture?.kind === "pinch" && navigationTouches.has(e.pointerId)) {
     const g = gesture;
     if (e.type === "pointerup") {
@@ -1355,7 +1426,7 @@ listen(stage, "wheel", e => {
   } else if (win && scrollingApps.includes(win.app)) scrollWindow(win, Math.sign(delta.y) * 3);
   changed(); persist();
 }, { passive: false });
-listen(window, "blur", () => { blockedKeys.clear(); spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; dockHover = null; cursorVisible = false; tooltips.dismiss(); changed(); });
+listen(window, "blur", () => { keyboard.release(); blockedKeys.clear(); spaceHeld = false; spaceUsed = false; composing = false; endGesture(); menus.close(); pointer = null; lastClient = null; dockHover = null; cursorVisible = false; tooltips.dismiss(); changed(); });
 listen(stage, "keydown", e => {
   if (e.key === "Tab") ui.keyboardFocus = true;
   if (blockedKeys.has(e.code || e.key)) { e.preventDefault(); return; }
@@ -1501,6 +1572,16 @@ listen(stage, "keydown", e => {
   if (!active && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) {e.preventDefault();const items=desktopItems(),index=items.findIndex(i=>i.id===selectedFolder),delta=e.key==="ArrowUp"||e.key==="ArrowLeft"?-1:1,item=items[(index+delta+items.length)%items.length];if(item){selectedFolder=item.id;ui.focus=item.regionId;}}
 
 });
+// Read-only native inputs suppress the OS keyboard. Apply their normal editing
+// defaults here, after the application's existing shortcut/submit handlers.
+listen(stage, 'keydown', e => {
+  if (e.defaultPrevented || e.target !== editor || !editor.readOnly || !fieldEdit || fieldEdit.disabled || composing || e.isComposing || idle.state !== 'active' || login.active && login.state !== 'ready') return;
+  const edit = keyboardEdit(editor.value, editor.selectionStart, editor.selectionEnd, editor.selectionDirection, e.key, { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, multiline: fieldEdit.multiline, maxLength: editor.maxLength });
+  if (!edit) return;
+  e.preventDefault(); const previous = editor.value; editor.value = edit.value; editor.setSelectionRange(edit.start, edit.end, edit.direction);
+  if (previous !== edit.value) editor.dispatchEvent(new Event('input'));
+  updateSelection(); idle.activity();
+});
 listen(stage, "keyup", e => {
   blockedKeys.delete(e.code || e.key);
   if (login.active) return;
@@ -1523,7 +1604,7 @@ listen(stage, "paste", e => {
   changed(); persist();
 });
 for (const type of ["fullscreenchange", "webkitfullscreenchange"]) listen(document, type, resize);
-listen(document, "visibilitychange", () => { lastNow = performance.now(); if (document.hidden) { dockHover = null; dockMotion.reset(); suspendCreativeMedia(); } else if (idle.state !== "saver") idle.activity(); changed(); });
+listen(document, "visibilitychange", () => { lastNow = performance.now(); if (document.hidden) { keyboard.release(); dockHover = null; dockMotion.reset(); suspendCreativeMedia(); } else if (idle.state !== "saver") idle.activity(); changed(); });
 listen(window, "pagehide", saveSession);
 listen(window, "storage", e => {
   if (e.key !== accountStorageKey && e.key !== null) return;
@@ -1571,7 +1652,7 @@ function animate(now) {
     wakeTimer = setTimeout(changed, Math.max(10, wait));
   }
 }
-function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); chat.dispose(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
+function dispose() { if (disposed) return; saveSession(); disposed = true; dialog?.onDismiss?.(dialog); dialog=null; cancelAnimationFrame(raf); clearTimeout(wakeTimer); clearTimeout(saveTimer); events.abort(); keyboard.dispose(); mobileViewport.dispose(); chat.dispose(); music.dispose(); creative.dispose(); for (const camera of photoCameras.values()) camera.dispose(); photoCameras.clear(); jobs?.dispose(); fs?.dispose(); for (const w of manager?.windows ?? []) w.surface?.dispose(); scrollbars?.dispose(); screen.dispose(); cursor.dispose(); login.dispose(); account.dispose(); accountDrafts = new WeakMap(); textEditor.remove(); passwordEditor.remove(); semantics.remove(); live.remove(); fileInput.remove(); audioInput.remove(); }
 
 function filesChanged(change) {
   refreshSearch();
@@ -1652,6 +1733,6 @@ if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
 if (upgradingPreferences || migratedSession) saveSession();
-window.bufferComputer = { settings, chat, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
+window.bufferComputer = { settings, chat, keyboard, mobileViewport, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

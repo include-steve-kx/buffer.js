@@ -57,6 +57,8 @@ The development command also starts Chat's local Worker and database. [Chat setu
 
 In Draw, choose a brush, eraser or sprite stamp from the left toolbar. World zoom and character size are separate controls.
 
+On mobile, tapping a text field opens a matching character-grid keyboard and keeps a live view of the field above the keys. Use **System** for language input or dictation, or choose **View → Keyboard**. [Mobile typing controls](docs/mobile-keyboard.md).
+
 Files and preferences stay in your browser. **Computer → Export virtual disk** creates a backup you can restore elsewhere. Terminal commands work on that virtual disk; programs run through the built-in JavaScript runtime. Public Chat history is stored separately on the server and shared with visitors.
 
 [Computer guide](https://github.com/include-steve-kx/buffer.js/blob/main/docs/computer.md) · [Creative apps](https://github.com/include-steve-kx/buffer.js/blob/main/docs/creative-apps.md) · [Files and saving](https://github.com/include-steve-kx/buffer.js/blob/main/docs/virtual-filesystem.md)
