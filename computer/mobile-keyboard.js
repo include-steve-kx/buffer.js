@@ -1,4 +1,6 @@
 import { textMetrics, textCaret } from '../src/text-viewport.js';
+import { Buffer } from '../src/index.js';
+import { ComputerUI } from './text-ui.js';
 
 export const keyboardModes = ['auto', 'grid', 'system'];
 export const gridKeyboardEnabled = (mode, coarse) => mode === 'grid' || mode === 'auto' && coarse;
@@ -18,7 +20,7 @@ export function keyboardRows(page, upper) {
     [key(page === 'letters' ? 'Shift' : 'More', page === 'letters' ? 'Shift' : page === 'numbers' ? '#+=' : '123', 1.6),
       ...letters(page === 'letters' ? 'zxcvbnm' : '.,?!\''), key('Backspace', 'Del', 1.7)],
     [key('Page', page === 'letters' ? '123' : 'ABC', 1.5), key('Tab', 'Tab', 1.3), key(' ', 'Space', 3),
-      key('ArrowLeft', '←'), key('ArrowRight', '→'), key('Enter', 'Enter', 1.9)],
+      key('ArrowLeft', '←'), key('ArrowRight', '→'), key('Enter', 'Enter', 1.9), key('Hide', 'Hide keyboard', 1.6)],
   ];
 }
 export function rowKeys(row, width) {
@@ -66,11 +68,35 @@ export class GridKeyboard {
   constructor({ onKey, onSystem, onGrid, onHide, onReveal, changed = () => {}, timers = globalThis, now = () => performance.now() }) {
     Object.assign(this, { onKey, onSystem, onGrid, onHide, onReveal, changed, timers, now });
     this.open = false; this.page = 'letters'; this.shift = false; this.caps = false; this.lastShift = -Infinity;
+    this.progress = 0; this.transition = null;
   }
-  update(cols, rows, cellHeight, open) {
+  get visible() { return this.open || this.progress > 0; }
+  get animating() { return !!this.transition; }
+  advance(now) {
+    const t = this.transition; if (!t) return;
+    const elapsed = Math.max(0, Math.min(1, (now - t.start) / t.duration));
+    this.progress = t.from + (t.to - t.from) * (1 - (1 - elapsed) ** 3);
+    if (elapsed === 1) { this.progress = t.to; this.transition = null; }
+  }
+  update(cols, rows, cellHeight, open, { instant = false, now = this.now() } = {}) {
     const wasOpen = this.open;
-    this.open = !!open; this.rect = this.open ? keyboardLayout(cols, rows, cellHeight) : null;
-    if (!this.open && wasOpen) { this.release(); this.metrics = this.preview = null; }
+    this.advance(now); this.open = !!open;
+    const to = Number(this.open);
+    if (instant) { this.progress = to; this.transition = null; }
+    else if (this.open !== wasOpen) {
+      const distance = Math.abs(to - this.progress);
+      this.transition = distance ? { from: this.progress, to, start: now, duration: Math.max(80, (to ? 280 : 220) * distance) } : null;
+    }
+    this.layout = keyboardLayout(cols, rows, cellHeight);
+    this.rect = this.visible ? { ...this.layout, y: Math.round(rows - this.layout.height * this.progress) } : null;
+    if (!this.open && wasOpen) {
+      this.release(); this.metrics = this.preview = null;
+      // An exiting keyboard contains keycaps only, never a retained password
+      // or document preview after the owning field has stopped editing.
+      if (this.surface) for (let y = 2; y < Math.min(4, this.surface.height); y++) for (let x = 0; x < this.surface.width; x++) {
+        const p = this.surface.get(x, y); this.surface.set(x, y, ' ', p.color, p.backgroundColor);
+      }
+    }
   }
   press(value) {
     const command = { Hide: this.onHide, System: this.onSystem, Grid: this.onGrid, Reveal: this.onReveal }[value];
@@ -93,30 +119,61 @@ export class GridKeyboard {
   release() { this.timers.clearTimeout(this.repeatTimer); this.repeatTimer = null; if (this.pressed) { this.pressed = null; this.changed(); } this.pointerId = null; }
   previewIndex(point) {
     const p = this.preview; if (!p) return null;
-    const line = p.metrics.lines[Math.max(0, Math.min(p.metrics.lines.length - 1, point.y - p.y + p.first))];
+    const line = p.metrics.lines[Math.max(0, Math.min(p.metrics.lines.length - 1, point.y - p.y - p.originY + p.first))];
     const column = Math.max(0, Math.min(line.indices.length - 1, point.x - 1 + p.offset));
     return line.indices[column];
   }
   paint(ui, field, editor) {
-    const r = this.rect; if (!r || !field) return;
-    const theme = ui.theme, y = r.y, width = r.width;
+    const r = this.rect; if (!r) return;
+    const rebuild = !this.surface || this.surface.width !== r.width || this.surface.height !== r.height || this.frameTheme !== ui.theme;
+    if (this.open && field || rebuild) {
+      if (!this.surface) { this.surface = new Buffer(r.width, r.height); this.ui = new ComputerUI(this.surface); }
+      else this.surface.resize(r.width, r.height);
+      this.ui.begin(ui.theme, ui.pointer ? { x: ui.pointer.x, y: ui.pointer.y - r.y } : null);
+      this.paintKeys(this.ui, this.open && field ? field : { label: 'Keyboard' }, this.open && field ? editor : { value: '', selectionStart: 0, selectionEnd: 0 });
+      this.frameTheme = ui.theme;
+      if (!this.open) this.metrics = this.preview = null;
+    }
+    const source = this.surface; if (!source) return;
+    for (let y = 0; y < source.height && y + r.y < ui.buffer.height; y++) for (let x = 0; x < Math.min(source.width, ui.buffer.width); x++) {
+      const p = source.get(x, y); ui.buffer.set(x, y + r.y, p.c, p.color, p.backgroundColor);
+    }
+    ui.region('keyboard-surface', 'Keyboard', 0, r.y, r.width, r.height, null, { block: true, virtualKeyboard: true, disabled: !this.open });
+    if (this.open) for (const region of this.ui.regions) {
+      const { id, label, x, y, width, height, action, ...options } = region;
+      ui.region(id, label, x, y + r.y, width, height, action, options);
+    }
+  }
+  keycap(ui, value, label, x, y, width, height = 1, active = false) {
+    const theme = ui.theme, hot = ui.pointer && ui.pointer.x >= x && ui.pointer.x < x + width && ui.pointer.y >= y && ui.pointer.y < y + height;
+    const fg = hot || active ? theme.highlightForeground ?? theme.ink : theme.inputForeground ?? theme.panel;
+    const bg = hot || active ? theme.highlightBackground ?? theme.panel : theme.inputBackground ?? theme.ink;
+    const capWidth = Math.max(1, width - 1);
+    ui.fill(x, y, width, height);
+    ui.fill(x, y, capWidth, Math.max(1, height - 1), ' ', fg, bg);
+    const name = value === 'Hide' ? 'Hide keyboard' : value === 'Backspace' ? 'Delete previous character' : value === 'Shift' ? 'Shift (double tap for Caps Lock)' : label;
+    if (value === 'Hide') {
+      const lines = height > 1 ? capWidth >= 4 ? ['┌┬┬┐', ' \\/ '] : ['···', ' v '] : ['v'];
+      lines.forEach((line, i) => ui.text(x + Math.max(0, Math.floor((capWidth - line.length) / 2)), y + i, line, i ? theme.ink : fg, i ? theme.panel : bg, capWidth));
+    } else {
+      if (value === 'Shift' && capWidth < 5 && !this.caps) label = '^';
+      if (value === 'Enter' && capWidth < 5) label = '↵';
+      if (value === 'Backspace' && capWidth < 3) label = '←';
+      const text = [...label].slice(0, capWidth).join('');
+      ui.text(x + Math.floor((capWidth - [...text].length) / 2), y, text, fg, bg, capWidth);
+    }
+    return ui.region('keyboard-' + (value === ' ' ? 'Space' : value), name, x, y, width, height, () => this.press(value),
+      { virtualKeyboard: true, keyboardKey: value, keyboardStyle: 'keycap', active, tooltipAnchor: 'button', tooltip: value === 'Hide' ? 'Hide keyboard' : undefined });
+  }
+  paintKeys(ui, field, editor) {
+    const r = this.layout, theme = ui.theme, y = 0, width = r.width;
     ui.fill(0, y, width, r.height); ui.text(0, y, '─'.repeat(width), theme.muted);
-    ui.region('keyboard-surface', 'Keyboard', 0, y, width, r.height, null, { block: true, virtualKeyboard: true });
-    ui.text(1, y + 1, field.label, undefined, undefined, Math.max(0, width - (field.password ? 27 : 21)));
-    const button = (value, label, x, yy, w, height = 1, active = false) => {
-      if (value === 'Shift' && w < 7 && !this.caps) label = '^';
-      if (value === 'Enter' && w < 7) label = '↵';
-      if (value === 'Backspace' && w < 5) label = '←';
-      const bare = w < 4, text = bare ? label.slice(0, w).padStart(Math.floor((w + Math.min(w, label.length)) / 2)).padEnd(w) : label;
-      const region = ui.button('keyboard-' + (value === ' ' ? 'Space' : value), text, x, yy, w, () => this.press(value),
-        { bare, height, active, virtualKeyboard: true, keyboardKey: value, description: value === 'System' ? 'Use system keyboard for language input or dictation' : value === 'Hide' ? 'Hide keyboard' : value === 'Backspace' ? 'Delete previous character' : value === 'Shift' ? 'Shift (double tap for Caps Lock)' : value === 'Enter' ? 'Enter' : undefined });
-      if (height > 1) ui.text(x, yy + height - 1, '─'.repeat(Math.max(1, w - 1)), theme.muted);
-      return region;
-    };
-    button('ArrowUp', '↑', width - 20, y + 1, 3); button('ArrowDown', '↓', width - 17, y + 1, 3);
-    if (field.password) button('Reveal', field.revealed ? 'Hide' : 'Show', width - 26, y + 1, 6);
-    button('System', 'System', width - 14, y + 1, 8); button('Hide', 'Hide', width - 6, y + 1, 6);
-    this.paintPreview(ui, field, editor, y + 2, width);
+    ui.text(1, y + 1, field.label, undefined, undefined, Math.max(0, width - (field.password ? 22 : 16)));
+    const button = (...args) => this.keycap(ui, ...args);
+    button('ArrowUp', '↑', width - 15, y + 1, 3); button('ArrowDown', '↓', width - 12, y + 1, 3);
+    if (field.password) button('Reveal', field.revealed ? 'Hide' : 'Show', width - 21, y + 1, 6);
+    button('System', 'System', width - 9, y + 1, 9);
+    this.paintPreview(ui, field, editor, y + 2, width, this.rect.y);
     keyboardRows(this.page, this.caps !== this.shift).forEach((row, index) => rowKeys(row, width).forEach(item => {
       button(item.value, this.caps && item.value === 'Shift' ? 'Caps' : item.label, item.x, y + 4 + index * r.keyHeight, item.width, r.keyHeight, this.pressed === item.value || item.value === 'Shift' && (this.shift || this.caps));
     }));
@@ -125,16 +182,16 @@ export class GridKeyboard {
     const y = Math.max(0, rows - 3);
     ui.fill(0, y, cols, 3); ui.text(1, y, field.label, undefined, undefined, cols - 10);
     ui.region('keyboard-surface', 'Active editor', 0, y, cols, 3, null, { virtualKeyboard: true, block: true });
-    if (field.password) ui.button('keyboard-Reveal', field.revealed ? 'Hide' : 'Show', cols - 14, y, 6, () => this.onReveal(), { virtualKeyboard: true, keyboardKey: 'Reveal' });
-    ui.button('keyboard-Grid', 'Grid', cols - 8, y, 8, () => this.onGrid(), { virtualKeyboard: true, keyboardKey: 'Grid' });
+    if (field.password) this.keycap(ui, 'Reveal', field.revealed ? 'Hide' : 'Show', cols - 14, y, 6);
+    this.keycap(ui, 'Grid', 'Grid', cols - 8, y, 8);
     this.paintPreview(ui, field, editor, y + 1, cols);
   }
-  paintPreview(ui, field, editor, y, width) {
+  paintPreview(ui, field, editor, y, width, originY = 0) {
     const theme = ui.theme;
     if (this.metrics?.value !== editor.value) this.metrics = { ...textMetrics(editor.value), value: editor.value };
     const metrics = this.metrics, active = editor.selectionDirection === 'backward' ? editor.selectionStart : editor.selectionEnd;
     const caret = textCaret(metrics, active), first = Math.max(0, caret.y - 1), offset = Math.max(0, caret.x - width + 4);
-    this.preview = { metrics, first, offset, y };
+    this.preview = { metrics, first, offset, y, originY };
     const fg = theme.inputForeground, bg = theme.inputBackground;
     ui.fill(0, y, width, 2, ' ', fg, bg);
     for (let j = 0; j < 2; j++) {
@@ -149,5 +206,5 @@ export class GridKeyboard {
     }
     ui.region('keyboard-preview', 'Edit ' + field.label, 0, y, width, 2, null, { virtualKeyboard: true, keyboardPreview: true, block: true });
   }
-  dispose() { this.open = false; this.release(); this.metrics = this.preview = null; }
+  dispose() { this.open = false; this.progress = 0; this.transition = null; this.release(); this.metrics = this.preview = null; this.surface?.dispose(); this.surface = this.ui = null; }
 }

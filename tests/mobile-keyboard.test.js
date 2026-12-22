@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GridKeyboard, gridKeyboardEnabled, keyboardLayout, keyboardRows, rowKeys, keyboardEdit } from '../computer/mobile-keyboard.js';
 import { MobileViewport, visibleMobileRect } from '../src/mobile-viewport.js';
+import { Buffer } from '../src/index.js';
+import { ComputerUI } from '../computer/text-ui.js';
 
 test('keyboard layout fits portrait and landscape without changing cell geometry', () => {
   for (const cols of [25, 35, 39, 72, 140]) for (const rows of [12, 17, 35, 60]) for (const size of [14, 24, 32]) {
@@ -66,4 +68,28 @@ test('viewport events coalesce, move the stage and release listeners on disposal
   frames.values().next().value(); frames.clear(); assert.equal(stage.style.height, '400px'); assert.equal(stage.style.top, '80px');
   vv.scale = 2; vv.height = 200; controller.update(); assert.equal(stage.style.height, '400px');
   controller.dispose(); assert.equal(stage.style.height, ''); vv.dispatchEvent(new Event('resize')); assert.equal(frames.size, 0);
+});
+test('keyboard slide reverses continuously, reflows to new geometry and respects instant motion', () => {
+  let now = 0; const keyboard = new GridKeyboard({ now: () => now });
+  keyboard.update(39, 35, 24, true); assert.equal(keyboard.progress, 0); assert.equal(keyboard.animating, true);
+  now = 100; keyboard.update(39, 35, 24, true); assert.ok(keyboard.progress > 0 && keyboard.progress < 1); assert.ok(keyboard.rect.y > 23 && keyboard.rect.y < 35);
+  const before = keyboard.progress; keyboard.update(39, 35, 24, false); assert.equal(keyboard.progress, before); assert.equal(keyboard.visible, true);
+  now = 140; keyboard.update(39, 35, 24, false); const closing = keyboard.progress; assert.ok(closing < before);
+  keyboard.update(39, 35, 24, true); assert.equal(keyboard.progress, closing);
+  now = 500; keyboard.update(72, 17, 24, true); assert.equal(keyboard.progress, 1); assert.equal(keyboard.animating, false); assert.equal(keyboard.rect.y + keyboard.rect.height, 17);
+  keyboard.update(72, 17, 24, false, { instant: true }); assert.equal(keyboard.visible, false); assert.equal(keyboard.rect, null); keyboard.dispose();
+});
+test('all keys share keycaps and the exit snapshot immediately removes private preview text', () => {
+  const buffer = new Buffer(39, 35), ui = new ComputerUI(buffer);
+  ui.begin({ ink: '#10167d', panel: '#bfc3cc', muted: '#969fcf', inputForeground: '#c9cbd0', inputBackground: '#141c47', highlightForeground: '#10167d', highlightBackground: '#a9aec1' });
+  const keyboard = new GridKeyboard({ now: () => 0 }); keyboard.update(39, 35, 24, true, { instant: true });
+  keyboard.paint(ui, { label: 'Password', password: true, revealed: true }, { value: 'private-preview', selectionStart: 15, selectionEnd: 15 });
+  assert.ok(ui.regions.filter(r => r.keyboardKey).every(r => r.keyboardStyle === 'keycap'));
+  const hide = ui.regions.find(r => r.keyboardKey === 'Hide'); assert.ok(hide.x > 25); assert.equal(hide.y + hide.height, 35);
+  assert.ok(keyboard.surface.text().includes('private-preview'));
+  keyboard.update(39, 35, 24, false); assert.equal(keyboard.metrics, null); assert.equal(keyboard.preview, null); assert.equal(keyboard.surface.text().includes('private-preview'), false);
+  buffer.resize(72, 17); ui.begin({ ...ui.theme }); keyboard.update(72, 17, 24, false); keyboard.paint(ui, null, null);
+  assert.equal(keyboard.surface.width, 72); assert.equal(keyboard.metrics, null); assert.equal(keyboard.surface.text().includes('private-preview'), false);
+  assert.equal(ui.regions.some(r => r.keyboardKey), false);
+  keyboard.dispose(); buffer.dispose();
 });

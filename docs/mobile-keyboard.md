@@ -7,10 +7,12 @@ On phones and other devices with a coarse primary pointer, tapping a field opens
 - Del deletes the previous character. Hold Del or an arrow to repeat; release, cancellation, app backgrounding or closing the keyboard stops the repeat.
 - Arrows move the caret; Shift plus an arrow extends the selection. Tap the live field preview to position the caret.
 - Enter follows the current app: send a Chat message, run a Terminal command, submit a dialog or add a line in a multiline editor. Shift+Enter adds a line in Chat. Tab retains Code indentation, Terminal completion and normal field navigation.
-- Hide closes the keyboard and retains the field's selection and draft. Tap the field again to continue.
+- The keyboard-and-chevron button at the bottom right hides the keyboard and retains the field's selection and draft. Tap the field again to continue.
 - Passwords remain masked, with their existing Show/Hide control also available in the keyboard header. Closing the keyboard releases its cached text metrics.
 
 The keyboard reserves desktop space while it is open; the Dock returns when it closes. Window preferences and character dimensions remain intact. A live view of the active field sits above the keys, including when a short landscape viewport cannot show the original control. This view edits the original field, not a separate draft.
+
+Keys use one flat, centered keycap style across letters, symbols and header controls. The keyboard and desktop slide together with an eased 280 ms entrance and 220 ms exit. Rapid changes reverse from the current position. Animation Off and Reduce Motion bypass the slide. The exit keeps only a small character-buffer snapshot, immediately clears the text preview and disables its keys; animation frames stop after it settles.
 
 **System** explicitly enables the device keyboard for language input, IME, emoji, dictation or assistive input. Its live editor remains above the device keyboard, with a Grid button to switch back. **View → Keyboard** offers Automatic, Grid keyboard and System keyboard; this preference is saved. Automatic retains native input on desktop.
 

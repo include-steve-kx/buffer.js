@@ -64,7 +64,7 @@ The browser-only text disk allows 4,096 entries and 8 MiB including metadata/Tra
 
 ## Idle and screensaver
 
-Defaults are **15 seconds idle**, followed by a dimmed desktop and **10-second countdown**, then a randomly chosen dynamic effect. Settings validates the two delays independently. Idle Off keeps the desktop awake; Start screensaver starts it immediately.
+Defaults are **one minute idle**, followed by a dimmed desktop and **10-second countdown**, then a randomly chosen dynamic effect. Settings validates the two delays independently. Idle Off keeps the desktop awake; Start screensaver starts it immediately. Existing sessions using the former 15-second default move to 60 seconds once; other custom delays and appearance settings stay intact.
 
 Random rotation includes 10 PRINT maze and Virus attack. The Effects app can preview its selected preset immediately without changing the idle settings. Virus windows are simulated scene characters: they expand from their centers, cast the same shadows as real windows, and do not open applications or browser popups. [Effect behavior](dynamic-effects.md#maze-and-popup-storm).
 

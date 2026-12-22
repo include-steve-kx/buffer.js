@@ -37,7 +37,7 @@ import { CreativeHost, createPlayroom } from "./creative/apps.js";
 import { createPhoto, PhotoCamera, asciiPhoto } from "./photo-booth.js";
 import { displaySettings } from "../src/display-model.js";
 import { displayEffectItems } from "../src/ui/display-controls.js";
-import { defaultPreferences, preferencesRevision, upgradePreferences, menuPaddingPx } from "../src/preferences.js";
+import { defaultPreferences, preferencesRevision, upgradePreferences, idleDefaultsRevision, upgradeIdleDefaults, menuPaddingPx } from "../src/preferences.js";
 import { WorldCamera } from "../src/camera2d.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportApps, restoreCamera, viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport } from "./viewports.js";
@@ -58,6 +58,8 @@ const requestedApp = entryUrl.searchParams.get("app");
 const initialApp = applications.some(app => app.id === requestedApp) ? requestedApp : null;
 let stored, migratedSession = false;
 try { ({ stored, migrated: migratedSession } = loadComputerSession(localStorage)); } catch {}
+const promotingIdleDefaults = stored?.version === 1 && stored.idleDefaultsRevision !== idleDefaultsRevision;
+if (promotingIdleDefaults) stored = upgradeIdleDefaults(stored);
 const upgradingPreferences = stored?.version === 1 && stored.preferencesRevision !== preferencesRevision;
 if (upgradingPreferences) stored = upgradePreferences(stored, "computer");
 const defaults = defaultPreferences();
@@ -123,10 +125,10 @@ let importTarget = "/Home", importTargetId=null, importMode = "files";
 function changed(reason) { pointerOnly = reason === "pointer" && (!dirty || pointerOnly); dirty = true; if (manager && !disposed && !raf) { clearTimeout(wakeTimer); raf = requestAnimationFrame(animate); } }
 function message(text) { notice = String(text); noticeUntil = performance.now() + 5000; live.textContent = notice; changed(); }
 function guard(fn) { try { const result = fn(); if (result?.catch) result.catch(e => message(e.message)); return result; } catch (e) { message(e.message); } }
-function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, (keyboard.open ? keyboard.rect.y : screen.rows) - 2) }; }
-function syncKeyboard() {
+function workArea() { return { x: 0, y: 2, width: screen.cols, height: Math.max(1, (keyboard.visible ? keyboard.rect.y : screen.rows) - 2) }; }
+function syncKeyboard(now = performance.now()) {
   const grid = gridKeyboardEnabled(settings.keyboardMode, coarsePointer.matches);
-  keyboard.update(screen.cols, screen.rows, screen.cellHeight, grid && fieldEdit && !fieldEdit.disabled && idle.state === 'active' && (!login.active || login.state === 'ready'));
+  keyboard.update(screen.cols, screen.rows, screen.cellHeight, grid && fieldEdit && !fieldEdit.disabled && idle.state === 'active' && (!login.active || login.state === 'ready'), { now, instant: !settings.motion || mediaMotion.matches || document.hidden || idle.state !== 'active' });
   if (!fieldEdit) keyboard.metrics = keyboard.preview = null;
   if (!composing && syncKeyboard.policy !== grid) {
     syncKeyboard.policy = grid;
@@ -136,7 +138,7 @@ function syncKeyboard() {
       if (grid) input.setAttribute('virtualkeyboardpolicy', 'manual'); else input.removeAttribute('virtualkeyboardpolicy');
     }
   }
-  if (manager && manager.area.height !== workArea().height) { manager.setArea(workArea()); recalculatePointer(); tooltips.dismiss(); }
+  if (manager && !gesture && !scrollbars?.active && manager.area.height !== workArea().height) { manager.setArea(workArea()); recalculatePointer(); tooltips.dismiss(); }
 }
 function positionEditor(region = fieldEdit) {
   if (!region || !coarsePointer.matches && !navigator.maxTouchPoints && !keyboard.open) return;
@@ -185,7 +187,7 @@ function serializeData(w) {
 function saveSession() {
   if (disposed || !manager) return;
   try {
-    const data = { version: 1, preferencesRevision, settings, folders: [...folderPositions], pieces: Object.fromEntries(retainedPieces), windows: manager.ordered().map(w => ({ app: w.app, title: w.title, bounds: w.bounds, preferredBounds: manager.preferred(w), restoreBounds: w.restoreBounds, preferredRestoreBounds: w.preferredRestoreBounds, maximized: w.maximized, minimized: w.minimized || w.transition?.to === 0, data: serializeData(w) })) };
+    const data = { version: 1, preferencesRevision, idleDefaultsRevision, settings, folders: [...folderPositions], pieces: Object.fromEntries(retainedPieces), windows: manager.ordered().map(w => ({ app: w.app, title: w.title, bounds: w.bounds, preferredBounds: manager.preferred(w), restoreBounds: w.restoreBounds, preferredRestoreBounds: w.preferredRestoreBounds, maximized: w.maximized, minimized: w.minimized || w.transition?.to === 0, data: serializeData(w) })) };
     const serialized = JSON.stringify(data);
     if (serialized.length > 1_500_000) throw new Error("Session is large. Save drawings and close unused windows.");
     localStorage.setItem(computerSessionKey, serialized);
@@ -985,7 +987,7 @@ function render(now = performance.now()) {
     previousIdle = idle.state; tooltips.dismiss();
   }
   const orderedWindows = manager.ordered();
-  syncKeyboard();
+  syncKeyboard(now);
   const hoverWindow = cursorVisible && pointer && !login.active && idle.state === "active" && !menus.opened && !dialog && !clockOpen && !inside(dockLayout(), pointer) ? topWindowAt(orderedWindows.filter(win => !win.minimized || win.transition), pointer, win => manager.rect(win, now)) : null;
   ui.begin(theme, cursorVisible ? pointer : null); ui.edit = fieldEdit ? { id: fieldEdit.id, start: editor.selectionStart, end: editor.selectionEnd, active: editor.selectionDirection === "backward" ? editor.selectionStart : editor.selectionEnd } : null;
   buffer.clearAll();
@@ -1000,7 +1002,8 @@ function render(now = performance.now()) {
     } else paintWakeHint(ui);
   } else {
     if (screen.cols >= 25 && (screen.rows >= 21 || fieldEdit)) {
-      paintFolders(now); for (const win of orderedWindows) renderWindow(win, now, hoverWindow); if (!keyboard.open) paintDock(now); paintSparks(now);
+      // The sliding keyboard covers/reveals the Dock progressively as it moves.
+      paintFolders(now); for (const win of orderedWindows) renderWindow(win, now, hoverWindow); paintDock(now); paintSparks(now);
     } else ui.text(0, 2, "Enlarge the window", theme.foreground, theme.background, screen.cols);
     paintMenuBar();
     if (notice && now < noticeUntil) ui.overlayText(1, 1, notice, screen.cols - 2);
@@ -1029,8 +1032,8 @@ function render(now = performance.now()) {
       fieldEdit = current;
     }
   }
-  if (keyboard.open) keyboard.paint(ui, fieldEdit, editor);
-  else if (fieldEdit && !editor.readOnly && coarsePointer.matches && idle.state === 'active' && (!login.active || login.state === 'ready')) keyboard.paintNative(ui, fieldEdit, editor, screen.cols, screen.rows);
+  if (keyboard.visible) keyboard.paint(ui, fieldEdit, editor);
+  if (!keyboard.open && fieldEdit && !editor.readOnly && coarsePointer.matches && idle.state === 'active' && (!login.active || login.state === 'ready')) keyboard.paintNative(ui, fieldEdit, editor, screen.cols, screen.rows);
   positionEditor();
   const region = pointerRegion(pointer);
   presentedPointerRegion = region;
@@ -1251,7 +1254,8 @@ listen(stage, "pointerdown", e => {
   lastClient = { x: e.clientX, y: e.clientY }; recalculatePointer(); if (!pointer) { menus.close(); return; } if (e.button === 2) return;
   stage.focus({ preventScroll: true });
   const r = menus.hit(pointer.x,pointer.y,ui) ?? pointerRegion(pointer);
-  if (r?.virtualKeyboard && fieldEdit) {
+  if (r?.virtualKeyboard) {
+    if (!fieldEdit || !keyboard.open && editor.readOnly) return;
     if (r.keyboardPreview) { const at = keyboard.previewIndex(pointer); if (at !== null) { editor.setSelectionRange(at, at); updateSelection(); editor.focus({ preventScroll: true }); } }
     else if (r.keyboardKey) { keyboard.start(r.keyboardKey, e.pointerId); try { stage.setPointerCapture(e.pointerId); } catch {} }
     if (fieldEdit) editor.focus({ preventScroll: true });
@@ -1639,11 +1643,11 @@ function animate(now) {
     if (old !== idle.state || idle.state === "warning" && Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) { dirty = true; pointerOnly = false; }
     if (tooltips.update(ui, cursorVisible ? pointer : null, now, !!gesture || !!scrollbars?.active || !!fieldEdit || login.active || idle.state !== "active" || !!dialog)) { dirty = true; pointerOnly = false; }
     const dynamic = idle.state === "saver" || login.active && !manager.reducedMotion || !login.active && manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode)));
-    if (login.animating || dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) { dirty = true; pointerOnly = false; }
+    if (keyboard.animating || login.animating || dockMotion.active || manager.animating || launchEffects.length || dynamic && Math.floor(now / 33) !== Math.floor((now - elapsed * 1000) / 33) || Math.floor(now / 1000) !== Math.floor((now - elapsed * 1000) / 1000)) { dirty = true; pointerOnly = false; }
     if (dirty && (!pointerOnly || dynamic || !renderPointer(now))) render(now);
   }
   if (document.hidden) return;
-  const continuous = login.animating || login.active && !manager.reducedMotion || manager.animating || idle.state === "saver" || !login.active && (dockMotion.active || launchEffects.length || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode))));
+  const continuous = keyboard.animating || login.animating || login.active && !manager.reducedMotion || manager.animating || idle.state === "saver" || !login.active && (dockMotion.active || launchEffects.length || manager.windows.some(w => !w.minimized && (w.app === "effects" && !w.data.paused || idle.state === "active" && isCreative(w.app) && creative.needsAnimation(w) || idle.state === "active" && w.app === "photobooth" && ["camera", "demo"].includes(photoCameras.get(w.id)?.mode))));
   if (!raf && continuous) raf = requestAnimationFrame(animate);
   else if (!raf) {
     let wait = 1000 - Date.now() % 1000;
@@ -1732,7 +1736,7 @@ saverEffect = effects[Math.floor(Math.random() * effects.length)].id; saverStart
 if (account.error) message(account.error);
 login.open(performance.now()); stage.focus({ preventScroll: true });
 render();
-if (upgradingPreferences || migratedSession) saveSession();
+if (upgradingPreferences || migratedSession || promotingIdleDefaults) saveSession();
 window.bufferComputer = { settings, chat, keyboard, mobileViewport, fs, files, desktopItems, desktopFileContext, filePicker, pickFile, openFileDialog, saveDocument, saveCode, saveCodeAs, saveDrawing, manager, jobs, music, creative, photoCameras, photoCamera, capturePhoto, applications, idle, account, login, screen, buffer, renderStats, ui, dockMotion, scrollbars, menus, tooltips, cursor, openApp, openPath, activateApp, openSearch, render, setSetting, saveSession, startSaver, fullscreen, runCode, closeWindow, dispose, get pointer() { return pointer; }, get idleState() { return idle.state; }, get screensaverEffect() { return idle.state === "saver" || login.active ? saverEffect : null; }, get dialog() { return dialog; } };
 if (!raf) raf = requestAnimationFrame(animate);
 if (import.meta.hot) import.meta.hot.dispose(dispose);

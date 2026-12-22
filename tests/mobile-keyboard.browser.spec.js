@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signIn } from './computer-session.js';
+import { computerSessionKey } from '../computer/session.js';
+import { preferencesRevision, idleDefaultsRevision } from '../src/preferences.js';
 
 test.use({ viewport: { width: 430, height: 844 }, hasTouch: true, isMobile: true });
 test.beforeEach(({ page }) => { page.errors = []; page.on('pageerror', error => page.errors.push(error.message)); });
@@ -134,4 +136,61 @@ test('desktop native typing remains unchanged and the grid keyboard is opt-in', 
     await expect(page.locator('#grid-control-keyboard-Hide')).toHaveCount(0);
     expect(await page.evaluate(() => bufferComputer.manager.active.data.text)).toBe('Desktop still types normally');
   } finally { await context.close(); }
+});
+test('keyboard keycaps are consistent and dismissal sits at the bottom right on narrow screens', async ({ page }) => {
+  await start(page); await tap(page, { app: 'notebook' });
+  for (const width of [430, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => page.evaluate(() => bufferComputer.screen.geometry.width)).toBe(width);
+    const result = await page.evaluate(() => {
+      const c = bufferComputer; c.render(); const keys = c.ui.regions.filter(r => r.keyboardKey), hide = keys.find(r => r.keyboardKey === 'Hide');
+      const letter = keys.find(r => r.keyboardKey === 'a');
+      return { styles: [...new Set(keys.map(r => r.keyboardStyle))], bottom: hide.y + hide.height === c.screen.rows, right: hide.x + hide.width === c.screen.cols, name: hide.label,
+        letter: Array.from({ length: letter.width }, (_, i) => c.buffer.get(letter.x + i, letter.y).c).join('') };
+    });
+    expect(result.styles).toEqual(['keycap']); expect(result.bottom).toBe(true); expect(result.right).toBe(true); expect(result.name).toBe('Hide keyboard');
+    expect(result.letter).not.toMatch(/[\[\]]/);
+  }
+  await key(page, 'a');
+  const preview = await page.evaluate(() => { const c = bufferComputer, r = c.ui.regions.find(r => r.keyboardPreview); return c.screen.client(r.x + .2, r.y + .5); });
+  await page.touchscreen.tap(preview.x, preview.y); await key(page, 'b');
+  await key(page, 'Hide'); expect(await page.evaluate(() => bufferComputer.manager.active.data.text)).toBe('ba');
+});
+async function recordKeyboardMotion(page, open) {
+  return page.evaluate(open => new Promise(resolve => {
+    const samples = [], start = performance.now();
+    const sample = now => {
+      const c = bufferComputer, k = c.keyboard;
+      samples.push({ progress: k.progress, y: k.rect?.y ?? c.screen.rows, area: c.manager.area.height, expectedArea: Math.max(1, (k.visible ? k.rect.y : c.screen.rows) - 2) });
+      if (!k.animating && k.open === open && k.progress === Number(open) || now - start > 1500) resolve(samples); else requestAnimationFrame(sample);
+    }; requestAnimationFrame(sample);
+  }), open);
+}
+test('keyboard and desktop slide together, reverse cleanly, and settle without a continuous redraw', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); await start(page);
+  const original = await page.evaluate(() => ({ ...bufferComputer.manager.active.bounds }));
+  await page.evaluate(() => bufferComputer.setSetting('motion', true)); await tap(page, { app: 'notebook' });
+  const opening = await recordKeyboardMotion(page, true);
+  expect(opening.at(-1).progress).toBe(1); expect(new Set(opening.map(s => s.y)).size).toBeGreaterThan(3);
+  expect(opening.every((s, i) => s.area === s.expectedArea && (!i || s.y <= opening[i - 1].y))).toBe(true);
+  await key(page, 'a'); await key(page, 'Hide');
+  expect(await page.evaluate(() => bufferComputer.keyboard.visible)).toBe(true);
+  const closing = await recordKeyboardMotion(page, false);
+  expect(closing.at(-1).progress).toBe(0); expect(new Set(closing.map(s => s.y)).size).toBeGreaterThan(3);
+  expect(closing.every((s, i) => s.area === s.expectedArea && (!i || s.y >= closing[i - 1].y))).toBe(true);
+  expect(await page.evaluate(() => ({ ...bufferComputer.manager.active.bounds }))).toEqual(original);
+  await tap(page, { app: 'notebook' }); await recordKeyboardMotion(page, true); await key(page, 'Hide'); await tap(page, { app: 'notebook' });
+  await recordKeyboardMotion(page, true); expect(await value(page)).toBe('a');
+  await key(page, 'Hide'); await recordKeyboardMotion(page, false);
+  const renders = await page.evaluate(() => bufferComputer.renderStats.fullFrames); await page.waitForTimeout(90);
+  expect(await page.evaluate(renders => bufferComputer.renderStats.fullFrames - renders, renders)).toBeLessThanOrEqual(1);
+});
+test('reduced motion bypasses keyboard sliding and old idle defaults migrate once', async ({ page }) => {
+  await page.addInitScript(({ key, revision }) => localStorage.setItem(key, JSON.stringify({ version: 1, preferencesRevision: revision, settings: { idleSeconds: 15, theme: 'orchid', characterSize: 14 }, windows: [] })), { key: computerSessionKey, revision: preferencesRevision });
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await start(page);
+  expect(await page.evaluate(() => ({ delay: bufferComputer.settings.idleSeconds, theme: bufferComputer.settings.theme, size: bufferComputer.settings.characterSize }))).toEqual({ delay: 60, theme: 'orchid', size: 14 });
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).idleDefaultsRevision, computerSessionKey)).toBe(idleDefaultsRevision);
+  await page.evaluate(() => bufferComputer.setSetting('motion', true)); await tap(page, { app: 'notebook' });
+  expect(await page.evaluate(() => ({ progress: bufferComputer.keyboard.progress, animating: bufferComputer.keyboard.animating }))).toEqual({ progress: 1, animating: false });
+  await key(page, 'Hide'); expect(await page.evaluate(() => bufferComputer.keyboard.visible)).toBe(false);
 });
