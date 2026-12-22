@@ -267,13 +267,13 @@ test("shell dispatches program and app services and completes virtual paths", as
   assert.equal(sh.complete("ru"), "run "); assert.equal(sh.complete("run /Projects/he"), "run /Projects/hello.js ");
   await sh.execute("cd /Projects"); assert.equal(sh.complete("cat "), "cat hello.js ");
 });
-test("idle follows exact 15 + 10 deadlines, consumes wake and respects configuration", () => {
+test("idle follows exact 60 + 10 deadlines, consumes wake and respects configuration", () => {
   let now = 0; const idle = new IdleController({ now: () => now });
-  now = 14999; assert.equal(idle.tick(), "active"); now = 15000; assert.equal(idle.tick(), "warning"); assert.equal(idle.remaining(), 10);
-  now = 24999; assert.equal(idle.tick(), "warning"); now = 25000; assert.equal(idle.tick(), "saver");
+  now = 59999; assert.equal(idle.tick(), "active"); now = 60000; assert.equal(idle.tick(), "warning"); assert.equal(idle.remaining(), 10);
+  now = 69999; assert.equal(idle.tick(), "warning"); now = 70000; assert.equal(idle.tick(), "saver");
   assert.equal(idle.activity(), true); assert.equal(idle.state, "active"); assert.equal(idle.activity(), false);
-  now += 20000; assert.equal(idle.tick(now, true), "active"); now += 14999; assert.equal(idle.tick(), "active");
-  assert.throws(() => idle.configure({ idleSeconds: 0 }), /Idle delay/); assert.equal(idle.idleSeconds, 15);
+  now += 20000; assert.equal(idle.tick(now, true), "active"); now += 59999; assert.equal(idle.tick(), "active");
+  assert.throws(() => idle.configure({ idleSeconds: 0 }), /Idle delay/); assert.equal(idle.idleSeconds, 60);
   idle.configure({ idleSeconds: 2, countdownSeconds: 3 }); now += 5000; assert.equal(idle.tick(), "saver");
   idle.configure({ enabled: false }); now += 100000; assert.equal(idle.tick(), "active");
 });

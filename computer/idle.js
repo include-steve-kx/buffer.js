@@ -1,5 +1,7 @@
+import { preferenceDefaults } from '../src/preferences.js';
+
 export class IdleController {
-  constructor({ idleSeconds = 15, countdownSeconds = 10, enabled = true, now = () => performance.now() } = {}) {
+  constructor({ idleSeconds = preferenceDefaults.idleSeconds, countdownSeconds = 10, enabled = true, now = () => performance.now() } = {}) {
     this.now = now; this.state = "active"; this.lastActivity = now();
     this.configure({ idleSeconds, countdownSeconds, enabled });
   }
