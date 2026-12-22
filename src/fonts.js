@@ -14,7 +14,7 @@ export const fonts = Object.freeze([
     note: "Futuristic lettering adapted to fixed cells. Light is the default weight." },
   ...terminalFonts,
 ].map(font => Object.freeze({ ...font, weights: Object.freeze([...font.weights]), files: Object.freeze(font.files), supplement: font.supplement && Object.freeze({ ...font.supplement, files: Object.freeze(font.supplement.files) }) })));
-export const defaultTypography = Object.freeze({ font: "ibm-plex-mono", size: 16, weight: 300 });
+export const defaultTypography = Object.freeze({ font: "ibm-plex-mono", size: 18, weight: 400 });
 export const fontById = id => fonts.find(font => font.id === id);
 // Printable ASCII, CP437 artwork, and the interface's additional symbols.
 export const terminalGlyphs = [...new Set(Array.from({ length: 95 }, (_, i) => String.fromCharCode(i + 32)).join("") +
@@ -32,8 +32,8 @@ export function resolveTypography(patch = {}, current = defaultTypography) {
 }
 
 export function restoredTypography(value = {}) {
-  if (value.font === "ibm-vga") return resolveTypography({ font: "turret-road", size: Number.isInteger(value.characterSize) && value.characterSize >= 10 && value.characterSize <= 24 ? value.characterSize : 16, weight: 300 });
-  const font = fontById(value.font) ?? fonts[0];
-  return resolveTypography({ font: font.id, size: Number.isInteger(value.characterSize) && value.characterSize >= 10 && value.characterSize <= 24 ? value.characterSize : 16,
-    weight: font.weights.includes(value.fontWeight) ? value.fontWeight : font.defaultWeight });
+  if (value.font === "ibm-vga") return resolveTypography({ font: "turret-road", size: Number.isInteger(value.characterSize) && value.characterSize >= 10 && value.characterSize <= 24 ? value.characterSize : defaultTypography.size, weight: 300 });
+  const font = fontById(value.font) ?? fontById(defaultTypography.font);
+  return resolveTypography({ font: font.id, size: Number.isInteger(value.characterSize) && value.characterSize >= 10 && value.characterSize <= 24 ? value.characterSize : defaultTypography.size,
+    weight: font.weights.includes(value.fontWeight) ? value.fontWeight : font.id === defaultTypography.font ? defaultTypography.weight : font.defaultWeight });
 }

@@ -1,7 +1,7 @@
 import { Buffer } from "./index.js";
 import { DisplaySurface } from "./display.js";
 import { WebGLDisplaySurface } from "./webgl/display.js";
-import { fonts, fontById, resolveTypography } from "./fonts.js";
+import { fonts, fontById, defaultTypography, resolveTypography } from "./fonts.js";
 import { TypographyController, fontStack, prepareTypography, typographyStats } from "./typography.js";
 export { fontWeights } from "./fonts.js";
 
@@ -19,9 +19,9 @@ export class TerminalScreen {
   constructor(
     element,
     {
-      fontSize = 16,
-      font = "ibm-plex-mono",
-      fontWeight = 300,
+      fontSize = defaultTypography.size,
+      font = defaultTypography.font,
+      fontWeight = defaultTypography.weight,
       lineHeight,
       onResize = () => {},
       onDisplayChange = () => {},

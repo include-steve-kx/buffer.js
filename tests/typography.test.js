@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { fonts, fontById, resolveTypography, restoredTypography, terminalGlyphs } from "../src/fonts.js";
+import { fonts, fontById, defaultTypography, resolveTypography, restoredTypography, terminalGlyphs } from "../src/fonts.js";
 import { TypographyController } from "../src/typography.js";
 import { WindowManager } from "../computer/window-manager.js";
 
@@ -25,8 +25,9 @@ test("all bundled font stacks cover the actual terminal repertoire at one advanc
   }
 });
 test("font settings validate strictly while old or unknown saved settings restore safely", () => {
-  assert.deepEqual(restoredTypography({}), { font: "ibm-plex-mono", size: 16, weight: 300 });
-  assert.deepEqual(restoredTypography({ font: "ibm-vga", fontWeight: 400 }), { font: "turret-road", size: 16, weight: 300 });
+  assert.deepEqual(defaultTypography, { font: "ibm-plex-mono", size: 18, weight: 400 });
+  assert.deepEqual(restoredTypography({}), defaultTypography);
+  assert.deepEqual(restoredTypography({ font: "ibm-vga", fontWeight: 400 }), { font: "turret-road", size: 18, weight: 300 });
   assert.deepEqual(restoredTypography({ font: "turret-road", fontWeight: 600, characterSize: 20 }), { font: "turret-road", size: 20, weight: 300 });
   assert.equal(restoredTypography({ font: "future-font", fontWeight: 700 }).font, "ibm-plex-mono");
   assert.equal(resolveTypography({ font: "turret-road" }, { font: "ibm-plex-mono", size: 16, weight: 600 }).weight, 300);
@@ -39,7 +40,7 @@ test("article terminal families expose genuine weights and safe family defaults"
     assert.ok(font, id); assert.ok(Object.isFrozen(font.weights));
     assert.deepEqual(Object.keys(font.files).map(Number), font.weights);
     assert.equal(restoredTypography({ font: id }).font, id);
-    assert.equal(resolveTypography({ font: id }).weight, font.weights.includes(300) ? 300 : 400);
+    assert.equal(resolveTypography({ font: id }).weight, 400);
   }
   assert.equal(resolveTypography({ font: "source-code-pro", weight: 900 }).weight, 900);
   assert.equal(resolveTypography({ font: "hack" }, { font: "source-code-pro", size: 18, weight: 900 }).weight, 400);
@@ -63,7 +64,7 @@ test("failed font requests preserve committed settings, reset desired state and 
   await controller.set({}); const before = controller.current;
   await assert.rejects(controller.set({ font: "iosevka-fixed", size: 24 }), /Choose it again to retry/);
   assert.deepEqual(controller.current, before); assert.deepEqual(controller.requested, before); assert.equal(commits, 1);
-  failed = false; await controller.set({ font: "iosevka-fixed" }); assert.equal(controller.current.size, 16); assert.equal(commits, 2);
+  failed = false; await controller.set({ font: "iosevka-fixed" }); assert.equal(controller.current.size, 18); assert.equal(commits, 2);
 });
 test("unchanged selections do no extra work and cancel an older pending selection", async () => {
   const d = deferred(); let prepares = 0, commits = 0;

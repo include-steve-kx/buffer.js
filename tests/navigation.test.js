@@ -2,14 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Buffer } from "../src/index.js";
 import { preferencesRevision, defaultPreferences, upgradePreferences } from "../src/preferences.js";
+import { defaultTypography } from "../src/fonts.js";
 import { wheelPixels, wheelZoomFactor } from "../src/view-gestures.js";
 import { viewportPoint, viewportZoom, setViewportZoom, panViewport, centerViewport, restoreCamera } from "../computer/viewports.js";
 import { compositeWindow } from "../computer/window-manager.js";
 import { castWindowShadow, shadowColor, shadowFalloff } from "../src/shadows.js";
 
+test("promoted Computer defaults match the captured local appearance and system preferences", () => {
+  const { display, ...settings } = defaultPreferences();
+  assert.deepEqual(settings, { theme: "blue", font: "ibm-plex-mono", characterSize: 18, fontWeight: 400,
+    motion: true, minimize: "genie", idleEnabled: true, idleSeconds: 15, countdownSeconds: 10 });
+  assert.deepEqual({ font: settings.font, size: settings.characterSize, weight: settings.fontWeight }, defaultTypography);
+  assert.deepEqual(display, { enabled: true, led: true, ledStrength: .12, ledPitch: 5,
+    scanlines: true, scanlineStrength: .08, scanlinePitch: 8, vignette: true, vignetteStrength: .3,
+    fisheye: true, fisheyeStrength: .08, bloom: true, bloomStrength: .5, bloomRadius: 6, bloomThreshold: 0, bloomMethod: "svg-glow" });
+});
+
 test("preference promotion replaces old settings once without replacing projects or windows", () => {
   const windows = [{ app: "notebook", data: { text: "unsaved" } }], pieces = { sand: { cells: { "2,3": "A" } } };
-  const old = { version: 1, settings: { theme: "paper", characterSize: 24, display: { enabled: false } }, windows, pieces };
+  const old = { version: 1, preferencesRevision: "playroom-2026-12-01", settings: { theme: "paper", characterSize: 24, display: { enabled: false } }, windows, pieces };
   const result = upgradePreferences(old, "computer");
   assert.equal(result.preferencesRevision, preferencesRevision);
   assert.deepEqual(result.settings, defaultPreferences());

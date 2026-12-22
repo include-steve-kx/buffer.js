@@ -4,22 +4,22 @@ import {displayDefaults,displaySettings,bloomParameters,buildLensMap,lensOffset,
 import { displayEffectItems } from '../src/ui/display-controls.js';
 
 test('display defaults preserve the captured user configuration and validate independently before replacement',()=>{
- assert.deepEqual(displayDefaults,{enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08,bloom:true,bloomStrength:1,bloomRadius:8,bloomThreshold:.25,bloomMethod:'svg'});
+ assert.deepEqual(displayDefaults,{enabled:true,led:true,ledStrength:.12,ledPitch:5,scanlines:true,scanlineStrength:.08,scanlinePitch:8,vignette:true,vignetteStrength:.3,fisheye:true,fisheyeStrength:.08,bloom:true,bloomStrength:.5,bloomRadius:6,bloomThreshold:0,bloomMethod:'svg-glow'});
  const next=displaySettings({fisheye:true,ledPitch:8});assert.equal(next.ledPitch,8);assert.equal(displayDefaults.ledPitch,5);
  for(const bad of[{led:'yes'},{ledPitch:3.5},{scanlinePitch:0},{fisheyeStrength:.36},{vignetteStrength:NaN},{unknown:1},null,[]])assert.throws(()=>displaySettings(bad));
  assert.deepEqual(displaySettings(),displayDefaults);
 });
 test('bloom accepts bounded settings, merges old profiles and bypasses empty or disabled glows',()=>{
  const old=displaySettings({led:false,fisheye:false},{enabled:true,ledPitch:8});
- assert.equal(old.bloom,true);assert.equal(old.bloomRadius,8);assert.equal(old.led,false);assert.equal(old.ledPitch,8);
+ assert.equal(old.bloom,true);assert.equal(old.bloomRadius,6);assert.equal(old.led,false);assert.equal(old.ledPitch,8);
  for(const bad of[{bloom:'yes'},{bloomStrength:-.1},{bloomStrength:1.51},{bloomRadius:17},{bloomRadius:NaN},{bloomThreshold:-.01},{bloomThreshold:1.01}])assert.throws(()=>displaySettings(bad));
- assert.equal(bloomParameters(displayDefaults,2).deviation,4);
- assert.equal(bloomParameters(displayDefaults,2.4).deviation,8/2.4);
- for(const value of[{enabled:false},{bloom:false},{bloomStrength:0},{bloomRadius:0},{bloomThreshold:1}])assert.equal(bloomParameters(displaySettings(value)).active,false);
+ assert.equal(bloomParameters(displayDefaults,2).deviation,3);
+ assert.equal(bloomParameters(displayDefaults,2.4).deviation,6/2.4);
+ for(const value of[{enabled:false},{bloom:false},{bloomStrength:0},{bloomRadius:0},{bloomMethod:'svg',bloomThreshold:1}])assert.equal(bloomParameters(displaySettings(value)).active,false);
  assert.ok(Number.isFinite(bloomParameters(displaySettings({bloomThreshold:1})).slope));
 });
 test('bloom menu applies each control independently and reset restores the complete profile',()=>{
- let current=displaySettings({bloom:false,bloomStrength:1.5,bloomRadius:12,bloomThreshold:.85});
+ let current=displaySettings({bloom:false,bloomStrength:1.5,bloomRadius:12,bloomThreshold:.85,bloomMethod:'svg'});
  const items=()=>displayEffectItems(current,patch=>current=displaySettings(patch,current));
  const children=()=>items().find(item=>item.label==='Bloom').children;
  children().find(item=>item.label==='Enabled').action();assert.equal(current.bloom,true);

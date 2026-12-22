@@ -1,10 +1,12 @@
 import { displayDefaults } from "./display-model.js";
+import { defaultTypography } from "./fonts.js";
 
-// Captured from the live Playroom. Bump only for an explicitly requested reset.
-export const preferencesRevision = "playroom-2026-12-01";
+// Promoted from the user's live 127.0.0.1:5180 Computer profile. Bump only
+// when an explicitly requested promotion should replace old saved preferences.
+export const preferencesRevision = "computer-local-profile-v2";
 export const menuPaddingPx = 4;
 export const preferenceDefaults = Object.freeze({
-  theme: "blue", font: "ibm-plex-mono", characterSize: 16, fontWeight: 300,
+  theme: "blue", font: defaultTypography.font, characterSize: defaultTypography.size, fontWeight: defaultTypography.weight,
   motion: true, minimize: "genie", idleEnabled: true,
   idleSeconds: 15, countdownSeconds: 10, display: displayDefaults,
 });
