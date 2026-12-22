@@ -12,7 +12,7 @@ On phones and other devices with a coarse primary pointer, tapping a field opens
 
 The keyboard reserves desktop space while it is open; the Dock returns when it closes. Window preferences and character dimensions remain intact. A live view of the active field sits above the keys, including when a short landscape viewport cannot show the original control. This view edits the original field, not a separate draft.
 
-Keys use one flat, centered keycap style across letters, symbols and header controls. The keyboard and desktop slide together with an eased 280 ms entrance and 220 ms exit. Rapid changes reverse from the current position. Animation Off and Reduce Motion bypass the slide. The exit keeps only a small character-buffer snapshot, immediately clears the text preview and disables its keys; animation frames stop after it settles.
+Keys use one flat, centered keycap style across letters, symbols and header controls. The keyboard and desktop slide together with an eased 280 ms entrance and 220 ms exit. Rapid changes reverse from the current position. Only the app's Animation Off setting bypasses the slide; the OS Reduce Motion preference has no effect, as specified in [the main design policy](../DESIGN.md#motion-policy). The exit keeps only a small character-buffer snapshot, immediately clears the text preview and disables its keys; animation frames stop after it settles.
 
 **System** explicitly enables the device keyboard for language input, IME, emoji, dictation or assistive input. Its live editor remains above the device keyboard, with a Grid button to switch back. **View → Keyboard** offers Automatic, Grid keyboard and System keyboard; this preference is saved. Automatic retains native input on desktop.
 

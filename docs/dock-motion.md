@@ -22,7 +22,7 @@ The output remains a character grid: the number and identity of occupied cells c
 
 - Entry takes up to 220 ms, exit up to 160 ms, with cubic deceleration.
 - Reversals start at the current size, with duration scaled to the remaining distance.
-- Animation Off and system Reduced Motion apply the target size immediately.
+- Animation Off applies the target size immediately. The system Reduced Motion preference does not affect the app; see [the current motion policy](../DESIGN.md#motion-policy), which supersedes the older verification below.
 - A stationary pointer is re-evaluated after layout changes and overlays. Blur clears hover; hidden pages reset Dock motion. Paging discards old motion.
 - Continuous frame scheduling ends when interpolation settles. Existing clock updates and other active apps retain their own schedules.
 

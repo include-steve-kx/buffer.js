@@ -26,9 +26,13 @@ All three pages now use the [promoted Playroom defaults](desktop-navigation.md).
 
 Double-click or press Enter to open desktop folders. A selected folder also exposes an Open button. Folders can be repositioned. Dock apps open with one click; narrow grids page the Dock with `<` and `>`. Tab and Shift+Tab navigate visible controls; Enter activates; F10 opens the menu; Escape closes menus, dialogs or text entry. Dialogs keep keyboard navigation and shortcuts inside their own controls; Escape restores visible desktop focus. Alt/Option+Enter toggles browser fullscreen.
 
-Dock names stay beneath their icons. Hover gradually enlarges an icon from half size to its large source, reversing smoothly when you move away. Compact and intermediate sizes are computed from that one large design; there are no separately authored size variants. Caption positions and horizontal click targets remain fixed. Animation Off and system Reduced Motion make the size change immediate. [Rendering and verification](dock-motion.md).
+Dock names stay beneath their icons. Hover gradually enlarges an icon from half size to its large source, reversing smoothly when you move away. Compact and intermediate sizes are computed from that one large design; there are no separately authored size variants. Caption positions and horizontal click targets remain fixed. Animation Off makes the size change immediate. System Reduce Motion does not affect buffer-OS animations. [Rendering and verification](dock-motion.md).
 
 ## Windows and motion
+
+The app's **Animation** setting is the sole interface-motion control; OS/browser Reduce Motion is intentionally ignored across keyboard, login, Dock, launch and window transitions. See [the main design policy](../DESIGN.md#motion-policy).
+
+Closing shrinks a frozen image of the window, including its shadow, toward its center over 200 ms. Its inputs, tasks and working-session entry close immediately; the short-lived visual snapshot cannot accept input, is never saved and is released when the exit finishes. Other windows retain their stacking order, and a newly opened instance starts a fresh session. Animation Off removes it immediately. Hidden pages pause presentation; teardown and turning Animation Off release pending snapshots. Unsaved-work confirmation still comes first.
 
 Window titles are centered across the whole frame; narrow/long captions use its existing spare header row. The x/-/+/= controls invert only while hovered and return to normal colors after the pointer leaves. Keyboard focus uses braces without inverting their colors. See [window headers](window-headers.md).
 
@@ -40,7 +44,7 @@ Drag a title to move a window; drag its bottom-right corner to resize. `[+]` fil
 
 The Dock is five cells tall at rest, with compact icons and captions below them. Hover enlarges the target upward to seven cells total while its caption stays anchored; names participate in the same hover/click region. Launcher, the original six apps and Trash are pinned. Other running apps appear temporarily and remain restorable. On narrow grids, `<`/`>` pages the Dock. All 47 built-in stamps now use compact drawings; `sprite.originalArt` retains each older detailed version. Existing drawings and imported art retain their authored dimensions.
 
-Launching selects the icon immediately, emits a short pool of theme-colored sparks, bounces with decreasing displacement and reveals the window. System Reduce Motion and the Animation setting omit this movement. All animation is cell-array composition; the final HTML text remains on the same grid. Genie is an ASCII adaptation, not a pixel-identical reproduction of macOS.
+Launching selects the icon immediately, emits a short pool of theme-colored sparks, bounces with decreasing displacement and reveals the window. Animation Off omits this movement. All animation is cell-array composition in the shared stage. Genie is an ASCII adaptation, not a pixel-identical reproduction of macOS.
 
 Code, Notebook and Draw preserve unsaved work until Save, Discard or Cancel is chosen. Creative windows retain their latest workspace when closed; More > Save also writes a portable project. Quit processes unsaved windows in sequence. Saved session state includes windows, restored bounds, minimized state, unsaved editor buffers, drawings and settings. Program previews survive reload as static cells; use Run or Code/Terminal to execute their saved source again. Workers are not restarted automatically on reload.
 

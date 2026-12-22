@@ -2,6 +2,8 @@
 
 Original design plan prepared 2026-11-29, approved for implementation by the user. The browser-only computer is now implemented at `/computer.html`; [the computer guide](computer.md) records the shipped behavior, API and limits. The remainder preserves the design rationale and proposed sequence rather than serving as the current API reference.
 
+The current [motion policy](../DESIGN.md#motion-policy) supersedes this plan's Reduce Motion proposals: buffer-OS ignores OS/browser preferences and uses only its own Animation setting.
+
 ## Scope and entry point
 
 Add `/computer.html` to this repository as a second Vite entry, alongside the existing playground and `/classic.html`. Reuse Buffer, layers, sprites, palettes, fonts, TextUI, menus, tooltips and the 17 dynamic effects. The graphics playground keeps its current purpose and saved projects. Computer settings, files and session state get a separate namespace and schema.

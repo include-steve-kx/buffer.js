@@ -182,6 +182,12 @@ components:
 
 **Creative North Star: "The Character Desktop"**
 
+### Motion policy
+
+buffer-OS deliberately ignores the operating system/browser `prefers-reduced-motion` preference. The user controls interface motion through **Settings > Animation** (or **View > Animation**) only. Do not add media-query overrides that silently disable animations. This policy applies to the mobile keyboard and its desktop work area, login/password reveals, Dock magnification, launch sparks/bounce, and window opening, closing, minimizing, restoring and maximizing. It supersedes older reduced-motion guidance in surface notes and historical reports.
+
+Keyboard and desktop movement share one reversible transition. Closing a window shrinks its final character image and shadow toward the window's center over 200 ms; it leaves the working session immediately and has no live controls during its exit. Preserve unsaved-work confirmation before starting this transition. **Animation Off** completes interface transitions immediately. Hidden-page suspension and the experiments' own Pause controls remain independent performance/user controls.
+
 The Character Desktop is a compact, working environment for making and experiencing animated character graphics. Its visual language comes from early text terminals and desktop operating systems: a full-window character field, persistent menu and status bars, a narrow tool palette, and overlapping control windows. The name describes the implemented system; the user confirmed the terminal and OS references, the blue-white, Purple, and black-green themes, layered application menus, and the multi-cell HTML cursor.
 
 Characters supply the imagery, texture, drawing tools, sprites, and pointer. HTML text is the output medium. Dynamic text effects are the opening workspace in a fresh session, with Interference selected; cellular automata are a separate mode. A saved local project may restore its previous mode and palette. Menus and controls let the user operate the experiment while the character field remains the dominant surface.
@@ -331,7 +337,7 @@ The custom pointer is a preformatted multi-cell text element with arrow, cross, 
 
 The persistent status bar shows the run state, effect or simulation diagnostics, coordinates where space permits, and text zoom controls. Transient messages use an opaque bordered panel above it and an ARIA live status region; they remain visible briefly (4500ms).
 
-Experiment motion is the content. Character output is drawn at a target ceiling of 30 frames per second; dynamic effect speed starts at 1x and can range from 0.1x to 3x. Automata start at 8 steps per second with a range from 1 to 30. Pause and resume are explicit controls, and the Automata mode also has single-step. Click waves last three seconds. Menus, focus, and pressed states respond immediately; the current chrome has no CSS easing or transition vocabulary.
+Experiment motion is the content. Character output is drawn at a target ceiling of 30 frames per second; dynamic effect speed starts at 1x and can range from 0.1x to 3x. Automata start at 8 steps per second with a range from 1 to 30. Pause and resume are explicit controls, and the Automata mode also has single-step. Click waves last three seconds. Menus, focus, and pressed states respond immediately. Desktop transitions use time-based easing in the shared character grid, governed by the Motion policy above.
 
 ## Do's and Don'ts
 

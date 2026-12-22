@@ -12,7 +12,7 @@ The implementation derives the current state directly from world coordinates and
 
 The footer now has **← ESC** and **Enter →**. Click the left button or press Escape to collapse login back into the current screensaver. The effect and its phase continue; returning does not sign in or expose desktop controls. The next deliberate wake opens login again.
 
-The return action clears entered passwords, hides their visibility state and invalidates pending verification. A late success cannot open the desktop. Partial opening reverses from its current size, and Reduced Motion skips the transition. The footer fits the minimum supported form width. Original windows, documents and interrupted editor selections remain available after a later successful sign-in.
+The return action clears entered passwords, hides their visibility state and invalidates pending verification. A late success cannot open the desktop. Partial opening reverses from its current size, and the app's Animation Off setting skips the transition. System Reduce Motion has no effect, as specified in [the main design policy](../DESIGN.md#motion-policy). The footer fits the minimum supported form width. Original windows, documents and interrupted editor selections remain available after a later successful sign-in.
 
 ## Focused verification
 

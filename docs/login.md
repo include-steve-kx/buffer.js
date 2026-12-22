@@ -31,11 +31,11 @@ This is a browser-local simulated lock, not server authentication, disk encrypti
 
 ## Lifecycle and input
 
-The highlighted wake label is centered near the bottom, with opaque existing panel/ink colors in every theme. Login keeps the same screensaver effect and phase after wake. Animated backgrounds keep the existing 30 fps composition cadence; Animation Off or Reduced Motion freezes the login background and skips popup expansion/collapse. Idle countdowns are suspended while signing in or saving account settings. Hidden tabs stop rendering.
+The highlighted wake label is centered near the bottom, with opaque existing panel/ink colors in every theme. Login keeps the same screensaver effect and phase after wake. Animated backgrounds keep the existing 30 fps composition cadence; Animation Off freezes the login background and skips popup expansion/collapse. OS/browser Reduce Motion does not affect this app; see [the main motion policy](../DESIGN.md#motion-policy). Idle countdowns are suspended while signing in or saving account settings. Hidden tabs stop rendering.
 
 Wake events and held-key repeats cannot submit the login or reach applications underneath. Menus, canvas gestures, scrollbars, context menus, shortcuts and accessibility actions are gated. Pending password verification owns the controls. Old verification results cannot close a newly opened login. Open windows, documents and interrupted editor selections restore after successful sign-in.
 
-Returning with Escape or the left arrow clears the entered password and cancels the current sign-in attempt. A late verification result cannot open the desktop. The popup reverses smoothly even during expansion; Reduced Motion skips the transition. The screensaver retains its effect and phase, and the next wake opens login again. Cancel/reopen cycles preserve the suspended editor selection. During verification, the back arrow remains available while the other login controls wait.
+Returning with Escape or the left arrow clears the entered password and cancels the current sign-in attempt. A late verification result cannot open the desktop. The popup reverses smoothly even during expansion; Animation Off skips the transition. The screensaver retains its effect and phase, and the next wake opens login again. Cancel/reopen cycles preserve the suspended editor selection. During verification, the back arrow remains available while the other login controls wait.
 
 Font changes, character size, display filters and viewport resize use the existing shared grid/picking transform. If the viewport cannot fit the form, it asks for a larger window and disables invisible controls. Restoring enough space restores editing. The original graphics playground at `/` has no login gate.
 
