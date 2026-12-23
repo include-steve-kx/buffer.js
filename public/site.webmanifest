@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "buffer-OS",
+  "short_name": "buffer-OS",
+  "description": "A programmable character-grid desktop",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#10167d",
+  "icons": [
+    { "src": "icons/buffer-os-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/buffer-os-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
