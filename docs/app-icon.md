@@ -8,12 +8,16 @@ The master is [buffer-os-icon-source.png](images/buffer-os-icon-source.png). Bro
 
 | File | Dimensions |
 | --- | --- |
+| `src/assets/favicon-16.png` | 16 px, primary tab icon |
+| `src/assets/favicon-32.png` | 32 px, high-DPI tab icon |
 | `public/favicon.ico` | 16, 32 and 48 px |
 | `public/apple-touch-icon.png` | 180 px |
 | `public/icons/buffer-os-192.png` | 192 px |
 | `public/icons/buffer-os-512.png` | 512 px |
 
-Both HTML entry points declare the favicon, touch icon and web manifest. Manifest paths are relative so the identity also works when the production site has a subdirectory base. Icons have `purpose: any`; no opaque maskable backing is introduced.
+Both HTML entry points declare PNG tab icons, the touch icon and web manifest. The root ICO file remains available for legacy discovery, but is not listed alongside the PNG candidates: Chrome otherwise continued selecting the unchanged ICO URL in a native test profile. Vite emits the PNG icons as separate files with content hashes in their names (`?no-inline` prevents data URLs). Updating their image changes their URL, avoiding reuse of a previously cached tab-icon entry at `/favicon.ico`. Browser icon choice is checked with a dedicated headed Chrome test profile and its selected favicon mapping, rather than by manually fetching/decoding the image alone. This profile contains only the app under test; normal browser profiles and caches are left intact.
+
+Manifest paths are relative so the identity also works when the production site has a subdirectory base. Icons have `purpose: any`; no opaque maskable backing is introduced.
 
 Created with the built-in image-generation tool. The screen/frame refinement prompt was:
 
